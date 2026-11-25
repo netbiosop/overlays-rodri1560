@@ -1,0 +1,64 @@
+/* Estilo de marca compartido por todos los overlays: el de la barra de la lata (rojo, crema y cola).
+   Bebas Neue para títulos y números, Barlow Condensed para textos.
+   Cambiando estos colores se actualizan todos los overlays a la vez. */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700;800&display=swap');
+@import url('burbujas.css');
+
+:root {
+  --rojo: #e31b23;
+  --rojo-claro: #ff4d55;
+  --rojo-oscuro: #a60f15;
+  --vino: #5a1a0b;        /* color cola */
+  --crema: #f3e6cc;
+  --negro: #0b0b0d;
+  --plata: #e9e1d3;
+  --oro: #ffc83a;         /* solo para coronas y metas cumplidas */
+  --blanco: #ffffff;
+  --f-titulo: 'Bebas Neue', 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --f-texto: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  /* contorno oscuro para leerse sobre cualquier juego */
+  --contorno: 0 2px 0 #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 0 0 10px rgba(0,0,0,.75);
+  /* contorno duro (sin halo difuso): el texto chico queda nítido aunque Twitch comprima la imagen */
+  --contorno-duro: 0 2px 0 #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 0 4px rgba(0,0,0,.9);
+  --contorno-rojo: 0 2px 0 #2a0a04, 0 0 2px #000, 0 0 12px rgba(227,27,35,.45), 0 0 10px rgba(0,0,0,.7);
+}
+
+html, body { background: transparent; margin: 0; overflow: hidden; color: var(--blanco); font-family: var(--f-texto); }
+* { box-sizing: border-box; }
+
+/* Encabezado: título grande (palabra destacada en crema) + etiqueta roja como las del % de la barra */
+.m-cab { display: flex; align-items: center; gap: 8px; }
+.m-titulo { font-family: var(--f-titulo); font-size: 30px; line-height: .95; letter-spacing: 1px; text-transform: uppercase; text-shadow: var(--contorno); white-space: nowrap; }
+.m-titulo em { font-style: normal; color: var(--crema); text-shadow: var(--contorno); }
+.m-tag { display: inline-block; font-family: var(--f-texto); font-weight: 800; font-size: 14px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: #fff; background: linear-gradient(180deg, var(--rojo-claro), var(--rojo) 55%, var(--rojo-oscuro)); padding: 1px 10px 0; border-radius: 8px;
+  border: 1.5px solid rgba(255,255,255,.9); box-shadow: 0 2px 6px rgba(0,0,0,.55); white-space: nowrap; }
+/* Línea bajo el título: la barra con gas (ver burbujas.css) que se desvanece hacia la derecha */
+.m-linea { height: 7px; margin: 6px 0 2px; border-radius: 999px; transform-origin: left;
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent); mask-image: linear-gradient(90deg, #000 45%, transparent); }
+
+/* Chapita para los íconos: tapa crema con aro rojo, así los íconos rojos se leen */
+.m-chapa { position: relative; width: 36px; aspect-ratio: 1; flex: 0 0 36px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffaf0, var(--crema) 70%, #d9c7a3);
+  box-shadow: 0 0 0 3px var(--rojo), 0 0 0 4.5px rgba(255,255,255,.85), 0 3px 8px rgba(0,0,0,.65); }
+.m-chapa > .ic { width: 24px; height: 24px; }
+.m-chapa.grande { width: 46px; flex-basis: 46px; }
+.m-chapa.grande > .ic { width: 31px; height: 31px; }
+
+/* Etiqueta de monto: roja con borde blanco fino, como las del % de la barra */
+.m-monto { display: inline-block; font-family: var(--f-texto); font-weight: 800; font-size: 15px; letter-spacing: .4px; color: #fff;
+  background: linear-gradient(180deg, var(--rojo-claro), var(--rojo) 55%, var(--rojo-oscuro)); padding: 1px 9px 0; border-radius: 8px;
+  border: 1.5px solid rgba(255,255,255,.9); box-shadow: 0 2px 6px rgba(0,0,0,.6); white-space: nowrap; }
+
+/* Etiqueta chica de categoría (DONACIÓN, REY SUBS...): grande y nítida para leerse en el stream */
+.m-cat { font-family: var(--f-texto); font-weight: 800; font-size: 15px; line-height: 1.05; letter-spacing: 1.1px; text-transform: uppercase; color: var(--rojo-claro); text-shadow: var(--contorno-duro); white-space: nowrap; }
+
+/* Corona dorada (lo único dorado: el #1) */
+.m-corona { font-size: 16px; line-height: 1; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 4px rgba(255,200,58,.6)); }
+
+@keyframes m-bajar { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes m-abrir { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes m-deslizar { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+@keyframes m-pop { 40% { transform: scale(1.3); } }
+@keyframes m-flotar { 50% { transform: translateY(-3px); } }
+@keyframes m-rebote { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px) scale(1.12); } }

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<!-- Panel de la meta de la lata — basado en el panel de Nephallems, con la colaboración de Claude (Anthropic).
+     En Overlays Rodri1560 habla directo con el programa (/api/metacola); ya no hace falta el WebSocket de OBS. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta de la lata · Overlays Rodri1560</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/burbujas.css">
+<style>
+:root{
+  --fondo:#17110f; --superficie:#211815; --borde:#3a2b27; --texto:#f4ece2; --suave:#a8998a;
+  --rojo:#e31b23; --rojo-osc:#a60f15; --crema:#f3e6cc; --cola:#5a1a0b; --ok:#4cc38a; --alerta:#f0b429;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--fondo);color:var(--texto);
+  font:14px/1.4 'Inter',system-ui,'Segoe UI',sans-serif}
+.app{max-width:560px;margin:0 auto;padding:12px 12px 24px}
+
+/* Cabecera */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top h1{margin:0;font:400 28px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.5px}
+.conn{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--suave);
+  background:var(--superficie);border:1px solid var(--borde);border-radius:99px;padding:4px 10px}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b5d55}
+.conn.ok .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.conn.mal .dot{background:var(--alerta)}
+
+/* Progreso: la lata-termómetro en horizontal */
+.progreso{background:var(--superficie);border:1px solid var(--borde);border-radius:14px;padding:12px;margin-bottom:12px}
+.prog-titulo{font:400 20px/1.1 'Bebas Neue',Impact,sans-serif;letter-spacing:.4px;margin-bottom:8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cifras{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.pct{font:400 30px/1 'Bebas Neue',Impact,sans-serif;color:var(--crema)}
+.montos{color:var(--suave);font-weight:600}
+.montos b{color:var(--texto)}
+
+/* Tarjetas */
+.card{background:var(--superficie);border:1px solid var(--borde);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font:400 20px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.4px}
+details.card>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{margin:0}
+details.card>summary::after{content:"+";font-size:20px;color:var(--suave)}
+details.card[open]>summary::after{content:"–"}
+details.card[open]>summary{margin-bottom:10px}
+
+/* Fuente del aporte */
+.fuentes{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px}
+.fuente{padding:8px 2px;border-radius:9px;border:1px solid var(--borde);background:#2a1f1c;color:var(--suave);
+  font:700 12px/1.1 'Inter',sans-serif;cursor:pointer;text-align:center}
+.fuente .ico{display:block;font-size:17px;margin-bottom:3px}
+.fuente[aria-pressed="true"]{background:var(--rojo);border-color:var(--rojo);color:#fff}
+
+label.campo{display:block;font-size:12px;color:var(--suave);margin:0 0 4px}
+.fila{display:flex;gap:6px;align-items:stretch}
+input,select{width:100%;min-width:0;padding:9px 10px;border-radius:9px;border:1px solid var(--borde);
+  background:#2a1f1c;color:var(--texto);font:600 15px 'Inter',sans-serif}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.conn:focus-visible{
+  outline:2px solid var(--crema);outline-offset:2px}
+.unidad{display:flex;align-items:center;padding:0 10px;border-radius:9px;background:#2a1f1c;
+  border:1px solid var(--borde);color:var(--suave);font-weight:700;white-space:nowrap}
+.rapidos{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.rapido{padding:5px 10px;border-radius:99px;border:1px solid var(--borde);background:transparent;
+  color:var(--texto);font:600 12px 'Inter',sans-serif;cursor:pointer}
+.rapido:hover{border-color:var(--crema)}
+button.principal{width:100%;padding:12px;border:0;border-radius:11px;background:var(--rojo);color:#fff;
+  font:400 22px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.6px;cursor:pointer;margin-top:4px}
+button.principal:hover{background:#f2262e}
+button.principal:disabled{background:#4a3a36;color:#a8998a;cursor:not-allowed}
+.equiv{font-size:12px;color:var(--suave);margin-top:6px;min-height:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 .full{grid-column:1/-1}
+button.sec{padding:9px 10px;border-radius:9px;border:1px solid var(--borde);background:#2a1f1c;color:var(--texto);
+  font:700 13px 'Inter',sans-serif;cursor:pointer}
+button.sec:hover{border-color:var(--crema)}
+button.peligro{color:#ff8a8f}
+.acciones{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acciones button{flex:1}
+
+/* Historial */
+.lista{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}
+.lista li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--borde)}
+.lista li:last-child{border-bottom:0}
+.lista .tipo{font-weight:700}
+.lista .det{display:block;color:var(--suave);font-size:12px}
+.lista .monto{font-weight:800;color:var(--crema)}
+.lista li.quitado{opacity:.4}
+.lista li.quitado .monto{text-decoration:line-through}
+.quitar{padding:4px 8px;border-radius:7px;border:1px solid var(--borde);background:transparent;color:var(--suave);
+  font:600 11px 'Inter',sans-serif;cursor:pointer}
+.vacio{color:var(--suave);font-size:13px;margin:0}
+
+.aviso{border-radius:10px;padding:10px;margin-bottom:12px;font-size:13px;
+  background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.4);color:#f6d58a}
+.ayuda{font-size:12px;color:var(--suave);margin:8px 0 0}
+.firma{margin:4px 0 0;text-align:center;font-size:11px;color:#6f6259}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mostrar{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;line-height:1.15}
+.mostrar .ico{font-size:18px}
+.mostrar small{font-weight:600;font-size:11px;color:var(--suave)}
+.mostrar.activo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.mostrar.activo small{color:#ffe1e2}
+.ahora{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;
+  border-radius:9px;background:#2a1f1c;border:1px solid var(--borde);font-size:13px}
+.ahora b{color:var(--crema)}
+.ahora button{padding:5px 9px;font-size:12px;white-space:nowrap;flex:none}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;cursor:pointer;font-weight:600}
+.switch input{appearance:none;-webkit-appearance:none;width:42px;height:24px;flex:none;border-radius:99px;background:#4a3a36;
+  position:relative;cursor:pointer;transition:background .2s;padding:0;border:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:21px}
+.sub-opc{margin-top:8px}
+.toast{position:fixed;left:50%;bottom:14px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--crema);color:#2a0a04;font-weight:800;padding:9px 14px;border-radius:10px;
+  transition:.25s;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+.top a.volver{color:var(--suave);text-decoration:none;font-weight:700;font-size:13px}
+.top a.volver:hover{color:var(--crema)}
+.obs{display:flex;gap:6px;align-items:center}
+.obs input{font-size:12px;color:var(--suave)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="volver" href="/menu">← Menú</a>
+    <h1>Meta 🥤</h1>
+    <span class="conn" id="conn"><span class="dot"></span><span id="connTxt">Conectando…</span></span>
+  </header>
+
+  <div class="aviso" id="aviso" hidden></div>
+
+  <section class="progreso" aria-live="polite">
+    <div class="prog-titulo" id="pTitulo">—</div>
+    <div class="m-tubo"><div class="m-burbujas" id="pLiquido"></div><div class="m-marcas"></div></div>
+    <div class="cifras"><span class="pct" id="pPct">0%</span><span class="montos" id="pMontos">—</span></div>
+  </section>
+
+  <section class="card">
+    <h2>En OBS</h2>
+    <div class="obs"><input id="urlOverlay" readonly aria-label="Dirección del overlay"><button class="sec" id="btnCopiar" type="button">Copiar</button></div>
+    <p class="ayuda">Fuente de navegador de 1920 × 1080 (pantalla completa): la barra va a la derecha y la lata aparece al llegar a cada 10%. Marca "Controlar audio a través de OBS" para que se escuche la lata.</p>
+  </section>
+
+  <section class="card">
+    <h2>Abajo de la barra</h2>
+    <div class="ahora"><span>Se ve: <b id="infAhora">el % logrado</b></span>
+      <button class="sec" id="btnVolverPct" type="button" hidden>Volver al %</button></div>
+    <div class="grid3">
+      <button class="sec mostrar" type="button" data-m="ARS"><span class="ico">🇦🇷</span>Mostrar en pesos<small id="durP">2 min</small></button>
+      <button class="sec mostrar" type="button" data-m="USD"><span class="ico">💵</span>Mostrar en dólares<small id="durD">2 min</small></button>
+      <button class="sec mostrar" type="button" data-m="ambos"><span class="ico">🔁</span>Mostrar ambos<small id="durA">4 min</small></button>
+    </div>
+    <label class="switch" for="swMonto">Mostrar siempre el monto en vez del %<input type="checkbox" id="swMonto"></label>
+    <div class="sub-opc" id="opcSiempre" hidden>
+      <label class="campo" for="selMoneda">Moneda cuando se muestra siempre</label>
+      <select id="selMoneda"><option value="ARS">Pesos argentinos</option><option value="USD">Dólares</option><option value="ambos">Ambos</option></select>
+    </div>
+    <details class="sub-opc">
+      <summary class="campo" style="cursor:pointer">Cambiar cuánto tiempo se muestra</summary>
+      <div class="grid2" style="margin-top:6px">
+        <div><label class="campo" for="dMonto">Pesos o dólares (min)</label><input id="dMonto" type="number" min="0.5" step="0.5"></div>
+        <div><label class="campo" for="dAmbos">Ambos (min)</label><input id="dAmbos" type="number" min="0.5" step="0.5"></div>
+      </div>
+    </details>
+    <p class="ayuda">Los dólares se calculan con el valor del dólar que pusiste en "Valores de cada aporte".</p>
+  </section>
+
+  <section class="card">
+    <h2>Sumar un aporte</h2>
+    <label class="switch" for="swAuto" style="margin:0 0 12px">Sumar sola cada donación, bits y sub que entra al programa<input type="checkbox" id="swAuto"></label>
+    <div class="fuentes" role="group" aria-label="Tipo de aporte">
+      <button class="fuente" data-f="mp" aria-pressed="true"><span class="ico">💙</span>Mercado Pago</button>
+      <button class="fuente" data-f="paypal" aria-pressed="false"><span class="ico">🅿️</span>PayPal</button>
+      <button class="fuente" data-f="bits" aria-pressed="false"><span class="ico">💎</span>Bits</button>
+      <button class="fuente" data-f="sub" aria-pressed="false"><span class="ico">⭐</span>Subs</button>
+      <button class="fuente" data-f="otro" aria-pressed="false"><span class="ico">🎁</span>Otro</button>
+    </div>
+    <label class="campo" for="cantidad" id="lblCantidad">Monto recibido</label>
+    <div class="fila">
+      <input id="cantidad" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+      <span class="unidad" id="unidad">$</span>
+      <select id="tier" hidden aria-label="Nivel de sub">
+        <option value="1">Tier 1 / Prime</option><option value="2">Tier 2</option><option value="3">Tier 3</option>
+      </select>
+    </div>
+    <div class="rapidos" id="rapidos"></div>
+    <label class="campo" for="detalle">Nombre o nota (opcional)</label>
+    <input id="detalle" type="text" maxlength="80" placeholder="Ej: Juan">
+    <div class="equiv" id="equiv"></div>
+    <button class="principal" id="btnSumar" type="button">Sumar a la meta</button>
+    <p class="ayuda">Usa esto solo para lo que no entra solo (una transferencia, un aporte en efectivo…). Lo que llega por Mercado Pago, PayPal o Twitch ya se suma solo si el interruptor de arriba está prendido.</p>
+  </section>
+
+  <section class="card">
+    <h2>Últimos aportes</h2>
+    <ul class="lista" id="lista"></ul>
+    <p class="vacio" id="vacio">Todavía no hay aportes.</p>
+  </section>
+
+  <section class="card">
+    <h2>La meta</h2>
+    <div class="grid2">
+      <div class="full"><label class="campo" for="mTitulo">Título</label><input id="mTitulo" type="text" maxlength="40"></div>
+      <div><label class="campo" for="mMonto">Monto de la meta</label><input id="mMonto" type="number" min="1" step="any"></div>
+      <div><label class="campo" for="mTexto">Texto de la lata</label><input id="mTexto" type="text" maxlength="10"></div>
+    </div>
+    <div class="acciones">
+      <button class="sec" id="btnGuardarMeta" type="button">Guardar cambios</button>
+      <button class="sec" id="btnNueva" type="button">Empezar meta nueva</button>
+    </div>
+    <p class="ayuda">"Guardar cambios" mantiene lo que ya juntaste. "Empezar meta nueva" guarda estos datos y arranca desde $0.</p>
+    <div class="acciones">
+      <button class="sec" id="btnProbar" type="button">Probar animación (+10%)</button>
+      <button class="sec" id="btnSonido" type="button">Probar sonido 🔊</button>
+      <button class="sec peligro" id="btnReset" type="button">Poner en $0</button>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary><h2>Valores de cada aporte</h2></summary>
+    <div class="grid2">
+      <div><label class="campo" for="vBit">1 bit vale $</label><input id="vBit" type="number" min="0" step="any"></div>
+      <div><label class="campo" for="vUsd">1 dólar vale $</label><input id="vUsd" type="number" min="0" step="any"></div>
+      <div><label class="campo" for="vS1">Sub Tier 1 / Prime $</label><input id="vS1" type="number" min="0" step="any"></div>
+      <div><label class="campo" for="vS2">Sub Tier 2 $</label><input id="vS2" type="number" min="0" step="any"></div>
+      <div><label class="campo" for="vS3">Sub Tier 3 $</label><input id="vS3" type="number" min="0" step="any"></div>
+    </div>
+    <div class="acciones"><button class="sec" id="btnValores" type="button">Guardar valores</button></div>
+    <p class="ayuda">PayPal llega en dólares y se pasa a pesos con el valor del dólar. Mercado Pago entra tal cual.</p>
+  </details>
+  <p class="firma">Barra y panel de Nephallems, con la colaboración de Claude</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('es-AR');
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+let estado = null;            // { total, cfg, mostrando, historial } que manda el programa
+let fuente = 'mp';
+
+async function api(ruta, cuerpo){
+  const r = await fetch('/api/metacola' + ruta, cuerpo === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { location.href = '/login'; return null; }
+  if (!r.ok || j.error) throw new Error(j.error || ('Error ' + r.status));
+  return j;
+}
+async function accion(ruta, cuerpo, ok){
+  try { await api(ruta, cuerpo || {}); if (ok) toast(ok); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------- Conexión con el programa ---------- */
+function conexion(bien, texto){
+  $('#connTxt').textContent = texto;
+  $('#conn').className = 'conn ' + (bien ? 'ok' : 'mal');
+  avisar(bien ? '' : 'No hay conexión con Overlays Rodri1560. Revisa que esté abierto (iniciar.bat).');
+}
+function avisar(t){ $('#aviso').textContent = t; $('#aviso').hidden = !t; }
+async function cargar(){
+  try { recibir(await api('/admin')); conexion(true, 'Conectado'); }
+  catch (e) { conexion(false, 'Sin conexión'); }
+}
+const eventos = new EventSource('/events');
+eventos.onopen = cargar;
+eventos.onerror = () => conexion(false, 'Reconectando…');
+eventos.onmessage = ev => {
+  let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+  if (m.type === 'metacola') cargar();
+};
+function recibir(e){
+  estado = e;
+  llenarFormularios();
+  pintarProgreso(); actualizarEquiv(); pintarInferior(); pintarHistorial();
+}
+
+/* ---------- Progreso ---------- */
+function pintarProgreso(){
+  const c = estado.cfg, p = estado.pct;
+  $('#pTitulo').textContent = c.titulo;
+  $('#pLiquido').style.width = (p * 100) + '%';
+  $('#pPct').textContent = Math.floor(p * 100) + '%';
+  $('#pMontos').innerHTML = `<b>${esc(c.simbolo)} ${fmt(estado.total)}</b> de ${esc(c.simbolo)} ${fmt(c.meta)}`;
+}
+// se rellenan con lo guardado cada vez que cambia algo (también desde otra pestaña),
+// salvo el campo que estás escribiendo
+function llenarFormularios(){
+  const c = estado.cfg;
+  const poner = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
+  poner('#mTitulo', c.titulo); poner('#mMonto', c.meta); poner('#mTexto', c.textoLata);
+  poner('#vBit', c.valorBit); poner('#vUsd', c.cotizacionUSD);
+  poner('#vS1', c.valorSub[1]); poner('#vS2', c.valorSub[2]); poner('#vS3', c.valorSub[3]);
+  poner('#dMonto', c.durMonto); poner('#dAmbos', c.durAmbos);
+}
+
+/* ---------- Abajo de la barra ---------- */
+const NOMBRE_MON = { ARS: 'pesos', USD: 'dólares', ambos: 'pesos y dólares' };
+const minTxt = m => (m % 1 ? String(m).replace('.', ',') : m) + ' min';
+function pintarInferior(){
+  if (!estado) return;
+  const c = estado.cfg, mo = estado.mostrando, ahora = Date.now();
+  const activo = mo && mo.hasta > ahora ? mo : null;
+  document.querySelectorAll('.mostrar').forEach(b => b.classList.toggle('activo', !!activo && activo.moneda === b.dataset.m));
+  $('#durP').textContent = minTxt(c.durMonto); $('#durD').textContent = minTxt(c.durMonto); $('#durA').textContent = minTxt(c.durAmbos);
+  $('#swMonto').checked = !!c.mostrarMonto; $('#opcSiempre').hidden = !c.mostrarMonto;
+  $('#swAuto').checked = !!c.auto;
+  if (document.activeElement !== $('#selMoneda')) $('#selMoneda').value = c.monedaMonto || 'ARS';
+  if (activo) {
+    const s = Math.ceil((activo.hasta - ahora) / 1000);
+    $('#infAhora').textContent = `monto en ${NOMBRE_MON[activo.moneda]} (${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')})`;
+  } else if (c.mostrarMonto) {
+    $('#infAhora').textContent = `monto en ${NOMBRE_MON[c.monedaMonto] || 'pesos'} (siempre)`;
+  } else {
+    $('#infAhora').textContent = 'el % logrado';
+  }
+  $('#btnVolverPct').hidden = !activo;
+}
+setInterval(pintarInferior, 1000);
+document.querySelectorAll('.mostrar').forEach(b => b.onclick = () => {
+  const m = b.dataset.m, min = m === 'ambos' ? estado.cfg.durAmbos : estado.cfg.durMonto;
+  accion('/mostrar', { moneda: m }, `Mostrando en ${NOMBRE_MON[m]} por ${minTxt(min)}`);
+});
+$('#btnVolverPct').onclick = () => accion('/ocultar');
+$('#swMonto').onchange = () => accion('/config', { cfg: { mostrarMonto: $('#swMonto').checked, monedaMonto: $('#selMoneda').value } });
+$('#selMoneda').onchange = () => accion('/config', { cfg: { monedaMonto: $('#selMoneda').value } });
+$('#swAuto').onchange = () => accion('/config', { cfg: { auto: $('#swAuto').checked } },
+  $('#swAuto').checked ? 'Los aportes se suman solos' : 'Los aportes ya no se suman solos');
+[$('#dMonto'), $('#dAmbos')].forEach(i => i.onchange = () =>
+  accion('/config', { cfg: { durMonto: +$('#dMonto').value || 2, durAmbos: +$('#dAmbos').value || 4 } }, 'Tiempos guardados'));
+
+/* ---------- Sumar aporte ---------- */
+const FUENTES = {
+  mp:     { label: 'Monto recibido',    unidad: '$',   rapidos: [500, 1000, 2000, 5000] },
+  paypal: { label: 'Dólares recibidos', unidad: 'USD', rapidos: [1, 3, 5, 10] },
+  bits:   { label: 'Cantidad de bits',  unidad: 'bits', rapidos: [100, 500, 1000, 5000] },
+  sub:    { label: 'Cantidad de subs',  unidad: null,  rapidos: [1, 5, 10, 20] },
+  otro:   { label: 'Monto recibido',    unidad: '$',   rapidos: [500, 1000, 2000, 5000] },
+};
+function textoRapido(f, v){
+  const antes = f === 'paypal' ? 'USD ' : f === 'mp' || f === 'otro' ? '$ ' : '';
+  const despues = f === 'bits' ? ' bits' : f === 'sub' ? (v === 1 ? ' sub' : ' subs') : '';
+  return antes + fmt(v) + despues;
+}
+function elegirFuente(f){
+  fuente = f; const F = FUENTES[f];
+  document.querySelectorAll('.fuente').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  $('#lblCantidad').textContent = F.label;
+  $('#unidad').hidden = !F.unidad; $('#unidad').textContent = F.unidad || '';
+  $('#tier').hidden = f !== 'sub';
+  $('#rapidos').innerHTML = F.rapidos.map(v => `<button class="rapido" type="button" data-v="${v}">${textoRapido(f, v)}</button>`).join('');
+  $('#cantidad').value = f === 'sub' ? 1 : '';
+  actualizarEquiv();
+}
+function aPesos(){
+  if (!estado) return null;
+  const c = estado.cfg, n = +$('#cantidad').value || 0;
+  if (fuente === 'bits') return n * c.valorBit;
+  if (fuente === 'sub') return n * (c.valorSub[$('#tier').value] || 0);
+  if (fuente === 'paypal') return n * c.cotizacionUSD;
+  return n;
+}
+function actualizarEquiv(){
+  const v = aPesos(), s = estado ? estado.cfg.simbolo : '$';
+  const conv = fuente === 'bits' || fuente === 'sub' || fuente === 'paypal';
+  $('#equiv').textContent = v && conv ? `Equivale a ${s} ${fmt(v)}` : '';
+  $('#btnSumar').textContent = v ? `Sumar ${s} ${fmt(v)}` : 'Sumar a la meta';
+  $('#btnSumar').disabled = !v;
+}
+document.querySelectorAll('.fuente').forEach(b => b.onclick = () => elegirFuente(b.dataset.f));
+$('#rapidos').onclick = e => { const v = e.target.dataset.v; if (v) { $('#cantidad').value = v; actualizarEquiv(); } };
+$('#cantidad').oninput = actualizarEquiv; $('#tier').onchange = actualizarEquiv;
+async function sumarAporte(){
+  const n = +$('#cantidad').value; if (!(n > 0) || !estado) return;
+  await accion('/sumar', { tipo: fuente, cantidad: n, tier: $('#tier').value, detalle: $('#detalle').value.trim() }, `Sumado: ${estado.cfg.simbolo} ${fmt(aPesos())}`);
+  $('#cantidad').value = fuente === 'sub' ? 1 : ''; $('#detalle').value = ''; actualizarEquiv();
+}
+$('#btnSumar').onclick = sumarAporte;
+[$('#cantidad'), $('#detalle')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') sumarAporte(); }));
+
+/* ---------- Historial ---------- */
+const hora = t => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+function pintarHistorial(){
+  const h = estado.historial || [], s = estado.cfg.simbolo;
+  $('#vacio').hidden = h.length > 0;
+  $('#lista').innerHTML = h.map(a => `
+    <li class="${a.quitado ? 'quitado' : ''}">
+      <span><span class="tipo">${esc(a.tipo)}</span> <span class="det">${hora(a.t)}${a.detalle ? ' — ' + esc(a.detalle) : ''}</span></span>
+      <span class="monto">${esc(s)} ${fmt(a.monto)}</span>
+      ${a.quitado ? '<span></span>' : `<button class="quitar" type="button" data-id="${esc(a.id)}" aria-label="Quitar este aporte">Quitar</button>`}
+    </li>`).join('');
+}
+$('#lista').onclick = e => {
+  const id = e.target.dataset.id; if (!id) return;
+  const a = estado.historial.find(x => x.id === id); if (!a) return;
+  if (confirm(`¿Quitar ${a.tipo} de ${fmt(a.monto)} de la meta?`)) accion('/quitar', { id }, 'Aporte quitado');
+};
+
+/* ---------- Meta y valores ---------- */
+function cfgMeta(){
+  const meta = +$('#mMonto').value;
+  if (!(meta > 0)) { toast('Pon un monto de meta mayor a 0'); return null; }
+  return { titulo: $('#mTitulo').value.trim(), meta, textoLata: $('#mTexto').value.trim() };
+}
+$('#btnGuardarMeta').onclick = () => { const c = cfgMeta(); if (c) accion('/config', { cfg: c }, 'Meta guardada'); };
+$('#btnNueva').onclick = () => {
+  const c = cfgMeta(); if (!c) return;
+  if (confirm(`¿Empezar "${c.titulo}" de ${fmt(c.meta)} desde $0?`)) accion('/nueva', { cfg: c }, 'Meta nueva lista');
+};
+$('#btnProbar').onclick = () => accion('/probar', {}, 'Prueba sumada: quítala de "Últimos aportes" cuando quieras');
+$('#btnSonido').onclick = () => accion('/sonido', {}, 'Sonando en la barra');
+$('#btnReset').onclick = () => { if (confirm('¿Poner la meta en $0?')) accion('/reiniciar', {}, 'Meta en $0'); };
+$('#btnValores').onclick = () => {
+  // un campo vacío no se manda: queda el valor que ya estaba (no se guarda en 0 por error)
+  const llenos = pares => Object.fromEntries(pares.filter(([, id]) => $(id).value.trim() !== '').map(([k, id]) => [k, +$(id).value]));
+  accion('/config', { cfg: { ...llenos([['valorBit', '#vBit'], ['cotizacionUSD', '#vUsd']]),
+    valorSub: llenos([[1, '#vS1'], [2, '#vS2'], [3, '#vS3']]) } }, 'Valores guardados');
+};
+
+/* ---------- Dirección para OBS ---------- */
+$('#urlOverlay').value = location.origin + '/metacola';
+$('#btnCopiar').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#urlOverlay').value); toast('Dirección copiada'); }
+  catch (e) { $('#urlOverlay').select(); toast('Cópiala con Ctrl+C (ya está seleccionada)'); }
+};
+
+let toastT;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('ver');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('ver'), 1800); }
+
+elegirFuente('mp');
+</script>
+</body>
+</html>

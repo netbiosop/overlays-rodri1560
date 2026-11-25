@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script src="/latido.js"></script>
+<meta charset="utf-8">
+<title>Lluvia de latas y botellas · Overlays Rodri1560</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/*  Lluvia de latas y botellas 🥫 — fuente de navegador de PANTALLA COMPLETA (1920 × 1080), encima del juego.
+    Mercado Pago → LATAS · PayPal → BOTELLAS. Caen, rebotan y se apilan abajo mezcladas.
+    Se configura en el panel del podio (sección 🥫): cuántas caen por cuántos dólares, cuánto duran
+    en pantalla, tope por donación y máximo en pantalla. Cuando pasa la duración sin donaciones, se van;
+    con la próxima donación vuelven a caer TODOS los acumulados más los nuevos.
+    Opciones en la URL (opcionales):  tam=24 (tamaño)   desde=0&hasta=1920 (franja donde caen)   prueba=1 */
+const q = new URLSearchParams(location.search);
+const num = (k, d) => (q.has(k) && isFinite(+q.get(k)) ? +q.get(k) : d);
+const R = num('tam', 24);
+let cfg = { usd: 1, cantidad: 1, duracionMin: 0, maxPorAporte: 60, maxPantalla: 130 }, ultimo = 0;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, X0 = 0, X1 = 0;
+function medir(){ W = cv.width = innerWidth; H = cv.height = innerHeight; X0 = Math.max(0, num('desde', 0)); X1 = Math.min(W, num('hasta', W)); }
+medir(); addEventListener('resize', medir);
+
+// ---------- dibujo de la lata y la botella (se pintan una vez y se reutilizan) ----------
+const ROJO = ['#8a0d12', '#e31b23', '#ff6a70'], VINO = '#5a1a0b', COLA = ['#1c0702', '#4d170a', '#a3391a'];
+const METAL = ['#6f757b', '#b6bcc2', '#f1f3f5'];
+const LADO = 2.8; // el lienzo de cada dibujo mide LADO × R por lado (entra la botella entera)
+const TRAZO = Math.max(1.2, R * .07);
+function lienzo(){
+  const lado = Math.ceil(R * LADO), hoja = document.createElement('canvas'); hoja.width = hoja.height = lado;
+  const dib = hoja.getContext('2d'); dib.translate(lado / 2, lado / 2); dib.lineWidth = TRAZO; dib.lineJoin = 'round';
+  return { hoja, dib };
+}
+// rectángulo con esquinas redondas (sin roundRect: los OBS viejos no lo tienen)
+function rectRedondo(dib, x, y, w, h, r){
+  dib.beginPath(); dib.moveTo(x + r, y);
+  dib.arcTo(x + w, y, x + w, y + h, r); dib.arcTo(x + w, y + h, x, y + h, r);
+  dib.arcTo(x, y + h, x, y, r); dib.arcTo(x, y, x + w, y, r); dib.closePath();
+}
+// brillo de metal o vidrio de izquierda a derecha: [oscuro, medio, claro]
+function brillo(dib, x0, x1, [oscuro, medio, claro]){
+  const gr = dib.createLinearGradient(x0, 0, x1, 0);
+  gr.addColorStop(0, oscuro); gr.addColorStop(.22, claro); gr.addColorStop(.45, medio); gr.addColorStop(.85, oscuro); gr.addColorStop(1, oscuro);
+  return gr;
+}
+// la cinta blanca ondulada que cruza la etiqueta
+function cinta(dib, ancho, y, alto){
+  dib.beginPath();
+  dib.moveTo(-ancho, y + alto * .6);
+  dib.bezierCurveTo(-ancho * .3, y - alto * .9, ancho * .3, y + alto * 1.6, ancho, y - alto * .2);
+  dib.lineTo(ancho, y + alto * .5);
+  dib.bezierCurveTo(ancho * .3, y + alto * 2.2, -ancho * .3, y - alto * .2, -ancho, y + alto * 1.3);
+  dib.closePath(); dib.fillStyle = '#fff'; dib.fill();
+}
+// Cada forma devuelve su dibujo y su medio alto en radios (las piezas chocan y se apoyan como elipses de ese alto)
+function lata(){
+  const { hoja, dib } = lienzo(), w = R * .66, h = R * 1.08;
+  dib.strokeStyle = VINO;
+  rectRedondo(dib, -w, -h, w * 2, h * 2, R * .12); dib.fillStyle = brillo(dib, -w, w, ROJO); dib.fill(); dib.stroke();
+  const metal = brillo(dib, -w, w, METAL);
+  rectRedondo(dib, -w, -h, w * 2, R * .26, R * .1); dib.fillStyle = metal; dib.fill(); dib.stroke();
+  rectRedondo(dib, -w, h - R * .2, w * 2, R * .2, R * .08); dib.fillStyle = metal; dib.fill(); dib.stroke();
+  dib.beginPath(); dib.ellipse(0, -h, w * .92, R * .12, 0, 0, Math.PI * 2); dib.fillStyle = '#d7dbdf'; dib.fill(); dib.stroke();
+  dib.beginPath(); dib.ellipse(R * .18, -h, R * .16, R * .06, 0, 0, Math.PI * 2); dib.fillStyle = '#8d9399'; dib.fill();
+  cinta(dib, w, R * .02, R * .2);
+  dib.save(); dib.globalAlpha = .35; dib.fillStyle = '#fff'; dib.fillRect(-w * .62, -h + R * .3, R * .12, h * 2 - R * .55); dib.restore();
+  return { hoja, alto: h / R + .04 };
+}
+function botella(){
+  const { hoja, dib } = lienzo(), cuerpo = R * .44, cuello = R * .17, abajo = R * 1.28, hombro = -R * .2, boca = -R * 1.12;
+  const silueta = () => {
+    dib.beginPath();
+    dib.moveTo(-cuello, boca);
+    dib.bezierCurveTo(-cuello, boca + R * .5, -cuerpo, hombro - R * .25, -cuerpo, hombro + R * .1);
+    dib.bezierCurveTo(-cuerpo * .82, R * .45, -cuerpo * 1.02, R * .85, -cuerpo * .95, abajo - R * .08);
+    dib.quadraticCurveTo(-cuerpo * .9, abajo, 0, abajo);
+    dib.quadraticCurveTo(cuerpo * .9, abajo, cuerpo * .95, abajo - R * .08);
+    dib.bezierCurveTo(cuerpo * 1.02, R * .85, cuerpo * .82, R * .45, cuerpo, hombro + R * .1);
+    dib.bezierCurveTo(cuerpo, hombro - R * .25, cuello, boca + R * .5, cuello, boca);
+    dib.closePath();
+  };
+  silueta(); dib.fillStyle = brillo(dib, -cuerpo, cuerpo, COLA); dib.fill();
+  dib.strokeStyle = 'rgba(255,240,215,.75)'; dib.stroke();
+  // etiqueta: recortada a la silueta para que siga la curva del vidrio
+  dib.save(); silueta(); dib.clip();
+  dib.fillStyle = brillo(dib, -cuerpo, cuerpo, ROJO); dib.fillRect(-cuerpo * 1.1, R * .05, cuerpo * 2.2, R * .5);
+  cinta(dib, cuerpo * 1.1, R * .2, R * .12);
+  dib.restore();
+  dib.save(); dib.globalAlpha = .45; dib.strokeStyle = '#fff'; dib.lineWidth = R * .07;
+  dib.beginPath(); dib.moveTo(-cuerpo * .55, hombro + R * .2); dib.lineTo(-cuerpo * .55, R * .02); dib.moveTo(-cuerpo * .55, R * .62); dib.lineTo(-cuerpo * .55, abajo - R * .2); dib.stroke();
+  dib.restore();
+  rectRedondo(dib, -cuello * 1.15, boca - R * .16, cuello * 2.3, R * .2, R * .04);
+  dib.fillStyle = ROJO[1]; dib.fill(); dib.strokeStyle = VINO; dib.stroke();
+  return { hoja, alto: abajo / R + .04 };
+}
+// latas = Mercado Pago, botellas = PayPal (el programa manda el tipo en cada aporte)
+const FORMAS = { latas: lata(), botellas: botella() };
+
+// ---------- física: gravedad, rebote y apilado (cada pieza es una elipse de ancho r y alto r × FORMAS.alto) ----------
+const G = 0.42, REBOTE = 0.28, ROCE = 0.985;
+let piezas = [];
+const vivos = () => piezas.filter(p => !p.muere);
+function nuevaPieza(c, x){
+  const r = R * (0.9 + Math.random() * 0.2);
+  piezas.push({ c, x: x ?? (X0 + r + Math.random() * (X1 - X0 - 2 * r)), y: -r - Math.random() * 60, vx: (Math.random() - .5) * 3, vy: Math.random() * 2,
+    r, a: (Math.random() - .5) * .8, va: (Math.random() - .5) * .2, f: Math.random() < .5 ? -1 : 1, alfa: 1, muere: false, lento: false });
+  recortar();
+}
+// Si hay más latas y botellas que el máximo en pantalla, las más viejas se desvanecen
+function recortar(){
+  const v = vivos(), extra = v.length - cfg.maxPantalla;
+  for (let i = 0; i < extra; i++) v[i].muere = true;
+}
+function paso(){
+  const n = piezas.length;
+  for (const p of piezas){
+    p.vy += G; p.vx *= ROCE; p.vy *= .995;
+    p.x += p.vx; p.y += p.vy;
+    p.a += p.va; p.va *= .96;
+    const piso = H - p.r * FORMAS[p.c].alto;
+    if (p.y > piso){ p.y = piso; if (p.vy > 0) p.vy *= -REBOTE; p.vx *= .85; p.va += p.vx * .01; }
+    if (p.x - p.r < X0){ p.x = X0 + p.r; p.vx = Math.abs(p.vx) * .4; }
+    if (p.x + p.r > X1){ p.x = X1 - p.r; p.vx = -Math.abs(p.vx) * .4; }
+    if (p.muere) p.alfa -= p.lento ? 0.012 : 0.025;
+  }
+  for (let it = 0; it < 3; it++){
+    for (let i = 0; i < n; i++){
+      const a = piezas[i];
+      for (let j = i + 1; j < n; j++){
+        const b = piezas[j];
+        // lo vertical se achica según el alto de las dos piezas: así chocan como elipses y no se enciman
+        const fy = 2 / (FORMAS[a.c].alto + FORMAS[b.c].alto);
+        const dx = b.x - a.x, dy = (b.y - a.y) * fy, min = (a.r + b.r) * .92, d2 = dx * dx + dy * dy;
+        if (d2 >= min * min || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, sobra = (min - d) / 2;
+        a.x -= nx * sobra; a.y -= ny * sobra / fy; b.x += nx * sobra; b.y += ny * sobra / fy;
+        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (rv < 0){ const imp = -(1 + REBOTE) * rv / 2; a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny; a.va -= imp * .008; b.va += imp * .008; }
+      }
+    }
+  }
+  for (const p of piezas) if (Math.abs(p.vy) < .8 && Math.abs(p.vx) < .8){ p.a *= .9; p.va *= .7; }
+  piezas = piezas.filter(p => p.alfa > 0);
+}
+function dibujar(){
+  ctx.clearRect(0, 0, W, H);
+  for (const p of piezas){
+    const hoja = FORMAS[p.c].hoja, k = (p.r * LADO) / hoja.width;
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.alfa); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(p.f * k, k);
+    ctx.drawImage(hoja, -hoja.width / 2, -hoja.height / 2); ctx.restore();
+  }
+}
+let ult = performance.now(), acum = 0;
+function bucle(t){
+  acum += Math.min(100, t - ult); ult = t;
+  while (acum >= 16.67){ paso(); acum -= 16.67; }
+  dibujar(); requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+
+// ---------- lluvia: repartida por TODO el ancho de la pantalla ----------
+const cola = [];
+function lluvia(tipos){
+  const n = tipos.length; if (!n) return;
+  const ancho = (X1 - X0 - 2 * R) / n, orden = [...Array(n).keys()].sort(() => Math.random() - .5);
+  orden.forEach((franja, k) => cola.push({ c: tipos[k], x: X0 + R + ancho * (franja + Math.random()) }));
+}
+setInterval(() => { const cuantos = cola.length > 60 ? 4 : 2; for (let i = 0; i < cuantos && cola.length; i++){ const p = cola.shift(); nuevaPieza(p.c, p.x); } }, 90);
+const mezclar = (latas, botellas) => [...Array(latas).fill('latas'), ...Array(botellas).fill('botellas')].sort(() => Math.random() - .5);
+
+// ---------- duración en pantalla ----------
+let timerOcultar = null;
+function programarOcultar(desde){
+  clearTimeout(timerOcultar); timerOcultar = null;
+  const dur = (Number(cfg.duracionMin) || 0) * 60000; if (!dur) return;
+  const resta = (desde || Date.now()) + dur - Date.now();
+  if (resta <= 0) return ocultar();
+  timerOcultar = setTimeout(ocultar, resta);
+}
+function ocultar(){
+  clearTimeout(timerOcultar); timerOcultar = null;
+  cola.length = 0;
+  for (const p of piezas){ p.muere = true; p.lento = true; }
+  try { localStorage.removeItem(CLAVE); } catch (e) {}
+}
+
+// ---------- llega una donación ----------
+function aporte(m){
+  if (m.config) cfg = m.config;
+  if (m.vaciar){ ocultar(); return; }
+  const tipo = m.tipo, n = Math.max(1, m.nuevos || 1);
+  if (vivos().length === 0 && cola.length === 0 && m.total){
+    // Pantalla vacía: vuelven a caer TODAS las acumuladas más las de esta donación
+    let latas = m.total.latas + (m.test && tipo === 'latas' ? n : 0), botellas = m.total.botellas + (m.test && tipo === 'botellas' ? n : 0);
+    const tot = latas + botellas, max = cfg.maxPantalla;
+    if (tot > max){ latas = Math.round(latas / tot * max); botellas = max - latas; }
+    lluvia(mezclar(latas, botellas));
+  } else {
+    lluvia(Array(n).fill(tipo));
+  }
+  if (!m.test) ultimo = Date.now();
+  programarOcultar(Date.now());
+}
+
+// ---------- el montón visible se guarda (sobrevive a recargar la fuente u OBS) ----------
+const CLAVE = 'lluvia-monton-v2';
+function guardar(){
+  try {
+    const v = vivos(); if (!v.length) return localStorage.removeItem(CLAVE);
+    localStorage.setItem(CLAVE, JSON.stringify({ W, H, p: v.map(p => [p.c, Math.round(p.x), Math.round(p.y), +p.a.toFixed(2), p.f, +(p.r / R).toFixed(2)]) }));
+  } catch (e) {}
+}
+setInterval(guardar, 3000);
+addEventListener('beforeunload', guardar);
+function restaurar(){
+  try {
+    const d = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (!d) return;
+    const sx = W / (d.W || W), sy = H / (d.H || H);
+    for (const [c, x, y, a, f, rr] of d.p) if (FORMAS[c]) piezas.push({ c, x: x * sx, y: y * sy, vx: 0, vy: 0, r: R * (rr || 1), a, va: 0, f, alfa: 1, muere: false, lento: false });
+    recortar();
+  } catch (e) {}
+}
+
+// ---------- configuración del panel y conexión con el reloj ----------
+async function leerConfig(primera){
+  try {
+    const j = await (await fetch('/api/podio', { cache: 'no-store' })).json();
+    if (!j.lluvia) return;
+    const antes = cfg.duracionMin;
+    cfg = j.lluvia.config; ultimo = j.lluvia.ultimo || 0;
+    if (primera){
+      const dur = (Number(cfg.duracionMin) || 0) * 60000;
+      // Al abrir: si todavía no pasó la duración desde la última donación, el montón sigue en pantalla
+      if (!dur || Date.now() - ultimo < dur){ restaurar(); if (vivos().length) programarOcultar(ultimo); }
+      else { try { localStorage.removeItem(CLAVE); } catch (e) {} }
+    } else if (cfg.duracionMin !== antes && vivos().length){
+      programarOcultar(ultimo || Date.now());
+    }
+    recortar();
+  } catch (e) { if (primera) restaurar(); }
+}
+function conectar(){
+  const es = new EventSource('/events?overlay=1');
+  es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'aporte') aporte(m.payload); } catch (e) {} };
+  es.onerror = () => { es.close(); setTimeout(conectar, 3000); };
+}
+leerConfig(true).then(conectar);
+setInterval(() => leerConfig(false), 10000);
+window.cuantasPiezas = () => vivos().length; // para diagnóstico
+if (q.get('prueba') === '1'){ setTimeout(() => aporte({ source: 'mercadopago', tipo: 'latas', nuevos: 12, total: { latas: 0, botellas: 0 }, test: true }), 900); }
+</script>
+</body>
+</html>

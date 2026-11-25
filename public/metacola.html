@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<!-- Barra de meta con lata — creada por Nephallems, con la colaboración de Claude (Anthropic).
+     Versión de Overlays Rodri1560: el total y los ajustes vienen del programa (/api/metacola) y se
+     actualizan al instante por /events; se maneja desde el panel /metacola-panel. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="Nephallems">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta de la lata · Overlays Rodri1560</title>
+<script src="/latido.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Fuente de navegador en OBS: 1920 × 1080 (pantalla completa; la barra va a la derecha) */
+/* ============ AJUSTES VISUALES RÁPIDOS ============ */
+:root{
+  --bar-w: 64px;        /* ancho de la barra */
+  --bar-h: 64vh;        /* alto de la barra */
+  --bar-right: 70px;    /* distancia al borde derecho */
+  --bar-top: 20vh;      /* distancia desde arriba */
+  --rojo: #e31b23;
+  --crema: #f3e6cc;
+}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;
+  font-family:'Inter',system-ui,sans-serif;}
+body.demo{
+  background:
+    radial-gradient(1200px 700px at 25% 40%, #2b2f55 0%, transparent 60%),
+    radial-gradient(900px 600px at 70% 80%, #3b1d3f 0%, transparent 60%),
+    #0f1020;
+}
+.demo-note{display:none;position:fixed;left:24px;top:20px;color:rgba(255,255,255,.55);
+  font-size:13px;max-width:360px;line-height:1.4}
+body.demo .demo-note{display:block}
+
+#stage{position:fixed;inset:0;pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+
+.wrap{position:absolute;right:var(--bar-right);top:var(--bar-top);
+  height:var(--bar-h);width:var(--bar-w);z-index:3}
+.title{position:absolute;bottom:calc(100% + 16px);right:-6px;white-space:nowrap;text-align:right;
+  font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:30px;letter-spacing:1px;
+  color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.6);transition:opacity .4s}
+.amount{position:absolute;top:calc(100% + 10px);right:-6px;white-space:nowrap;text-align:right;z-index:5;
+  line-height:1;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 12px rgba(0,0,0,.7);transform-origin:100% 0}
+.amount .val{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:34px;letter-spacing:1px}
+.amount .val.sm{font-size:24px;color:var(--crema);margin-top:2px}
+.amount .lbl2{display:block;font:800 11px/1.2 'Inter',system-ui,sans-serif;letter-spacing:1.5px;color:var(--crema)}
+.amount .lbl2.top{margin-bottom:3px}
+.amount .lbl2.bottom{margin-top:3px}
+
+.bar{position:absolute;inset:0;border-radius:40px;overflow:hidden;
+  background:rgba(25,10,8,.38);
+  border:3px solid rgba(255,255,255,.9);
+  box-shadow:0 0 0 3px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.55),inset 0 0 18px rgba(0,0,0,.65)}
+.bar canvas{position:absolute;inset:0;width:100%;height:100%}
+.glass{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.1) 16%,transparent 34%,
+    transparent 72%,rgba(255,255,255,.14) 86%,rgba(255,255,255,.03) 100%)}
+
+.tick{position:absolute;right:calc(100% + 10px);transform:translateY(50%);z-index:4}
+/* Oculto hasta que se alcanza el % */
+.tick .lbl{display:block;font-family:'Bebas Neue',Impact,sans-serif;font-size:24px;line-height:1;
+  color:#fff;background:var(--rojo);padding:4px 9px 2px;border-radius:9px;
+  border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.5);
+  opacity:0;visibility:hidden;transform:scale(0);transform-origin:100% 50%}
+/* Al alcanzarlo: zoom grande y vuelve a su posición */
+.tick.on .lbl{visibility:visible;animation:lblZoom 1.3s cubic-bezier(.2,.9,.3,1) both}
+.tick.on.instant .lbl{animation:none;opacity:1;transform:none}
+@keyframes lblZoom{
+  0%  {opacity:0;transform:scale(.2) rotate(-14deg)}
+  35% {opacity:1;transform:scale(2.8) rotate(5deg);box-shadow:0 0 30px 8px rgba(255,210,160,.8)}
+  55% {transform:scale(2.4) rotate(-2deg)}
+  80% {transform:scale(.9) rotate(0)}
+  100%{opacity:1;transform:scale(1) rotate(0);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+}
+@media (prefers-reduced-motion: reduce){ .tick.on .lbl{animation:none;opacity:1;transform:none} }
+
+/* Lata */
+#can{position:absolute;left:0;top:0;width:80px;height:150px;transform-origin:52px 15px;
+  opacity:0;z-index:4;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+#canInner{position:absolute;inset:0;transform-origin:40px 80px}
+#tab{position:absolute;left:31px;top:10px;width:26px;height:10px;transform-origin:4px 5px}
+#hole{opacity:0}
+#banner{position:absolute;z-index:6;transform:translate(-50%,-50%) scale(0);opacity:0;white-space:nowrap;
+  font-family:'Bebas Neue',Impact,sans-serif;font-size:min(74px,13vw);line-height:1;color:#fff;
+  -webkit-text-stroke:3px var(--rojo);paint-order:stroke fill;
+  text-shadow:0 6px 0 #7a0a0e,0 10px 26px rgba(0,0,0,.6)}
+
+</style>
+</head>
+<body>
+<p class="demo-note">Vista previa con fondo (?demo=1). En OBS el fondo es transparente. Se maneja desde el panel → Meta de la lata.</p>
+<div id="errBox" style="display:none;position:fixed;left:12px;top:12px;z-index:99;max-width:520px;padding:10px 12px;border-radius:10px;background:#b00020;color:#fff;font:600 13px/1.4 system-ui,sans-serif;white-space:pre-wrap"></div>
+<script>
+// Si algo falla, lo muestra en pantalla (solo fuera de OBS, para no ensuciar el stream)
+window.addEventListener('error', function(e){
+  if (window.obsstudio) return;
+  var b = document.getElementById('errBox'); if (!b) return;
+  b.style.display = 'block';
+  b.textContent = 'Error en la barra de meta: ' + (e.message || e) + (e.lineno ? ' (línea ' + e.lineno + ')' : '');
+});
+</script>
+<div id="stage">
+  <div class="wrap" id="wrap">
+    <div class="title" id="title"></div>
+    <div class="bar" id="bar">
+      <canvas id="liquid"></canvas>
+      <div class="glass"></div>
+    </div>
+    <div id="ticks"></div>
+    <div class="amount" id="amount"></div>
+  </div>
+
+  <div id="can">
+    <div id="canInner">
+      <!-- Lata de gaseosa (genérica) -->
+      <svg viewBox="0 0 80 150" width="80" height="150" aria-hidden="true">
+        <defs>
+          <linearGradient id="canBody" x1="0" x2="1">
+            <stop offset="0" stop-color="#6d080b"/><stop offset=".16" stop-color="#d1141b"/>
+            <stop offset=".3" stop-color="#ff5c62"/><stop offset=".46" stop-color="#e3171e"/>
+            <stop offset=".8" stop-color="#ac0e14"/><stop offset="1" stop-color="#5e070a"/>
+          </linearGradient>
+          <linearGradient id="metal" x1="0" x2="1">
+            <stop offset="0" stop-color="#7c8288"/><stop offset=".3" stop-color="#f1f3f5"/>
+            <stop offset=".6" stop-color="#b6bcc2"/><stop offset="1" stop-color="#6f757b"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="40" cy="140" rx="28" ry="5" fill="#80868c"/>
+        <path d="M12 16 C12 20 8 22 8 30 L8 128 C8 134 12 136 12 140 L68 140 C68 136 72 134 72 128 L72 30 C72 22 68 20 68 16 Z" fill="url(#canBody)"/>
+        <path d="M12 16 C12 20 8 22 8 30 L72 30 C72 22 68 20 68 16 Z" fill="url(#metal)"/>
+        <path d="M8 128 C8 134 12 136 12 140 L68 140 C68 136 72 134 72 128 Z" fill="url(#metal)"/>
+        <rect x="8" y="38" width="64" height="2.5" fill="#fff" opacity=".85"/>
+        <rect x="8" y="118" width="64" height="2.5" fill="#fff" opacity=".85"/>
+        <text id="canText" x="40" y="89" text-anchor="middle" fill="#fff"
+          font-family="Bebas Neue, Impact, sans-serif" font-size="30" letter-spacing="1" textLength="54" lengthAdjust="spacingAndGlyphs">META</text>
+        <text x="40" y="108" text-anchor="middle" fill="#fff" opacity=".85"
+          font-family="Inter, Arial, sans-serif" font-weight="800" font-size="8">355 ml</text>
+        <rect x="16" y="30" width="6" height="98" rx="3" fill="#fff" opacity=".35"/>
+        <rect x="61" y="30" width="3" height="98" rx="1.5" fill="#fff" opacity=".16"/>
+        <ellipse cx="20" cy="52" rx="1.2800000000000002" ry="1.6" fill="#fff" opacity=".45"/><ellipse cx="58" cy="64" rx="0.96" ry="1.2" fill="#fff" opacity=".45"/><ellipse cx="27" cy="106" rx="1.1199999999999999" ry="1.4" fill="#fff" opacity=".45"/><ellipse cx="63" cy="112" rx="1.4400000000000002" ry="1.8" fill="#fff" opacity=".45"/><ellipse cx="49" cy="124" rx="0.8800000000000001" ry="1.1" fill="#fff" opacity=".45"/><ellipse cx="15" cy="86" rx="0.8800000000000001" ry="1.1" fill="#fff" opacity=".45"/><ellipse cx="66" cy="42" rx="1.04" ry="1.3" fill="#fff" opacity=".45"/>
+        <ellipse cx="40" cy="16" rx="28" ry="6" fill="url(#metal)" stroke="#6f757b" stroke-width=".8"/>
+        <ellipse cx="40" cy="16.5" rx="23" ry="4.3" fill="#c7ccd1" stroke="#9aa0a6" stroke-width=".6"/>
+        <ellipse id="hole" cx="52" cy="15.5" rx="5.5" ry="2.4" fill="#1a0703"/>
+        <circle cx="35" cy="16" r="1.4" fill="#8d9399"/>
+      </svg>
+      <!-- Anilla -->
+      <svg id="tab" viewBox="0 0 26 10" aria-hidden="true">
+        <path d="M4 1.5 H21 A3.5 3.5 0 0 1 21 8.5 H4 A3.5 3.5 0 0 1 4 1.5 Z M13 3.5 H20 A1.5 1.5 0 0 1 20 6.5 H13 A1.5 1.5 0 0 1 13 3.5 Z"
+          fill-rule="evenodd" fill="url(#metal)" stroke="#6f757b" stroke-width=".7"/>
+      </svg>
+    </div>
+  </div>
+  <div id="banner"></div>
+</div>
+
+<canvas id="fx"></canvas>
+<script src="/metacola-sonido.js"></script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+if (qs.has('demo')) document.body.classList.add('demo');
+
+// Lo que manda el programa; hasta que llega se usan estos valores
+let CONFIG = { titulo: 'META DEL STREAM', textoLata: 'META', meta: 100000, simbolo: '$', cotizacionUSD: 1200,
+  mostrarMonto: false, monedaMonto: 'ARS', sonido: true, volumen: 0.6 };
+function aplicarTextos(){
+  $('#title').textContent = CONFIG.titulo;
+  $('#canText').textContent = CONFIG.textoLata;
+}
+
+const bar = $('#bar'), liq = $('#liquid'), lctx = liq.getContext('2d');
+const fxc = $('#fx'), fctx = fxc.getContext('2d');
+const can = $('#can'), cInner = $('#canInner'), tab = $('#tab'), hole = $('#hole'), banner = $('#banner');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- estado ---------- */
+let total = 0;
+const pct = t => Math.max(0, Math.min(1, t / CONFIG.meta));
+const hito = p => Math.min(10, Math.floor(p * 10 + 1e-6));
+let level = 0;                   // nivel que se ve (se anima hacia pct(total))
+let pouring = false, busy = false, pending = null;
+let pourMouth = null;
+const fmt = n => Math.round(n).toLocaleString('es-AR');
+
+/* ---------- Lo que se ve abajo de la barra ---------- */
+let temporal = null;          // { moneda, hasta } cuando desde el panel se pidió mostrar el monto un rato
+let htmlInf = '', claveInf = '';
+const fmtUSD = n => { const d = n < 1000 ? 2 : 0;
+  return n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+function inferior(){
+  if (temporal && Date.now() >= temporal.hasta) temporal = null;
+  let modo = '%', moneda = CONFIG.monedaMonto;
+  if (temporal) { modo = 'monto'; moneda = temporal.moneda; }
+  else if (CONFIG.mostrarMonto) modo = 'monto';
+  if (modo === '%') {
+    const p = Math.min(100, Math.floor(level * 100 + 1e-6));
+    return { clave: '%', html: `<span class="val">${p}%</span><span class="lbl2 bottom">LOGRADO</span>` };
+  }
+  const usd = CONFIG.cotizacionUSD > 0 ? total / CONFIG.cotizacionUSD : 0;
+  const ars = `ARS ${esc(CONFIG.simbolo)} ${fmt(total)}`, dol = `USD ${fmtUSD(usd)}`;
+  let cuerpo;
+  if (moneda === 'USD') cuerpo = `<span class="val">${dol}</span>`;
+  else if (moneda === 'ambos') cuerpo = `<span class="val">${ars}</span><span class="val sm">${dol}</span>`;
+  else cuerpo = `<span class="val">${ars}</span>`;
+  return { clave: 'monto-' + moneda, html: `<span class="lbl2 top">RECAUDADO</span>${cuerpo}` };
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+function updateAmount(){
+  const r = inferior(), el = $('#amount');
+  if (r.html !== htmlInf) { el.innerHTML = r.html; htmlInf = r.html; }
+  if (r.clave !== claveInf) {
+    if (claveInf && !reduce) el.animate([
+      { transform: 'scale(1)', easing: 'cubic-bezier(.2,.9,.3,1.3)' },
+      { transform: 'scale(2.4)', offset: .22, easing: 'ease-in-out' },
+      { transform: 'scale(2.2)', offset: .6, easing: 'cubic-bezier(.5,0,.3,1)' },
+      { transform: 'scale(.92)', offset: .86, easing: 'ease-out' },
+      { transform: 'scale(1)' }],
+      { duration: 2200, easing: 'linear' });
+    claveInf = r.clave;
+  }
+}
+
+/* ---------- marcas de % ---------- */
+const ticks = [];
+for (let i = 1; i <= 10; i++) {
+  const d = document.createElement('div');
+  d.className = 'tick'; d.style.bottom = (i * 10) + '%';
+  d.innerHTML = `<span class="lbl">${i * 10}%</span>`;
+  $('#ticks').appendChild(d); ticks[i] = d;
+}
+// Muestra quietos los % ya alcanzados y oculta los que quedaron por encima (si bajó el total o subió la meta)
+function sincronizarEtiquetas(p, instant){
+  const m = hito(p);
+  ticks.forEach((tk, i) => { if (!tk) return;
+    if (i > m) tk.classList.remove('on', 'instant');
+    else if (instant && !tk.classList.contains('on')) tk.classList.add('on', 'instant'); });
+}
+function updateLabels(){
+  const m = Math.min(hito(level), hito(pct(total)));
+  for (let i = 1; i <= m; i++) if (!ticks[i].classList.contains('on')) ticks[i].classList.add('on');
+}
+
+/* ---------- tamaños canvas ---------- */
+let DPR = 1, W = 0, H = 0;
+// Se revisa en cada cuadro: si la página cargó sin tamaño (visor, OBS oculto), se corrige sola
+function resize(){
+  const d = window.devicePixelRatio || 1;
+  const w = bar.clientWidth, h = bar.clientHeight;
+  if (w > 0 && h > 0 && (w !== W || h !== H || d !== DPR)) {
+    W = w; H = h; DPR = d;
+    liq.width = Math.round(W * DPR); liq.height = Math.round(H * DPR);
+  }
+  const fw = Math.round(innerWidth * d), fh = Math.round(innerHeight * d);
+  if (fw > 0 && fh > 0 && (fxc.width !== fw || fxc.height !== fh)) { fxc.width = fw; fxc.height = fh; }
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- líquido + burbujas ---------- */
+const bubbles = [];
+let T = 0;
+function surfaceAt(x, top){
+  const A = pouring ? 3.2 : 1.6;
+  return top + Math.sin(x * 0.16 + T * 3.1) * A + Math.sin(x * 0.07 - T * 2.2) * A * 0.6;
+}
+function drawLiquid(dt){
+  resize(); if (!W || !H) return;
+  const c = lctx; c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,W,H);
+  const top = H - level * H;
+  if (level > 0.002) {
+    // cuerpo
+    c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W; x += 2) c.lineTo(x, surfaceAt(x, top));
+    c.lineTo(W, H); c.closePath();
+    const g = c.createLinearGradient(0, top, 0, H);
+    g.addColorStop(0, '#a3391a'); g.addColorStop(.1, '#7a2611'); g.addColorStop(.6, '#4d170a'); g.addColorStop(1, '#2a0a04');
+    c.fillStyle = g; c.fill();
+    // brillo lateral
+    const s = c.createLinearGradient(0,0,W,0);
+    s.addColorStop(0,'rgba(0,0,0,.35)'); s.addColorStop(.28,'rgba(255,120,60,.28)');
+    s.addColorStop(.55,'rgba(0,0,0,0)'); s.addColorStop(1,'rgba(0,0,0,.4)');
+    c.fillStyle = s; c.fill();
+
+    // burbujas
+    const rate = (pouring ? 60 : 7) * Math.min(1, level * 3 + .2);
+    if (!reduce && Math.random() < rate * dt) {
+      bubbles.push({ x: 5 + Math.random() * (W - 10),
+        y: pouring ? top + 10 + Math.random() * 60 : H + 3,
+        r: .8 + Math.random() * 2.2, v: 22 + Math.random() * 45, ph: Math.random() * 6 });
+    }
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.y -= b.v * dt * (1 + b.r * .25);
+      b.x += Math.sin(T * 4 + b.ph) * .25;
+      if (b.y < top + 4 || b.y > H + 10) { bubbles.splice(i, 1); continue; }
+      c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7);
+      c.fillStyle = 'rgba(255,215,170,.14)'; c.fill();
+      c.strokeStyle = 'rgba(255,225,190,.55)'; c.lineWidth = .8; c.stroke();
+      c.beginPath(); c.arc(b.x - b.r * .35, b.y - b.r * .35, b.r * .3, 0, 7);
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.fill();
+    }
+
+    // espuma
+    const fh = pouring ? 11 : 5;
+    c.beginPath();
+    for (let x = 0; x <= W; x += 2) c.lineTo(x, surfaceAt(x, top));
+    for (let x = W; x >= 0; x -= 2) c.lineTo(x, surfaceAt(x, top) + fh + Math.sin(x * .5 + T * 6) * 1.2);
+    c.closePath(); c.fillStyle = 'rgba(236,216,178,.92)'; c.fill();
+    for (let x = 3; x < W; x += 6) {
+      const y = surfaceAt(x, top) + 1 + ((x * 7 + Math.floor(T * 8)) % 4);
+      c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fillStyle = 'rgba(255,248,232,.9)'; c.fill();
+    }
+  }
+  // rayitas de 10 en 10
+  c.fillStyle = 'rgba(255,255,255,.4)';
+  for (let i = 1; i < 10; i++) c.fillRect(6, H - H * i / 10 - 1, 10, 2);
+}
+
+/* ---------- efectos (chorro + gas) ---------- */
+const parts = [];
+function spray(x, y, n, up = 1){
+  if (reduce) return;
+  for (let i = 0; i < n; i++) parts.push({ x, y,
+    vx: (Math.random() - .5) * 260, vy: -(250 + Math.random() * 520) * up,
+    life: .6 + Math.random() * .7, r: 1.5 + Math.random() * 3,
+    col: Math.random() < .7 ? '243,230,204' : '120,40,18' });
+}
+function drawFx(dt){
+  const c = fctx; c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,innerWidth,innerHeight);
+  if (pouring && pourMouth) {
+    const b = bar.getBoundingClientRect(), cx = b.left + b.width / 2;
+    const sy = b.bottom - 3 - level * (b.height - 6);
+    const w = Math.sin(T * 14) * 2.5, d = { x: .91, y: .42 };
+    const m = pourMouth;
+    const path = () => { c.beginPath(); c.moveTo(m.x, m.y);
+      c.bezierCurveTo(m.x + d.x * 30, m.y + d.y * 30, cx + w, b.top - 16, cx + w * .5, sy + 4); };
+    c.lineCap = 'round';
+    path(); c.strokeStyle = '#3b1106'; c.lineWidth = 10; c.stroke();
+    path(); c.strokeStyle = 'rgba(255,150,100,.35)'; c.lineWidth = 3; c.stroke();
+    if (Math.random() < .5) spray(cx + (Math.random() - .5) * 20, sy, 1, .35);
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7);
+    c.fillStyle = `rgba(${p.col},${Math.min(1, p.life * 1.5)})`; c.fill();
+  }
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  drawLiquid(dt); drawFx(dt); updateLabels(); updateAmount();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- sonido de la lata (el audio está en /metacola-sonido.js) ---------- */
+/* Decodifica el audio una sola vez y lo reproduce con Web Audio (más confiable en OBS).
+   Si eso falla, usa el reproductor clásico. */
+const sonido = { ctx: null, buffer: null, cargando: null };
+function audioCtx(){
+  if (!sonido.ctx) { try { sonido.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { console.warn('[Meta lata] Sin Web Audio:', e.message); } }
+  return sonido.ctx;
+}
+function cargarSonido(){
+  if (sonido.cargando) return sonido.cargando;
+  sonido.cargando = (async () => {
+    const ctx = audioCtx(); if (!ctx) throw new Error('Web Audio no disponible');
+    const datos = await (await fetch(SONIDO_LATA)).arrayBuffer();
+    sonido.buffer = await new Promise((ok, mal) => ctx.decodeAudioData(datos, ok, mal));
+  })().catch(e => { console.warn('[Meta lata] No se pudo preparar el sonido:', e && e.message || e); });
+  return sonido.cargando;
+}
+function reproducirClasico(){
+  const au = new Audio(SONIDO_LATA); au.volume = Math.min(1, CONFIG.volumen);
+  au.play().catch(e => console.warn('[Meta lata] El navegador no dejó sonar la lata:', e.message));
+}
+async function sonidoLata(){
+  if (!CONFIG.sonido) return;
+  const ctx = audioCtx();
+  if (ctx && ctx.state === 'suspended') await ctx.resume().catch(() => {});
+  if (!sonido.buffer) await cargarSonido();
+  if (ctx && sonido.buffer && ctx.state === 'running') {
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = sonido.buffer; g.gain.value = CONFIG.volumen;
+    src.connect(g).connect(ctx.destination); src.start();
+  } else {
+    reproducirClasico();
+  }
+}
+// En un navegador común el audio se habilita con el primer clic o tecla
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  const ctx = audioCtx(); if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+}, { passive: true }));
+setTimeout(cargarSonido, 0);
+
+
+/* ---------- animaciones ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+let corte = 0; // sube cuando llega el estado completo: las animaciones de antes dejan de mover el nivel
+function tweenLevel(to, ms){
+  const from = level, t0 = performance.now(), mio = corte;
+  return new Promise(res => {
+    (function step(now){
+      if (mio !== corte) return res();
+      const k = Math.min(1, (now - t0) / ms); level = from + (to - from) * ease(k);
+      k < 1 ? requestAnimationFrame(step) : res();
+    })(t0);
+  });
+}
+function anim(el, frames, ms, easing = 'ease-in-out'){
+  const a = el.animate(frames, { duration: reduce ? 1 : ms, easing, fill: 'forwards' });
+  return a.finished.then(() => {
+    const lastF = frames[frames.length - 1];
+    if (lastF.transform) el.style.transform = lastF.transform;
+    if (lastF.opacity != null) el.style.opacity = lastF.opacity;
+    a.cancel();
+  });
+}
+let BS = 1.15; // escala de la lata
+const pose = (x, y, r) => `translate(${x - 52}px,${y - 15}px) rotate(${r}deg) scale(${BS})`;
+
+async function celebrate(m, target){
+  const b = bar.getBoundingClientRect(), cx = b.left + b.width / 2;
+  const A = { x: cx - 150 * BS, y: b.top + b.height * .35 };  // presentación
+  const B = { x: cx - 22 * BS,  y: b.top - 30 * BS };         // servir
+  // preparar lata cerrada
+  tab.style.transform = ''; hole.style.opacity = 0;
+  can.style.transform = pose(A.x, A.y, 0); can.style.opacity = 1;
+  banner.textContent = m >= 10 ? '¡META CUMPLIDA!' : `¡${m * 10}%!`;
+  banner.style.left = (m >= 10 ? A.x - 70 : A.x - 12) + 'px'; banner.style.top = (A.y - 60) + 'px';
+
+  // 1) zoom de la lata + cartel
+  await Promise.all([
+    anim(cInner, [{transform:'scale(0) rotate(-25deg)'},{transform:'scale(1.35) rotate(8deg)'},{transform:'scale(1) rotate(0)'}], 700, 'cubic-bezier(.2,.9,.3,1)'),
+    anim(banner, [{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1},{transform:'translate(-50%,-50%) scale(1)',opacity:1}], 650, 'cubic-bezier(.2,.9,.3,1)')
+  ]);
+  // 2) se sacude
+  await anim(cInner, [{transform:'rotate(0)'},{transform:'rotate(-7deg)'},{transform:'rotate(7deg)'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'rotate(0)'}], 420);
+  // 3) se destapa la lata (con tu sonido)
+  sonidoLata();
+  anim(tab, [{transform:'rotate(0)'},{transform:'rotate(-65deg)'},{transform:'rotate(-20deg)'}], 380, 'cubic-bezier(.2,.9,.3,1)');
+  await wait(120);
+  hole.style.opacity = 1;
+  spray(A.x, A.y, 55);
+  await wait(420);
+  // 4) la lata se inclina sobre la barra (el líquido NO se vacía)
+  $('#title').style.opacity = .15;
+  anim(banner, [{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,-50%) scale(.7)',opacity:0}], 450);
+  await anim(can, [{transform:pose(A.x, A.y, 0)},{transform:pose(B.x, B.y, 115)}], 700);
+  // 5) sirve desde el nivel actual hasta el % logrado
+  const pourMs = reduce ? 300 : Math.max(1300, 700 + 2600 * (target - level));
+  pourMouth = B; pouring = true;
+  await tweenLevel(target, pourMs);
+  pouring = false;
+  // 6) la lata se va
+  $('#title').style.opacity = 1;
+  anim(can, [{transform:pose(B.x, B.y, 115)},{transform:pose(B.x - 40, B.y + 20, 0)}], 550);
+  await anim(cInner, [{transform:'scale(1)'},{transform:'scale(0)'}], 550, 'ease-in');
+  can.style.opacity = 0;
+}
+
+async function process(){
+  if (busy || !pending) return;
+  busy = true;
+  const job = pending; pending = null;
+  if (job.m > 0) await celebrate(job.m, job.p);
+  else await tweenLevel(job.p, 900);
+  busy = false;
+  process();
+}
+function queue(p, m){
+  if (pending) { pending.p = p; pending.m = Math.max(pending.m, m); }
+  else pending = { p, m };
+  process();
+}
+
+/* ---------- Estado que manda el programa ---------- */
+let cargado = false;
+function aplicarEstado(e){
+  const antes = total, primera = !cargado;
+  CONFIG = { ...CONFIG, ...e.cfg };
+  temporal = e.mostrando || null;
+  total = Number(e.total) || 0;
+  cargado = true;
+  aplicarTextos();
+  const p = pct(total);
+  if (primera) {
+    // al abrir (o al volver la conexión) se muestra como está, sin festejar
+    corte++; level = p; pending = null;
+    sincronizarEtiquetas(p, true);
+  } else if (e.accion === 'reinicio') {
+    pending = null;
+    ticks.forEach(t => t && t.classList.remove('on', 'instant'));
+    queue(0, 0);
+  } else if (e.accion === 'aporte' && total > antes) {
+    const oldM = hito(pct(antes)), newM = hito(p);
+    queue(p, newM > oldM ? newM : 0);
+  } else {
+    sincronizarEtiquetas(p, false);
+    queue(p, 0);
+  }
+  if (e.accion === 'sonido') sonidoLata();
+  updateAmount();
+}
+async function cargar(){
+  try {
+    const r = await fetch('/api/metacola', { cache: 'no-store' });
+    if (r.ok) { cargado = false; aplicarEstado(await r.json()); }
+  } catch (e) { console.warn('[Meta lata] Sin respuesta del programa:', e.message); }
+}
+const eventos = new EventSource('/events?overlay=1');
+// al conectar (y al reconectar después de reiniciar el programa) se pide el estado completo
+eventos.onopen = cargar;
+eventos.onmessage = ev => {
+  let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+  if (m.type === 'metacola' && cargado) aplicarEstado(m.payload);
+};
+})();
+</script>
+</body>
+</html>

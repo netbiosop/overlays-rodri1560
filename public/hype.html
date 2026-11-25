@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script src="/latido.js"></script>
+<meta charset="utf-8">
+<title>Camión del hype · Overlays Rodri1560</title>
+<link rel="stylesheet" href="marca.css">
+<style>
+  /* Fuente de navegador: 1920 × 1080 (pantalla completa, fondo transparente).
+     En OBS marca "Controlar audio a través de OBS" para que la canción salga en el stream. */
+  html,body{width:1920px;height:1080px}
+  #escena{position:absolute;inset:0;overflow:hidden;--c:#ff2a36;--c2:#7a0a10;--p:0}
+  #escena.tiembla{animation:tiembla .45s linear}
+  canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:20}
+  .n1{--c:#ff2a36;--c2:#7a0a10} .n2{--c:#ff7a1a;--c2:#8a3300} .n3{--c:#ffd23a;--c2:#8a6a00}
+  .n4{--c:#22e3ff;--c2:#00566e} .n5{--c:#b45cff;--c2:#4a1a8e} .n6{--c:#ff3fa4;--c2:#7a0a4a} .oro{--c:#ffd54a;--c2:#8a6a00}
+
+  /* ---------- Entrada: túnel de neón ---------- */
+  #intro{position:absolute;inset:0;z-index:10;opacity:0;pointer-events:none;transition:opacity .35s}
+  #intro.on{opacity:1}
+  .franja{position:absolute;left:0;right:0;top:400px;height:400px;overflow:hidden;
+          background:linear-gradient(180deg,rgba(5,5,8,0),rgba(5,5,8,.92) 14%,rgba(5,5,8,.92) 86%,rgba(5,5,8,0));
+          clip-path:inset(50% 0 50% 0);transition:clip-path .5s cubic-bezier(.2,.9,.3,1)}
+  #intro.abre .franja{clip-path:inset(0 0 0 0)}
+  .piso{position:absolute;left:-50%;right:-50%;top:250px;height:500px;transform-origin:50% 0;transform:perspective(420px) rotateX(68deg);
+        background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,42,54,.75) 78px 81px),repeating-linear-gradient(0deg,transparent 0 58px,rgba(255,42,54,.6) 58px 61px);
+        animation:piso .35s linear infinite;-webkit-mask:linear-gradient(180deg,transparent,#000 40%)}
+  .horizonte{position:absolute;left:0;right:0;top:246px;height:6px;background:var(--c);box-shadow:0 0 30px 8px var(--c),0 0 90px 20px rgba(255,42,54,.5)}
+  .lineas i{position:absolute;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.7;animation:veloz linear infinite}
+  .escaneo{position:absolute;left:0;right:0;height:3px;background:#fff;box-shadow:0 0 18px 4px var(--c);opacity:0}
+  #intro.abre .escaneo{animation:escanea 1.2s ease-out}
+  .letrero{position:absolute;left:0;right:0;top:430px;text-align:center;font-family:var(--f-titulo);font-size:40px;letter-spacing:12px;color:#fff;text-shadow:0 0 14px var(--c);opacity:0}
+  #intro.arranca .letrero{animation:letrero 2s steps(14) both}
+  .camion-grande{position:absolute;top:470px;left:2100px;width:1100px;height:260px;filter:drop-shadow(0 0 22px rgba(255,42,54,.45))}
+  /* polvo y velocidad detrás del camión */
+  .camion-grande .estela{position:absolute;left:96%;top:170px;width:1400px;height:50px;background:linear-gradient(90deg,rgba(243,230,204,.55),rgba(243,230,204,0));filter:blur(8px);opacity:.7}
+  .camion-grande.flota svg{animation:flota 1.2s ease-in-out infinite alternate}
+  .rueda{transform-box:fill-box;transform-origin:center;animation:girar .35s linear infinite}
+  .titulo-intro{position:absolute;left:0;right:0;top:150px;text-align:center;z-index:3;opacity:0}
+  .titulo-intro .t{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:180px;line-height:.9;letter-spacing:8px;color:#fff;
+                   text-shadow:0 0 calc(30px + 40px * var(--p)) var(--c),0 6px 0 var(--c2),var(--contorno)}
+  .titulo-intro .t em{font-style:normal;color:var(--c);text-shadow:0 0 calc(30px + 40px * var(--p)) var(--c),0 6px 0 #000}
+  .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;mix-blend-mode:screen;opacity:0}
+  .glitch::before{color:#ff2a36;animation:gR 2.2s infinite steps(1)} .glitch::after{color:#22e3ff;animation:gC 2.2s infinite steps(1)}
+  .titulo-intro .s{display:inline-block;margin-top:16px;font-family:var(--f-titulo);font-size:48px;letter-spacing:8px;color:#fff;padding:4px 34px 0;
+                   border:2px solid var(--c);background:rgba(5,5,8,.75);box-shadow:0 0 calc(10px + 24px * var(--p)) var(--c),inset 0 0 18px rgba(255,42,54,.35);
+                   clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+  #intro.titulo .titulo-intro{animation:aparece .25s ease-out both}
+
+  /* ---------- Barra holográfica ---------- */
+  #hud{position:absolute;left:50%;top:96px;width:980px;margin-left:-490px;height:124px;z-index:5;opacity:0;transform:scaleY(.02);transition:opacity .3s,transform .45s cubic-bezier(.2,1.3,.4,1)}
+  #escena.abajo #hud{top:auto;bottom:150px}
+  #hud.on{opacity:1;transform:none}
+  #hud.sacude{animation:sacude .45s ease}
+  .marco{position:absolute;inset:0;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px);
+         background:linear-gradient(180deg,rgba(14,4,8,.9),rgba(5,5,8,.93));box-shadow:inset 0 0 0 2px var(--c),inset 0 0 calc(20px + 30px * var(--p)) rgba(255,42,54,.35)}
+  .marco::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px);pointer-events:none}
+  .marco::before{content:"";position:absolute;top:0;bottom:0;width:120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:barrido 3.2s linear infinite}
+  .esq{position:absolute;width:20px;height:20px;border:3px solid #fff;filter:drop-shadow(0 0 6px var(--c));opacity:calc(.55 + .45 * var(--p))}
+  .esq.a{left:-6px;top:-6px;border-right:0;border-bottom:0} .esq.b{right:-6px;top:-6px;border-left:0;border-bottom:0}
+  .esq.c{left:-6px;bottom:-6px;border-right:0;border-top:0} .esq.d{right:-6px;bottom:-6px;border-left:0;border-top:0}
+  .contenido{position:absolute;inset:0;display:flex}
+  .pista{position:relative;width:400px;overflow:hidden;border-right:1px solid rgba(255,42,54,.35)}
+  /* la ruta: asfalto con la línea del medio que corre */
+  .ruta{position:absolute;left:0;right:0;bottom:14px;height:12px;background:#24242a;box-shadow:0 -2px 0 var(--c),0 0 calc(8px + 14px * var(--p)) var(--c)}
+  .ruta::after{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:repeating-linear-gradient(90deg,#f3e6cc 0 18px,transparent 18px 60px);opacity:.85;animation:ruta .3s linear infinite}
+  .camion{position:absolute;left:8px;bottom:18px;width:330px;height:116px;animation:flota 1s ease-in-out infinite alternate}
+  /* cada nivel del hype carga una caja más en la plataforma: cae desde arriba */
+  .caja-nueva{transform-box:fill-box;transform-origin:center;animation:cargar .7s cubic-bezier(.2,1.4,.4,1)}
+  .datos{flex:1;min-width:0;padding:12px 22px 12px 22px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+  .fila1{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .fila1 .m-titulo{font-size:34px}
+  .fila1 .m-titulo em{color:var(--c);text-shadow:0 0 12px var(--c),0 2px 0 #000}
+  .tag{display:inline-block;font-family:var(--f-titulo);font-size:24px;letter-spacing:2px;color:#fff;padding:1px 12px 0;border:2px solid var(--c);background:rgba(255,42,54,.12);
+       box-shadow:0 0 calc(6px + 12px * var(--p)) var(--c);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+  .tag[hidden]{display:none}
+  .tag.tipo{border-color:#ffd54a;color:#ffd54a;font-size:18px} .tag.record{border-color:#fff;background:#fff;color:var(--rojo-oscuro);font-size:18px;animation:latir 1s ease-in-out infinite}
+  .reloj{margin-left:auto;font-family:var(--f-titulo);font-size:34px;letter-spacing:2px;text-shadow:0 0 10px var(--c),var(--contorno-duro)}
+  .reloj small{font-size:18px;color:var(--c);margin-right:4px}
+  .reloj.apurado{color:#ff6a72;animation:latir .6s ease-in-out infinite}
+  .energia{display:flex;align-items:center;gap:10px}
+  .celdas{flex:1;display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:20px}
+  .celdas i{display:block;background:rgba(255,255,255,.07);transform:skewX(-20deg);transition:background .3s,box-shadow .3s}
+  .celdas i.on{background:linear-gradient(180deg,#fff,var(--c));box-shadow:0 0 calc(6px + 10px * var(--p)) var(--c)}
+  .celdas i.punta{animation:punta .47s ease-in-out infinite alternate}
+  .celdas i:not(.on)::after{content:none}
+  .pct{width:52px;text-align:right;font-family:var(--f-titulo);font-size:26px;text-shadow:0 0 8px var(--c)}
+  .fila3{display:flex;align-items:center;gap:12px;min-height:26px}
+  .top{display:flex;gap:10px;flex:1;min-width:0;overflow:hidden}
+  .chip{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;white-space:nowrap;text-shadow:var(--contorno-duro);max-width:190px}
+  .chip b{overflow:hidden;text-overflow:ellipsis} .chip small{font-weight:700;font-size:14px;color:#cfd3da}
+  .chip:first-child b{color:#ffd54a}
+  .eq{display:flex;align-items:flex-end;gap:3px;height:24px}
+  .eq i{width:5px;background:linear-gradient(0deg,var(--c),#fff);box-shadow:0 0 6px var(--c);height:10%}
+  .mas{position:absolute;right:40px;top:-14px;font-family:var(--f-titulo);font-size:36px;color:#fff;text-shadow:0 0 14px var(--c),var(--contorno);animation:subeMas 1.6s ease-out forwards;pointer-events:none;z-index:6}
+  .overdrive{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-family:var(--f-titulo);font-size:30px;letter-spacing:10px;color:#fff;padding:0 18px;
+             background:var(--c);box-shadow:0 0 30px var(--c);opacity:0;white-space:nowrap}
+  .overdrive.on{animation:od 2.4s ease both}
+
+  /* ---------- Subió de nivel ---------- */
+  #nivel{position:absolute;left:0;right:0;top:320px;text-align:center;z-index:12;pointer-events:none;opacity:0}
+  #nivel.on{animation:golpe 3s cubic-bezier(.2,1.5,.4,1) both}
+  #nivel .num{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:220px;line-height:.85;letter-spacing:6px;color:#fff;text-shadow:0 0 50px var(--c),0 8px 0 var(--c2),var(--contorno)}
+  #nivel .num small{font-size:96px;letter-spacing:8px;vertical-align:.5em;margin-right:16px;color:var(--c)}
+  #nivel .frase{display:block;width:max-content;margin:8px auto 0;font-family:var(--f-titulo);font-size:56px;letter-spacing:8px;color:#fff;padding:4px 32px 0;
+                border:2px solid var(--c);background:rgba(5,5,8,.8);box-shadow:0 0 30px var(--c);clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+  #nivel .onda{position:absolute;left:50%;top:110px;width:40px;height:40px;margin:-20px;border:6px solid var(--c);opacity:0;transform:rotate(45deg)}
+  #nivel.on .onda{animation:onda 1s ease-out .1s both} #nivel.on .onda.b{animation-delay:.35s}
+  #nivel .scan{position:absolute;left:30%;right:30%;top:0;height:4px;background:#fff;box-shadow:0 0 20px var(--c);opacity:0}
+  #nivel.on .scan{animation:scanN .6s ease-out}
+  .arcoiris #nivel .num{background:linear-gradient(90deg,#ff2a36,#ffd23a,#3fff8a,#22e3ff,#b45cff,#ff3fa4);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:arco 1s linear infinite}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
+
+  /* ---------- Fin ---------- */
+  #final{position:absolute;left:50%;top:240px;width:1000px;margin-left:-500px;text-align:center;z-index:12;opacity:0;pointer-events:none}
+  #final.on{animation:finalIn 10s ease both}
+  #final .t{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:120px;line-height:.9;letter-spacing:6px;text-shadow:0 0 40px var(--c),0 6px 0 var(--c2),var(--contorno)}
+  #final .s{display:block;width:max-content;margin:12px auto 20px;font-family:var(--f-titulo);font-size:42px;letter-spacing:6px;padding:3px 28px 0;border:2px solid var(--c);background:rgba(5,5,8,.8);box-shadow:0 0 24px var(--c)}
+  #final .podio{display:flex;justify-content:center;align-items:flex-end;gap:16px}
+  #final .p{min-width:220px;padding:14px 18px;background:rgba(5,5,8,.9);box-shadow:inset 0 0 0 2px var(--c),0 0 20px rgba(255,42,54,.4);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+  #final .p .pos{font-family:var(--f-titulo);font-size:40px;color:var(--c);line-height:1;text-shadow:0 0 12px var(--c)}
+  #final .p .nom{font-weight:800;font-size:28px;text-shadow:var(--contorno-duro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+  #final .p .cant{font-weight:700;font-size:18px;color:#cfd3da}
+  #final .p.uno{padding:24px 18px} #final .p.uno .pos{color:#ffd54a}
+
+  @keyframes piso{to{background-position:0 61px}}
+  @keyframes veloz{from{transform:translateX(2100px)}to{transform:translateX(-600px)}}
+  @keyframes escanea{0%{top:400px;opacity:1}100%{top:800px;opacity:0}}
+  @keyframes letrero{0%{opacity:0;clip-path:inset(0 100% 0 0)}20%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+  @keyframes flota{to{transform:translateY(-5px)}}
+  @keyframes aparece{0%{opacity:0;transform:scale(1.8) skewX(-12deg);filter:blur(10px)}60%{opacity:1;transform:scale(.97);filter:none}100%{opacity:1;transform:none}}
+  @keyframes gR{0%,78%,100%{opacity:0;transform:none}80%{opacity:.9;transform:translate(-7px,2px)}84%{opacity:.9;transform:translate(5px,-2px)}86%{opacity:0}}
+  @keyframes gC{0%,78%,100%{opacity:0;transform:none}81%{opacity:.9;transform:translate(7px,-1px)}85%{opacity:.9;transform:translate(-5px,2px)}87%{opacity:0}}
+  @keyframes golpe{0%{opacity:0;transform:scale(2.4)}10%{opacity:1;transform:scale(1)}14%{transform:scale(1.04)}18%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(.92) translateY(-30px)}}
+  @keyframes tiembla{10%,50%,90%{transform:translate(-8px,4px)}30%,70%{transform:translate(8px,-4px)}}
+  @keyframes sacude{20%{transform:translateX(-7px) skewX(2deg)}40%{transform:translateX(6px) skewX(-2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+  @keyframes barrido{from{left:-140px}to{left:100%}}
+  /* el camión mira a la izquierda: la ruta corre hacia la derecha para que avance */
+  @keyframes ruta{to{background-position:60px 0}}
+  @keyframes girar{to{transform:rotate(-360deg)}}
+  @keyframes cargar{from{transform:translateY(-70px) rotate(-12deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+  @keyframes punta{to{opacity:.35}}
+  @keyframes latir{50%{transform:scale(1.08)}}
+  @keyframes subeMas{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+  @keyframes od{0%{opacity:0;transform:translateX(-50%) scaleX(0)}12%{opacity:1;transform:translateX(-50%) scaleX(1)}80%{opacity:1}100%{opacity:0}}
+  @keyframes onda{from{opacity:1;transform:rotate(45deg) scale(1)}to{opacity:0;transform:rotate(45deg) scale(24);border-width:1px}}
+  @keyframes scanN{0%{top:-20px;opacity:1}100%{top:330px;opacity:0}}
+  @keyframes arco{to{background-position:200% 0}}
+  @keyframes finalIn{0%{opacity:0;transform:scale(1.5);filter:blur(8px)}6%{opacity:1;transform:none;filter:none}90%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="rojo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d55"/><stop offset=".55" stop-color="#e31b23"/><stop offset="1" stop-color="#a60f15"/></linearGradient>
+</defs></svg>
+<div id="escena" class="n1">
+  <div id="intro">
+    <div class="franja"><div class="piso"></div><div class="horizonte"></div><div class="lineas" id="lineas"></div><div class="escaneo"></div></div>
+    <div class="letrero">REPARTO DEL HYPE // EN CAMINO</div>
+    <div class="camion-grande" id="camionGrande"><div class="estela"></div><svg viewBox="0 0 600 140" width="1100" height="257" id="svgCamion"></svg></div>
+    <div class="titulo-intro"><div class="t glitch" id="tituloIntro" data-t="¡CAMIÓN DEL HYPE!">¡CAMIÓN DEL <em>HYPE</em>!</div><br><div class="s" id="subIntro">¡A CARGAR!</div></div>
+  </div>
+
+  <div id="hud">
+    <div class="marco"></div><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
+    <div class="overdrive" id="od">⚡ OVERDRIVE ⚡</div>
+    <div class="contenido">
+      <div class="pista"><div class="ruta"></div><svg class="camion" id="camion" viewBox="0 0 400 140"></svg></div>
+      <div class="datos">
+        <div class="fila1"><span class="m-titulo" id="tituloHud"></span><span class="tag" id="tagNivel">NV. 1</span><span class="tag tipo" id="tagTipo" hidden></span><span class="tag record" id="tagRecord" hidden>¡RÉCORD!</span><span class="reloj" id="reloj"><small>T-</small><span>5:00</span></span></div>
+        <div class="energia"><div class="celdas" id="celdas"></div><span class="pct" id="pct">0%</span></div>
+        <div class="fila3"><div class="top" id="top"></div><div class="eq" id="eq"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="nivel"><div class="scan"></div><div class="onda"></div><div class="onda b"></div><div class="num glitch" id="nivelNum"></div><div class="frase" id="nivelFrase"></div></div>
+  <div id="final"><div class="t glitch" id="finalT"></div><div class="s" id="finalS"></div><div class="podio" id="finalPodio"></div></div>
+  <div id="flash"></div>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+</div>
+<script src="hype-analisis.js"></script>
+<script>
+// Camión del hype: el repartidor de cola entra con el Hype Train de Twitch y en cada nivel carga otra caja.
+// Sincronizado con tu canción (hype-inicio.mp3).
+// Escucha al reloj por /events: inicio, progreso (sube de nivel) y fin.
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+const COLORES = ['#ff2a36', '#ff2a36', '#ff7a1a', '#ffd23a', '#22e3ff', '#b45cff', '#ff3fa4'];
+const FRASES = ['', '¡A CARGAR!', '¡OTRA CAJA!', '¡CARGA COMPLETA!', '¡IMPARABLE!', '¡LEGENDARIO!', '¡FUERA DE CONTROL!'];
+const colorNivel = (n) => COLORES[Math.min(n, 6)];
+let cfg = { on: true, musica: true, efectos: true, volumen: 70, posicion: 'arriba', mostrarTop: true, titulo: 'Camión del hype', cancion: { on: false } };
+let archivos = [], cancionOk = false, est = null, desfase = 0, timerFin = null;
+
+// ---------- Camión repartidor (SVG, mira a la izquierda porque entra desde la derecha) ----------
+// Una caja roja de botellas con las tapitas asomando; con "num" lleva el nivel y brilla con su color
+function caja(x, y, num, color, clase = ''){
+  const brillo = color ? ` style="filter:drop-shadow(0 0 6px ${color})"` : '';
+  return `<g class="${clase}"${brillo}><rect x="${x}" y="${y}" width="50" height="32" rx="3" fill="url(#rojo)" stroke="#a60f15" stroke-width="2"/>
+    <rect x="${x + 4}" y="${y + 3}" width="42" height="9" rx="2" fill="#2a0a04"/>
+    ${[0, 1, 2, 3].map((k) => `<circle cx="${x + 10 + k * 10}" cy="${y + 7.5}" r="3" fill="#f3e6cc"/>`).join('')}
+    <rect x="${x}" y="${y + 25}" width="50" height="7" fill="#000" opacity=".18"/>
+    ${num ? `<text x="${x + 25}" y="${y + 27}" text-anchor="middle" font-family="Bebas Neue,Impact" font-size="17" fill="#fff">${num}</text>` : ''}</g>`;
+}
+const rueda = (cx) => `<g class="rueda"><circle cx="${cx}" cy="112" r="22" fill="#111" stroke="#3a3a40" stroke-width="4"/><circle cx="${cx}" cy="112" r="9" fill="#bfc3c8"/><path d="M${cx} 94 V130 M${cx - 18} 112 H${cx + 18}" stroke="#55585e" stroke-width="3"/></g>`;
+const cabina = `<path d="M14 104 L14 70 Q14 54 30 50 L60 40 Q70 30 88 30 L150 30 Q164 30 164 44 L164 104 Z" fill="url(#rojo)" stroke="#5a1a0b" stroke-width="2"/>
+  <path d="M40 52 L70 40 Q76 36 86 36 L118 36 L118 66 L40 66 Z" fill="#1c2a33" stroke="#f3e6cc" stroke-width="2" opacity=".95"/>
+  <path d="M48 48 L66 42" stroke="#fff" stroke-width="3" opacity=".6"/>
+  <path d="M14 84 C60 70 110 96 164 80" stroke="#fff" stroke-width="5" fill="none"/>
+  <rect x="8" y="92" width="24" height="12" rx="3" fill="#bfc3c8"/>
+  <circle cx="20" cy="76" r="6" fill="#fff6c9"/><circle cx="20" cy="76" r="15" fill="#fff6c9" opacity=".25"/>`;
+// chasis y plataforma desde la cabina hasta "hasta"
+const chasis = (hasta) => `<rect x="150" y="92" width="${hasta - 150}" height="14" rx="3" fill="#3a3a40"/><rect x="170" y="88" width="${hasta - 172}" height="8" rx="2" fill="#5a5a64"/>`;
+
+// Camión grande de la entrada: cargado con dos filas de 7 cajas
+function camionSvg(){
+  let carga = '';
+  for (let fila = 0; fila < 2; fila++) for (let i = 0; i < 7; i++) carga += caja(200 + i * 54, 88 - (fila + 1) * 34);
+  return `<ellipse cx="300" cy="134" rx="280" ry="6" fill="#000" opacity=".35"/>${chasis(590)}${carga}${cabina}${rueda(80)}${rueda(440)}${rueda(520)}`;
+}
+$('svgCamion').innerHTML = camionSvg();
+for (let i = 0; i < 14; i++){ const l = document.createElement('i'); l.style.top = (20 + Math.random() * 360) + 'px'; l.style.width = (120 + Math.random() * 380) + 'px'; l.style.animationDuration = (0.35 + Math.random() * .5) + 's'; l.style.animationDelay = (-Math.random()) + 's'; $('lineas').appendChild(l); }
+$('celdas').innerHTML = '<i class="m-gas"></i>'.repeat(24);
+$('eq').innerHTML = '<i></i>'.repeat(12);
+
+const MAX_CAJAS = 4; // las que entran en la plataforma de la barra; las demás se cuentan con "+N"
+function pintarCamion(nivel, nueva){
+  const ocultas = Math.max(0, nivel - MAX_CAJAS), n = Math.min(nivel, MAX_CAJAS);
+  const cajas = Array.from({ length: n }, (_, i) => caja(176 + i * 54, 56, ocultas + i + 1, colorNivel(ocultas + i + 1), nueva && i === n - 1 ? 'caja-nueva' : '')).join('');
+  const mas = ocultas ? `<text x="392" y="48" text-anchor="end" font-family="Bebas Neue,Impact" font-size="24" fill="#fff">+${ocultas}</text>` : '';
+  $('camion').innerHTML = `${chasis(396)}${cajas}${mas}${cabina}${rueda(80)}${rueda(260)}${rueda(350)}`;
+}
+
+// destello blanco de pantalla completa
+function destello(){ $('flash').animate([{ opacity: .5 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); }
+
+// ---------- Partículas ----------
+const cv = $('fx'), g = cv.getContext('2d');
+let parts = [], corriendo = false, tPrev = 0;
+function agregar(p){ parts.push(p); if (!corriendo){ corriendo = true; requestAnimationFrame(cuadro); } }
+function hex(x, y, r){ g.beginPath(); for (let i = 0; i < 6; i++){ const a = Math.PI / 3 * i + Math.PI / 6; g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } g.closePath(); }
+function cuadro(t){
+  const dt = Math.min(0.05, tPrev ? (t - tPrev) / 1000 : 0.016); tPrev = t;
+  g.clearRect(0, 0, 1920, 1080);
+  parts = parts.filter((p) => (p.vida -= dt) > 0 && p.y < 1150);
+  for (const p of parts){
+    p.vy += (p.grav ?? 900) * dt; p.vx *= p.roce ?? 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    g.save(); g.globalAlpha = Math.min(1, p.vida / (p.fade || 0.5)); g.translate(p.x, p.y); g.rotate(p.rot);
+    if (p.tipo === 'confeti'){ g.fillStyle = p.color; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * Math.abs(Math.cos(p.rot * 2)) + 2); }
+    else if (p.tipo === 'hex'){ g.strokeStyle = p.color; g.lineWidth = 3; g.shadowColor = p.color; g.shadowBlur = 14; hex(0, 0, p.s); g.stroke(); g.globalAlpha *= .25; g.fillStyle = p.color; g.fill(); }
+    else { g.strokeStyle = p.color; g.lineWidth = p.s; g.lineCap = 'round'; g.shadowColor = p.color; g.shadowBlur = 14; g.beginPath(); g.moveTo(0, 0); g.lineTo(-p.vx * 0.03, -p.vy * 0.03); g.stroke(); }
+    g.restore();
+  }
+  if (parts.length) requestAnimationFrame(cuadro); else { corriendo = false; tPrev = 0; g.clearRect(0, 0, 1920, 1080); }
+}
+const PALETA = ['#ff2a36', '#ffffff', '#ff6a72', '#22e3ff', '#ffd23a', '#b45cff'];
+function chispas(x, y, n, color){ for (let i = 0; i < n; i++){ const a = Math.random() * 6.28, v = 300 + Math.random() * 800; agregar({ tipo: 'chispa', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, grav: 400, roce: .96, s: 3 + Math.random() * 3, color: color || PALETA[i % 4], rot: 0, vr: 0, vida: .6 + Math.random() * .6, fade: .4 }); } }
+function confeti(n){ for (let i = 0; i < n; i++){ agregar({ tipo: 'confeti', x: 960 + (Math.random() - .5) * 400, y: 520, vx: (Math.random() - .5) * 1900, vy: -500 - Math.random() * 1100, grav: 1100, roce: .985, s: 12 + Math.random() * 10, color: PALETA[i % PALETA.length], rot: Math.random() * 6, vr: (Math.random() - .5) * 14, vida: 3 + Math.random() * 1.5, fade: .8 }); } }
+function fuegos(veces){ for (let k = 0; k < veces; k++) setTimeout(() => { const x = 300 + Math.random() * 1320, y = 150 + Math.random() * 300; chispas(x, y, 70, PALETA[k % PALETA.length]); chispas(x, y, 30, '#fff'); sonido.boom(); }, k * 360); }
+function hexagonos(n){ for (let i = 0; i < n; i++){ agregar({ tipo: 'hex', x: Math.random() * 1920, y: -40 - Math.random() * 600, vx: (Math.random() - .5) * 80, vy: 120 + Math.random() * 200, grav: 600, roce: 1, s: 12 + Math.random() * 14, color: PALETA[i % 3 === 0 ? 3 : 0], rot: Math.random() * 6, vr: (Math.random() - .5) * 5, vida: 4, fade: .5 }); } }
+
+// ---------- Canción sincronizada (o música generada si no hay canción) ----------
+const sonido = (() => {
+  let ctx = null, master = null, analizador = null, datosEq = null, loop = null, nivelMusica = 1;
+  let buf = null, fuente = null, fuenteGain = null, t0perf = 0, modoFin = false, cargando = null, inicioAudio = null, esCancion = false;
+  const ac = () => { if (!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); analizador = ctx.createAnalyser(); analizador.fftSize = 64; datosEq = new Uint8Array(analizador.frequencyBinCount); master.connect(analizador); analizador.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {}); master.gain.value = cfg.volumen / 100; return ctx; };
+  const C = () => cfg.cancion || {};
+  const usaCancion = () => cfg.cancion && cfg.cancion.on && cancionOk;
+  const on = (k) => cfg.efectos && cfg[k] !== false;
+  // mientras suena la canción (o tu inicio largo), no suena nada más
+  const ocupado = () => cfg.silenciarConInicio !== false && (!!fuente || (inicioAudio && !inicioAudio.paused && !inicioAudio.ended));
+  let bufArchivo = '';
+  function decodificar(){
+    const nombre = C().archivo;
+    if (buf && bufArchivo === nombre) return Promise.resolve(buf);
+    if (!cargando || bufArchivo !== nombre){ bufArchivo = nombre; buf = null;
+      cargando = fetch('/sonidos/' + encodeURIComponent(nombre)).then((r) => r.arrayBuffer()).then((a) => ac().decodeAudioData(a)).then((b) => { if (bufArchivo === nombre) buf = b; return b; }).catch(() => { cargando = null; return null; }); }
+    return cargando;
+  }
+  function cargar(){ return usaCancion() ? decodificar() : Promise.resolve(null); }
+  function nota(f, t, d, tipo = 'square', vol = .2, f2 = null){
+    const c = ac(), o = c.createOscillator(), v = c.createGain(), t0 = c.currentTime + t;
+    o.type = tipo; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(vol, t0 + .01); v.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + d + .05);
+  }
+  function ruido(t, d, vol = .15, filtro = 1800){
+    const c = ac(), b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = filtro; v.gain.value = vol;
+    s.connect(f); f.connect(v); v.connect(master); s.start(c.currentTime + t);
+  }
+  const archivo = (base) => archivos.find((a) => a.toLowerCase().startsWith(base + '.'));
+  function tocarArchivo(nombre, loopear){ const a = new Audio('/sonidos/' + encodeURIComponent(nombre)); a.volume = cfg.volumen / 100; a.loop = !!loopear; a.play().catch(() => {}); return a; }
+  const semitono = (f, s) => f * Math.pow(2, s / 12);
+  function tocarBuffer(desde, conLoop){
+    const c = ac(); pararFuente(0.25);
+    const s = c.createBufferSource(), gn = c.createGain(); s.buffer = buf;
+    if (conLoop){ s.loop = true; s.loopStart = C().loopDesde; s.loopEnd = C().loopHasta; }
+    gn.gain.value = 1; s.connect(gn); gn.connect(master); s.start(c.currentTime + 0.02, desde);
+    fuente = s; fuenteGain = gn; modoFin = !conLoop; esCancion = true; t0perf = performance.now() + 20 - desde * 1000;
+    s.onended = () => { if (fuente === s){ fuente = null; } };
+  }
+  function pararFuente(seg){ if (!fuente) return; const s = fuente, gn = fuenteGain, c = ac(); fuente = null;
+    gn.gain.setValueAtTime(gn.gain.value, c.currentTime); gn.gain.linearRampToValueAtTime(0, c.currentTime + seg); try { s.stop(c.currentTime + seg + .05); } catch (e) {} }
+  return {
+    usaCancion, cargar, decodificar,
+    // posición en la canción (s), con el loop aplicado
+    pos(){ if (!t0perf) return null; let p = (performance.now() - t0perf) / 1000; const c = C();
+      if (!modoFin && p > c.loopHasta) p = c.loopDesde + ((p - c.loopDesde) % (c.loopHasta - c.loopDesde)); return p; },
+    // dónde está el golpe actual: 0 justo en el golpe, sube hasta 1
+    golpe(){ const p = this.pos(); if (p == null) return null; const P = 60 / (esCancion ? (C().bpm || 128) : Math.min(196, 116 + (nivelMusica - 1) * 14)) / (esCancion ? 1 : 2); const b = (p - (esCancion ? (C().golpe || 0) : 0)) / P; return { indice: Math.floor(b), fase: b - Math.floor(b), P }; },
+    msAlGolpe(){ const b = this.golpe(); if (!b || b.fase < .06) return 0; return (1 - b.fase) * b.P * 1000; },
+    eq(){ if (!analizador) return null; analizador.getByteFrequencyData(datosEq); return datosEq; },
+    async empezarCancion(){ const b = await cargar(); if (!b) return false; tocarBuffer(0, true); return true; },
+    finCancion(){ if (fuente && buf){ tocarBuffer(C().finDesde, false); return true; } return false; },
+    activa(){ return !!fuente; },
+    bocina(){ if (!on('sInicio')) return; const f = archivo('hype-inicio');
+      if (f){ if (inicioAudio) inicioAudio.pause(); const a = tocarArchivo(f); inicioAudio = a;
+        a.onended = () => { if (inicioAudio === a){ inicioAudio = null; if (est && est.fase !== 'fin') this.musica(est.nivel); } }; return a; }
+      for (const [t, d] of [[0, .45], [.55, 1.1]]) for (const fr of [233, 294, 349]) nota(fr, t, d, 'sawtooth', .07); },
+    fanfarria(nivel){ if (!on('sNivel') || ocupado()) return; const f = archivo('hype-nivel' + nivel) || archivo('hype-nivel'); if (f) return tocarArchivo(f);
+      const base = semitono(392, (nivel - 2) * 2), escala = [0, 4, 7, 12, 16, 19, 24], pasos = Math.min(3 + nivel, 7);
+      for (let i = 0; i < pasos; i++) nota(semitono(base, escala[i]), i * .09, .18, 'square', .12);
+      const t = pasos * .09; for (const s of [0, 4, 7, 12]) nota(semitono(base, s + 12), t, .9 + nivel * .1, 'sawtooth', .06);
+      if (nivel >= 4) ruido(t, 1.2, .2, 5000); if (nivel >= 5) nota(semitono(base, -12), t, 1.4, 'triangle', .25); },
+    pop(){ if (on('sChicos') && !ocupado()) nota(880, 0, .08, 'square', .08, 1760); },
+    boom(){ if (on('sChicos') && !ocupado()){ ruido(0, .5, .25, 400); nota(90, 0, .4, 'sine', .3, 40); } },
+    final(){ if (inicioAudio){ const a = inicioAudio; inicioAudio = null; const baja = setInterval(() => { a.volume = Math.max(0, a.volume - .05); if (a.volume <= 0){ clearInterval(baja); a.pause(); } }, 80); }
+      if (!on('sFin')) return; const f = archivo('hype-fin'); if (f) return tocarArchivo(f);
+      [523, 392, 330, 262].forEach((fr, i) => nota(fr, i * .16, .3, 'square', .1)); for (const fr of [262, 330, 392, 523]) nota(fr, .7, 1.6, 'sawtooth', .06); },
+    musica(nivel){
+      nivelMusica = nivel;
+      if (!cfg.musica || usaCancion()){ if (!usaCancion()) this.parar(); return; }
+      if (ocupado()) return;
+      if (loop) return;
+      const c = ac(); let paso = 0, prox = c.currentTime + .05;
+      t0perf = performance.now(); modoFin = true; esCancion = false;
+      loop = setInterval(() => {
+        const bpm = Math.min(196, 116 + (nivelMusica - 1) * 14), dur = 60 / bpm / 2;
+        while (prox < c.currentTime + .15){
+          const t = prox - c.currentTime, raiz = semitono(110, Math.min(nivelMusica - 1, 6) * 2), p = paso % 16;
+          const bajo = [0, 0, 7, 0, 5, 5, 7, 12][Math.floor(p / 2)];
+          if (p % 2 === 0) nota(semitono(raiz, bajo), t, dur * 1.6, 'triangle', .22);
+          nota(semitono(raiz * 4, [0, 4, 7, 12][p % 4] + (p >= 8 ? 5 : 0)), t, dur * .7, 'square', .035);
+          if (p % 4 === 2) ruido(t, .06, .1, 7000);
+          if (p % 8 === 4) ruido(t, .12, .16, 1200);
+          prox += dur; paso++;
+        }
+      }, 25);
+    },
+    parar(){ clearInterval(loop); loop = null; pararFuente(1.2); },
+  };
+})();
+
+// ---------- Pulso al ritmo (cada golpe ilumina la barra, el título y los bordes) ----------
+let ultimoGolpe = -1, ultimoDrop = -1;
+function pulso(){
+  const b = sonido.golpe();
+  let p = 0;
+  if (b){ p = Math.pow(1 - b.fase, 3); if (b.indice !== ultimoGolpe){ ultimoGolpe = b.indice; enGolpe(b.indice); } }
+  $('escena').style.setProperty('--p', p.toFixed(3));
+  // ecualizador: del audio real si suena la canción, o simulado con el golpe
+  const datos = sonido.eq(), barras = $('eq').children;
+  for (let i = 0; i < barras.length; i++){
+    const v = datos && sonido.activa() ? datos[i + 1] / 255 : (p * (0.4 + 0.6 * Math.abs(Math.sin(i * 1.7 + (b ? b.indice : 0)))));
+    barras[i].style.height = Math.max(8, v * 100) + '%';
+  }
+  requestAnimationFrame(pulso);
+}
+requestAnimationFrame(pulso);
+function enGolpe(i){
+  if (!$('hud').classList.contains('on')) return;
+  // el OVERDRIVE del drop de la canción
+  const c = cfg.cancion || {}, pos = sonido.pos();
+  const drops = [].concat(c.drop == null ? [] : c.drop).map(Number);
+  if (sonido.activa() && pos != null && drops.some((d) => Math.abs(pos - d) < .25) && Math.round(pos * 4) !== ultimoDrop){
+    ultimoDrop = Math.round(pos * 4); replay($('od'), 'on'); destello(); replay($('hud'), 'sacude');
+    const r = $('hud').getBoundingClientRect(); for (let k = 0; k < 5; k++) setTimeout(() => chispas(r.left + Math.random() * r.width, r.top + r.height / 2, 30, colorNivel(est ? est.nivel : 1)), k * 120);
+  }
+}
+
+// ---------- Barra ----------
+function pintarHud(e, conPop){
+  $('escena').className = (e.tipo === 'golden_kappa' ? 'oro ' : 'n' + Math.min(e.nivel, 6) + ' ') + (cfg.posicion === 'abajo' ? 'abajo ' : '') + (e.nivel >= 6 ? 'arcoiris' : '');
+  const [a, ...b] = String(cfg.titulo || 'Camión del hype').split(' ').reverse();
+  $('tituloHud').innerHTML = esc(b.reverse().join(' ')) + (b.length ? ' ' : '') + '<em>' + esc(a) + '</em>';
+  $('tagNivel').textContent = 'NV. ' + e.nivel;
+  $('tagTipo').hidden = e.tipo === 'regular'; $('tagTipo').textContent = (e.tipoNombre || '').toUpperCase();
+  $('tagRecord').hidden = !(e.record > 0 && e.nivel > e.record);
+  const pct = e.meta > 0 ? Math.min(100, Math.floor(e.progreso / e.meta * 100)) : 0, n = Math.round(pct / 100 * 24);
+  [...$('celdas').children].forEach((c, i) => { c.classList.toggle('on', i < n); c.classList.toggle('punta', i === n - 1); });
+  $('pct').textContent = pct + '%';
+  $('top').innerHTML = cfg.mostrarTop ? (e.top || []).map((c, i) => `<span class="chip">${i === 0 ? '👑' : ''}<b>${esc(c.nombre)}</b><small>${c.tipo === 'bits' ? c.total + ' bits' : c.tipo === 'subs' ? 'subs' : c.total + ' pts'}</small></span>`).join('') : '';
+  if (conPop){ const m = document.createElement('div'); m.className = 'mas'; m.textContent = '+' + conPop; $('hud').appendChild(m); setTimeout(() => m.remove(), 1700); sonido.pop();
+    const cel = $('celdas').children[Math.max(0, n - 1)].getBoundingClientRect(); setTimeout(() => chispas(cel.right, cel.top + 10, 22, colorNivel(e.nivel)), 300); }
+}
+function relojTick(){
+  if (!est || est.fase === 'fin' || !est.expira) return;
+  const s = Math.max(0, Math.round((est.expira - (Date.now() + desfase)) / 1000));
+  $('reloj').lastChild.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('reloj').classList.toggle('apurado', s <= 30);
+}
+setInterval(relojTick, 500);
+function mostrarHud(e){ pintarCamion(e.nivel, false); pintarHud(e); $('hud').classList.add('on'); }
+
+// ---------- Momentos ----------
+async function inicio(e){
+  clearTimeout(timerFin); $('final').classList.remove('on'); $('hud').classList.remove('on');
+  const intro = $('intro'), tg = $('camionGrande'), c = cfg.cancion || {};
+  $('subIntro').textContent = e.tipo === 'golden_kappa' ? '¡GOLDEN KAPPA! · ¡A CARGAR!' : e.tipo === 'treasure' ? '¡CARGA DEL TESORO! · ¡A CARGAR!' : '¡A CARGAR! · NIVEL ' + e.nivel;
+  $('escena').className = 'n1' + (cfg.posicion === 'abajo' ? ' abajo' : '');
+  const conCancion = cfg.musica !== false && sonido.usaCancion() && await sonido.empezarCancion();
+  if (!conCancion) sonido.bocina();
+  // tiempos: con canción se pegan a sus golpes fuertes; sin canción, una versión corta
+  const T = conCancion ? { entrada: c.entrada, frena: c.entrada + 1.0, barra: c.barra } : { entrada: 1.0, frena: 2.0, barra: 4.4 };
+  const desde = performance.now(), hasta = (s) => Math.max(0, s * 1000 - (performance.now() - desde));
+  intro.className = 'on abre arranca';
+  tg.getAnimations().forEach((a) => a.cancel()); tg.style.left = '2100px'; tg.classList.remove('flota');
+  await espera(hasta(T.entrada));
+  // ¡golpe fuerte! entra el camión a toda velocidad y aparece el título
+  destello(); replay($('escena'), 'tiembla'); intro.classList.add('titulo'); confeti(90);
+  tg.animate([{ left: '2100px' }, { left: '410px' }], { duration: (T.frena - T.entrada) * 1000, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+  await espera(hasta(T.frena)); tg.classList.add('flota');
+  await espera(hasta(T.barra - 0.45));
+  // el camión arranca y se va; queda la barra
+  tg.animate([{ left: '410px' }, { left: '-1300px' }], { duration: 450, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'forwards' });
+  await espera(hasta(T.barra));
+  destello(); chispas(960, 300, 80, '#ff2a36'); intro.className = '';
+  mostrarHud(est && est.id === e.id ? est : e);
+  if (!conCancion) sonido.musica(e.nivel);
+}
+async function subirNivel(e){
+  await espera(sonido.msAlGolpe()); // el festejo cae justo en el golpe de la canción
+  const n = e.nivel;
+  $('nivelNum').innerHTML = '<small>NIVEL</small>' + n; $('nivelNum').dataset.t = 'NIVEL ' + n;
+  $('nivelFrase').textContent = e.nivel > e.record && e.record > 0 ? '¡NUEVO RÉCORD!' : FRASES[Math.min(n, 6)];
+  pintarHud(e); pintarCamion(n, true);
+  replay($('hud'), 'sacude'); replay($('nivel'), 'on'); destello();
+  sonido.fanfarria(n); sonido.musica(n);
+  setTimeout(() => chispas(960, 430, 60 + n * 15, colorNivel(n)), 120);
+  if (n >= 3) setTimeout(() => confeti(70 + n * 20), 200);
+  if (n >= 4) setTimeout(() => fuegos(Math.min(n, 8)), 400);
+  if (n >= 5){ replay($('escena'), 'tiembla'); setTimeout(() => hexagonos(40 + n * 10), 300); }
+}
+async function terminar(e){
+  const conCancion = sonido.finCancion();
+  if (!conCancion){ sonido.parar(); sonido.final(); }
+  else await espera(30);
+  $('hud').classList.remove('on');
+  $('finalT').textContent = e.nivel > e.record && e.record > 0 ? '¡RÉCORD DEL CANAL!' : '¡ENTREGA COMPLETADA!'; $('finalT').dataset.t = $('finalT').textContent;
+  $('finalS').textContent = 'NIVEL ' + e.nivel + ' · ' + Number(e.total || 0).toLocaleString('es') + ' PUNTOS';
+  const t = e.top || [], orden = [1, 0, 2].filter((i) => t[i]);
+  $('finalPodio').innerHTML = cfg.mostrarTop ? orden.map((i) => `<div class="p ${i === 0 ? 'uno' : ''}"><div class="pos">${i === 0 ? '👑 1' : i + 1}</div><div class="nom">${esc(t[i].nombre)}</div><div class="cant">${t[i].tipo === 'bits' ? t[i].total + ' bits' : t[i].tipo === 'subs' ? 'subs' : t[i].total + ' pts'}</div></div>`).join('') : '';
+  $('escena').className = 'n' + Math.min(e.nivel, 6) + (e.nivel >= 6 ? ' arcoiris' : '');
+  destello(); replay($('final'), 'on'); confeti(160); setTimeout(() => fuegos(4), 500);
+  clearTimeout(timerFin); timerFin = setTimeout(() => { $('final').classList.remove('on'); }, 10200);
+}
+
+let cola = Promise.resolve();
+function recibir(m){
+  if (m.config) cfg = m.config; if (m.archivos) archivos = m.archivos; if ('cancionOk' in m) cancionOk = m.cancionOk;
+  if (m.config && !m.estado){ sonido.cargar(); return; }
+  if (m.ahora) desfase = m.ahora - Date.now();
+  const e = m.estado; if (!e) return;
+  const antes = est; est = e;
+  cola = cola.then(async () => {
+    if (e.fase === 'inicio') return inicio(e);
+    if (e.fase === 'fin') return terminar(e);
+    if (!$('hud').classList.contains('on')) mostrarHud(e);
+    if (m.subio > 0) { await subirNivel(e); await espera(900); }
+    else pintarHud(e, antes && antes.id === e.id ? Math.max(0, e.total - antes.total) : 0);
+  }).catch(() => {});
+}
+// Canción nueva sin medir: la mide sola (ritmo, golpes fuertes, parte que se repite y final) y guarda los tiempos
+let midiendo = false;
+async function medirSiHaceFalta(j){
+  const c = j.cancion || {};
+  if (midiendo || !cfg.cancion || !cfg.cancion.on || !c.existe || c.medida || !window.HypeAnalisis) return;
+  midiendo = true;
+  try {
+    const b = await sonido.decodificar(); if (!b) return;
+    const perfil = HypeAnalisis.analizar(b);
+    const r = await fetch('/api/hype/cancion/perfil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ archivo: c.archivo, bytes: c.bytes, perfil }) });
+    const k = await r.json(); if (k && k.result){ cfg = k.result; cancionOk = true; }
+  } catch (e) {} finally { midiendo = false; }
+}
+// Al abrir (o si OBS recarga la fuente) retoma un Hype Train que ya estaba en marcha
+fetch('/api/hype', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+  cfg = j.config || cfg; archivos = j.archivos || []; cancionOk = !!j.cancionOk; desfase = (j.ahora || Date.now()) - Date.now();
+  sonido.cargar();   // deja la canción lista para que arranque sin demora
+  medirSiHaceFalta(j);
+  const e = j.estado;
+  if (e && e.fase !== 'fin' && e.expira > Date.now() + desfase){ est = e; mostrarHud(e); if (sonido.usaCancion() && cfg.musica !== false) sonido.empezarCancion().then(() => {}); else sonido.musica(e.nivel); }
+}).catch(() => {});
+const es = new EventSource('/events?overlay=1');
+es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'hype') recibir(m.payload); } catch (e) {} };
+// Por si el Hype Train vence sin aviso de "fin" (se cortó la conexión): se esconde solo
+setInterval(() => { if (est && est.fase !== 'fin' && est.expira && Date.now() + desfase > est.expira + 20000){ est = null; $('hud').classList.remove('on'); sonido.parar(); } }, 5000);
+</script>
+</body>
+</html>

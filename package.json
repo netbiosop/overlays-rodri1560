@@ -1,0 +1,12 @@
+{
+  "name": "overlays-rodri1560",
+  "version": "1.2.0",
+  "description": "Overlays Rodri1560: overlays y panel para el stream (reloj de subatón, metas, podio, meta de la lata y más)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

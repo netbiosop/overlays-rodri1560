@@ -1,0 +1,42 @@
+/* La barra cola (la de la meta de la lata), para cualquier barra de los overlays y del panel:
+     .m-burbujas  la barra completa: líquido de gaseosa, espuma crema en el frente (::before) y burbujas que suben (::after)
+     .m-gas       solo las burbujas (::after), encima del fondo que ya tenga el elemento
+   El elemento no debe usar esos pseudo-elementos para otra cosa. */
+
+.m-gas, .m-burbujas { position: relative; overflow: hidden; }
+
+.m-burbujas {
+  background: linear-gradient(180deg, #a3391a, #7a2611 18%, #4d170a 62%, #2a0a04);
+  box-shadow: inset 0 1px 0 rgba(255,150,100,.35), inset 0 -2px 4px rgba(0,0,0,.35); }
+
+/* espuma en el frente de la barra (a la derecha: las barras se llenan de izquierda a derecha) */
+.m-burbujas::before { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 7px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(236,216,178,0), rgba(236,216,178,.95) 45%, #fff8e8);
+  box-shadow: -2px 0 6px rgba(243,230,204,.45); }
+
+/* burbujas: aros claros con un brillo, como las del líquido de la lata */
+.m-gas::after, .m-burbujas::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 25% 60%, rgba(255,240,215,.9) 0 .7px, rgba(255,225,190,.55) 1px 1.7px, rgba(255,225,190,0) 2.2px),
+    radial-gradient(circle at 70% 30%, rgba(255,225,190,.5) 0 1.2px, rgba(255,225,190,0) 1.8px),
+    radial-gradient(circle at 45% 75%, rgba(255,240,215,.9) 0 .8px, rgba(255,225,190,.5) 1.3px 2.3px, rgba(255,225,190,0) 2.8px),
+    radial-gradient(circle at 85% 50%, rgba(255,225,190,.45) 0 1px, rgba(255,225,190,0) 1.6px);
+  /* tamaños sin divisor común para que no salgan en fila; las alturas tienen que ser las mismas que en m-subir-gas */
+  background-size: 23px 11px, 37px 17px, 29px 23px, 47px 13px;
+  animation: m-subir-gas 2.6s linear infinite; }
+
+/* el contenido queda por encima de las burbujas (especificidad 0: cualquier otra regla de posición gana) */
+:where(.m-gas, .m-burbujas) > :where(*) { position: relative; z-index: 1; }
+
+/* cada capa sube exactamente su altura por vuelta, así la animación no salta */
+@keyframes m-subir-gas { to { background-position: 0 -11px, 0 -17px, 0 -23px, 0 -13px; } }
+
+/* Tubo de vidrio con marcas cada 10% (panel de la meta y tarjeta del menú): <div class="m-tubo"><div class="m-burbujas"></div><div class="m-marcas"></div></div> */
+.m-tubo { position: relative; height: 26px; border-radius: 99px; border: 2px solid rgba(255,255,255,.85); background: rgba(0,0,0,.35); overflow: hidden; }
+.m-tubo > .m-burbujas { position: absolute; inset: 0 auto 0 0; width: 0; transition: width .8s cubic-bezier(.3,.8,.3,1); }
+.m-marcas { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(255,255,255,.35) calc(10% - 1px) 10%); }
+
+/* La barra cola de lado a lado bajo el encabezado del menú y del panel: muestra el % de la meta de la lata */
+.barra-consola { display: block; position: relative; height: 12px; background: #120d0b; border-top: 1px solid #3a2b27; border-bottom: 1px solid #3a2b27; }
+.barra-consola > .m-burbujas { position: absolute; inset: 0 auto 0 0; width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }

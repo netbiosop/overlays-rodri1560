@@ -1,0 +1,3 @@
+# Los lanzadores de Windows se guardan tal cual (CRLF): el actualizador los baja crudos desde GitHub
+*.bat -text
+*.vbs -text
