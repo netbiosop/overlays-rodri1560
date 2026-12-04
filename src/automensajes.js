@@ -8,6 +8,8 @@
 //  • Se guarda en data/automensajes.json. Solo con el stream en vivo (opcional) y nunca durante el descanso.
 const fs = require('fs');
 const path = require('path');
+const { crearGuardado } = require('./guardado');
+const { esDueno: esDuenoDe } = require('./insignias');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const FILE = path.join(DATA_DIR, 'automensajes.json');
@@ -20,7 +22,8 @@ const COMANDO = /^!?\s*bot\s+(.+)$/i;
 
 const DEFAULTS = {
   activos: {},             // login → { nombre, desde }: quién tiene su bot prendido (DUENO = el dueño del canal)
-  quienes: ['nephallems'], // quiénes pueden usarlo además del dueño del canal
+  quienes: ['nephallems'], // quiénes pueden usarlo además del dueño del canal (agregados a mano)
+  porSub: {},              // subs de nivel 2 y 3 que lo usan sin estar en la lista: login → { id, nombre, nivel, visto }
   cadaMin: 10,             // sale un mensaje cada 10 minutos, rotando
   soloEnVivo: true,
   minChat: 0,              // opcional: esperar N mensajes del chat antes de cada automensaje (0 = no esperar)
@@ -45,6 +48,7 @@ try {
   if (!Array.isArray(config.quienes)) config.quienes = clone(DEFAULTS.quienes);
   if (!config.nombres || typeof config.nombres !== 'object') config.nombres = {};
   if (!config.activos || typeof config.activos !== 'object') config.activos = {};
+  if (!config.porSub || typeof config.porSub !== 'object') config.porSub = {};
   if (j.version !== 2 && j.version !== 3) { config.cadaMin = 10; config.minChat = 0; config.mensajes = config.mensajes.map(({ cadaMin, ...m }) => m); j.on = false; }
   if (j.version !== 3 && j.on) config.activos[j.activadoPor?.login || DUENO] = { nombre: j.activadoPor?.nombre || '', desde: Date.now() }; // hasta la 2.15 había un solo bot
   config.mensajes = config.mensajes.map((m) => ({ como: '', autor: '', ...m }));
@@ -54,13 +58,9 @@ try {
 delete config.on; delete config.activadoPor;
 config.version = 3;
 
-function save() {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(FILE + '.tmp', JSON.stringify(config, null, 2));
-    fs.renameSync(FILE + '.tmp', FILE);
-  } catch (err) { console.error('[Automensajes] No se pudo guardar:', err.message); }
-}
+// Guardado atómico compartido (src/guardado.js); se crea al primer uso
+let guardado = null;
+function save() { (guardado ||= crearGuardado('automensajes.json', () => config)).saveNow(); }
 
 // ---------- Quién está activo y qué mensajes rotan ----------
 let ultimoEnvio = 0;  // último automensaje (o desde cuándo se cuenta)
@@ -83,6 +83,8 @@ function desactivar(login) {
   save();
 }
 
+// Puede tener mensajes propios: agregado a mano o sub de nivel 2/3
+const esPersona = (login) => config.quienes.includes(login) || !!config.porSub[login];
 const comoValido = (c) => { c = normalizar(c); return c === 'canal' || config.quienes.includes(c) ? c : ''; };
 
 function setConfig(b = {}) {
@@ -92,20 +94,46 @@ function setConfig(b = {}) {
   if ('soloEnVivo' in b) config.soloEnVivo = !!b.soloEnVivo;
   if ('cadaMin' in b) config.cadaMin = num(b.cadaMin, 1, 240, config.cadaMin);
   if ('minChat' in b) config.minChat = num(b.minChat, 0, 100, config.minChat);
-  if (Array.isArray(b.mensajes)) {
+  if (Array.isArray(b.mensajes) && Array.isArray(b.base)) config.mensajes = mezclar(b.mensajes, b.base).filter((m) => m.texto);
+  else if (Array.isArray(b.mensajes)) {
     config.mensajes = b.mensajes.slice(0, 60).map((m) => {
       const autor = normalizar(m.autor);
       return {
         id: String(m.id || '').replace(/[^\w-]/g, '').slice(0, 20) || nuevoId(),
         texto: limpiar(m.texto),
         on: m.on !== false,
-        autor: config.quienes.includes(autor) ? autor : '',
-        como: config.quienes.includes(autor) ? autor : comoValido(m.como), // los de una persona salen siempre con su cuenta
+        autor: esPersona(autor) ? autor : '',
+        como: esPersona(autor) ? autor : comoValido(m.como), // los de una persona salen siempre con su cuenta
       };
     }).filter((m) => m.texto);
   }
   save();
   return publicConfig();
+}
+
+// El panel manda su lista + la versión del reloj que tenía al abrirla (base). Solo se aplica lo que se cambió
+// en el panel: lo que agregaron, cambiaron o borraron desde el chat mientras tanto no se pisa
+// (antes un panel abierto con la lista vieja la volvía a guardar y salían mensajes ya borrados).
+function mezclar(lista, base) {
+  const limpio = (m) => {
+    const autor = normalizar(m.autor);
+    return { id: String(m.id || '').replace(/[^\w-]/g, '').slice(0, 20) || nuevoId(), texto: limpiar(m.texto), on: m.on !== false,
+      autor: esPersona(autor) ? autor : '', como: esPersona(autor) ? autor : comoValido(m.como) };
+  };
+  const antes = new Map(base.map((m) => [String(m.id), m]));
+  const delPanel = new Map(lista.slice(0, 60).map((m) => [String(m.id), m]));
+  const out = [];
+  for (const [id, p] of delPanel) {
+    const s = config.mensajes.find((m) => m.id === id), b = antes.get(id);
+    if (!s) { if (!b) out.push(limpio(p)); continue; } // nuevo del panel · o ya borrado desde el chat
+    const n = { ...s };
+    if (!b || limpiar(p.texto) !== limpiar(b.texto)) n.texto = limpiar(p.texto);
+    if (!b || (p.on !== false) !== (b.on !== false)) n.on = p.on !== false;
+    if (!s.autor && (!b || (p.como || '') !== (b.como || ''))) n.como = comoValido(p.como);
+    out.push(n);
+  }
+  for (const s of config.mensajes) if (!delPanel.has(s.id) && !antes.has(s.id)) out.push(s); // llegó desde el chat
+  return out;
 }
 
 // Reemplaza {tiempo} y {canal}
@@ -126,10 +154,11 @@ function cuentaDelMensaje(m, ctx) {
 
 async function enviar(m, ctx, manual = false) {
   const como = cuentaDelMensaje(m, ctx);
+  if (m.autor && !como) throw new Error(`El mensaje de ${nombreDe(m.autor)} no sale: tiene que vincular su cuenta`);
   if (!como && !ctx.puedeChat?.()) throw new Error('Twitch no tiene permiso para escribir en el chat: en Configuración pulsa Desconectar y vuelve a Conectar con Twitch');
   enviando = true;
   try {
-    const ok = await ctx.enviar(armar(m.texto, ctx), null, como?.login);
+    const ok = await ctx.enviar(armar(m.texto, ctx), null, como?.login, !!m.autor); // los de una persona nunca salen con tu cuenta
     if (!ok) throw new Error('Twitch no aceptó el mensaje (mira la ventana del reloj para ver el motivo)');
     if (!manual) { ultimoEnvio = Date.now(); lineasChat = 0; ultimoId = m.id; }
     console.log(`[Automensajes] 💬 ${manual ? '(desde el panel) ' : ''}${como ? `(como ${como.nombre}) ` : ''}${m.texto.slice(0, 70)}${m.texto.length > 70 ? '…' : ''}`);
@@ -143,6 +172,10 @@ const siguienteMensaje = () => { const l = enRotacion(); if (!l.length) return n
 
 // Se llama cada pocos segundos. ctx: { live, descanso, puedeChat(), tieneCuenta(login), enviar(texto, responderA, como) → bool, tiempo(), canal() }
 async function tick(ctx) {
+  revisarSubs(ctx).catch(() => {});
+  if (ctx?.tieneCuenta) for (const login of Object.keys(config.activos)) {
+    if (login !== DUENO && !ctx.tieneCuenta(login)) { desactivar(login); console.log(`[Automensajes] 💤 Bot de ${nombreDe(login)} apagado: su cuenta no está vinculada`); }
+  }
   const t = Date.now();
   if (motivo(ctx) !== 'activo') { ultimoEnvio = t; lineasChat = 0; return; } // al volver, el primero sale después de un intervalo completo
   if (enviando || t - ultimoEnvio < config.cadaMin * 60000 || lineasChat < config.minChat) return;
@@ -197,12 +230,98 @@ function comando(login, nombre, resto) {
   return null; // "bot …" cualquiera (ej. "bot que buen stream"): no es un comando
 }
 
+// Pueden usar el bot: tú, los que agregues a mano en el panel y cualquier sub de nivel 2 o 3 (se consulta a Twitch).
 function alChat(e, ctx) {
   if (!e) return;
   const texto = String(e.message?.text || '').trim();
   const login = String(e.chatter_user_login || '').toLowerCase();
-  const esDueno = e.chatter_user_id === e.broadcaster_user_id;
-  const puede = esDueno || config.quienes.includes(login);
+  const esDueno = esDuenoDe(e);
+  if (esDueno || config.quienes.includes(login)) return procesar(e, ctx, true);
+  const esDelBot = ACTIVAR.test(texto) || DESACTIVAR.test(texto) || COMANDO.test(texto);
+  if (!esDelBot || !ctx?.nivelSub) return procesar(e, ctx, false);
+  ctx.nivelSub(e.chatter_user_id, ACTIVAR.test(texto)).then((nivel) => { // "activar bot" siempre pregunta a Twitch en el momento
+    if (nivel >= 2) {
+      const nuevo = !config.porSub[login];
+      config.porSub[login] = { id: e.chatter_user_id, nombre: e.chatter_user_name || login, nivel, visto: Date.now() };
+      delete rechazados[login];
+      if (nuevo) { console.log(`[Automensajes] ${e.chatter_user_name || login} puede usar el bot: es sub de nivel ${nivel}`); save(); }
+      return procesar(e, ctx, true);
+    }
+    if (config.porSub[login]) quitarSub(login, 'ya no es sub de nivel 2 o 3');
+    if (ACTIVAR.test(texto)) rechazados[login] = { id: e.chatter_user_id, nombre: e.chatter_user_name || login, at: Date.now() };
+    if (ACTIVAR.test(texto) && ctx.puedeChat?.()) Promise.resolve(ctx.enviar(`@${e.chatter_user_name || login} El bot de mensajes es para subs de nivel 2 y 3 🤖`, e.message_id, null)).catch(() => {});
+    procesar(e, ctx, false);
+  }).catch((err) => console.error('[Automensajes] No se pudo consultar el nivel de sub:', err.message));
+}
+function quitarSub(login, motivoTxt) {
+  const d = config.porSub[login];
+  delete config.porSub[login]; delete config.activos[login];
+  config.mensajes = config.mensajes.filter((m) => m.autor !== login || config.quienes.includes(login));
+  console.log(`[Automensajes] 💤 Bot de ${d?.nombre || login} apagado: ${motivoTxt}`);
+  save();
+}
+// Quienes pidieron el bot sin ser sub de nivel 2/3 (última hora): el botón "Actualizar" los vuelve a revisar
+const rechazados = {};
+// Botón "🔄 Actualizar subs" del panel: pregunta a Twitch YA el nivel de todos (sin esperar los 30 min).
+// Si alguien que pidió el bot ya es sub de nivel 2/3, se le activa (o se le pide vincular la cuenta).
+async function actualizarSubs(ctx) {
+  if (!ctx?.nivelSub) throw new Error('Twitch no está conectado');
+  ultimaRevision = Date.now();
+  const res = { revisados: 0, activados: [], quitados: [], sinVincular: [], siguenSinNivel: [] };
+  const avisar = (txt, como) => Promise.resolve(ctx.enviar?.(txt, null, como || null)).catch(() => {});
+  for (const [login, d] of Object.entries(config.porSub)) {
+    if (config.quienes.includes(login)) continue;
+    res.revisados++;
+    const nivel = await ctx.nivelSub(d.id, true);
+    if (nivel >= 2) { d.nivel = nivel; d.visto = Date.now(); } else { quitarSub(login, 'su sub venció o ya no es de nivel 2 o 3'); res.quitados.push(d.nombre); }
+  }
+  for (const [login, r] of Object.entries(rechazados)) {
+    if (Date.now() - r.at > 60 * 60000) { delete rechazados[login]; continue; }
+    res.revisados++;
+    const nivel = await ctx.nivelSub(r.id, true);
+    if (nivel < 2) { res.siguenSinNivel.push(r.nombre); continue; }
+    delete rechazados[login];
+    config.porSub[login] = { id: r.id, nombre: r.nombre, nivel, visto: Date.now() };
+    if (ctx.tieneCuenta?.(login)) {
+      activar(login, r.nombre); res.activados.push(r.nombre);
+      console.log(`[Automensajes] 🤖 Bot activado para ${r.nombre}: ya es sub de nivel ${nivel} (botón Actualizar)`);
+      avisar(`🤖 Ya eres sub de nivel ${nivel}: tu bot quedó activado.${propios(login).length ? '' : ' Elige tu mensaje con: bot mensaje <texto>'}`, login);
+    } else {
+      res.sinVincular.push(r.nombre);
+      if (ctx.puedeChat?.()) avisar(`@${r.nombre} Ya eres sub de nivel ${nivel} 🎉 Escribe "activar bot" para vincular tu cuenta y activarlo.`);
+    }
+  }
+  save();
+  return res;
+}
+// Cada 30 min se vuelve a mirar el nivel de los subs con el bot activo: si venció o bajó a nivel 1, se apaga
+let ultimaRevision = 0;
+async function revisarSubs(ctx) {
+  if (!ctx?.nivelSub || Date.now() - ultimaRevision < 30 * 60000) return;
+  ultimaRevision = Date.now();
+  for (const [login, d] of Object.entries(config.porSub)) {
+    if (config.quienes.includes(login)) { delete config.porSub[login]; continue; }
+    try {
+      const nivel = await ctx.nivelSub(d.id);
+      if (nivel >= 2) { d.nivel = nivel; d.visto = Date.now(); } else quitarSub(login, 'su sub venció o ya no es de nivel 2 o 3');
+    } catch (err) { console.error('[Automensajes] No se pudo revisar el sub de', login, '-', err.message); }
+  }
+}
+// Quienes escribieron "activar bot" sin tener la cuenta vinculada: al vincularla, su bot se activa solo
+const pendientes = {};
+function alVincular(login, nombre, ctx) {
+  const p = pendientes[login];
+  delete pendientes[login];
+  if (!p || Date.now() - p.at > 60 * 60000 || !esPersona(login)) return;
+  activar(login, nombre || p.nombre);
+  console.log(`[Automensajes] 🤖 Bot activado por ${nombre || p.nombre} (acaba de vincular su cuenta)`);
+  const sufijo = config.soloEnVivo && !ctx?.live ? ' (cuando empiece el stream)' : '';
+  Promise.resolve(ctx?.enviar?.(`🔗 Cuenta vinculada · 🤖 Bot activado: un mensaje cada ${config.cadaMin} minutos${sufijo}.${propios(login).length ? '' : ' Elige el tuyo con: bot mensaje <texto>'}`, null, login)).catch(() => {});
+}
+function procesar(e, ctx, puede) {
+  const texto = String(e.message?.text || '').trim();
+  const login = String(e.chatter_user_login || '').toLowerCase();
+  const esDueno = esDuenoDe(e);
   const clave = esDueno ? DUENO : login;
   const quien = e.chatter_user_name || login;
   const conSuCuenta = !esDueno && !!ctx?.tieneCuenta?.(login);
@@ -212,13 +331,26 @@ function alChat(e, ctx) {
     Promise.resolve(ctx.enviar(conSuCuenta || esDueno || !conNombre ? txt : `@${quien} ${txt}`, e.message_id, conSuCuenta ? login : null)).catch(() => {});
   };
 
+  // Vincular la cuenta es obligatorio (menos para ti): sin eso el bot no se activa ni guarda mensajes
+  if (puede && !esDueno && !conSuCuenta && (ACTIVAR.test(texto) || COMANDO.test(texto))) {
+    const ayuda = (texto.match(COMANDO)?.[1] || '').trim().toLowerCase();
+    if (['ayuda', 'help', 'comandos'].includes(ayuda)) { responder(AYUDA); return; }
+    if (!ctx?.vincular) return;
+    pendientes[login] = { nombre: quien, at: Date.now() };
+    ctx.vincular(login).then((v) => {
+      if (v?.codigo) responder(`🔗 Para usar el bot vincula tu cuenta: entra a ${String(v.url || 'https://www.twitch.tv/activate').replace(/^https?:\/\/(www\.)?/, '')} con TU cuenta de Twitch y escribe el código ${v.codigo} (vence en ${Math.max(1, Math.round((v.venceEnSeg || 1800) / 60))} min). Cuando lo vincules, tu bot se activa solo.`);
+      else if (v?.vinculada) procesar(e, ctx, puede);
+    }).catch((err) => { console.error('[Automensajes] No se pudo pedir el código para vincular a', quien, '-', err.message); responder('No pude generar el código para vincular tu cuenta, prueba de nuevo en un rato.'); });
+    console.log(`[Automensajes] 🔗 ${quien} quiere usar el bot: se le pidió vincular su cuenta`);
+    return;
+  }
   if (puede && (ACTIVAR.test(texto) || DESACTIVAR.test(texto))) {
     const prender = ACTIVAR.test(texto);
     const todos = esDueno && !prender && /\btodos?\b/i.test(texto);
     const yaEstaba = !!config.activos[clave] === prender && !todos;
     if (prender) activar(clave, esDueno ? '' : quien); else desactivar(todos ? '*' : clave);
     const mios = esDueno ? 0 : propios(login).length;
-    console.log(`[Automensajes] ${prender ? '🤖 Bot activado' : '💤 Bot desactivado'} por ${quien}${todos ? ' (para todos)' : ''} desde el chat${prender && !esDueno ? (conSuCuenta ? ' · salen con su cuenta' : ' · no vinculó su cuenta: salen con la del canal') : ''}`);
+    console.log(`[Automensajes] ${prender ? '🤖 Bot activado' : '💤 Bot desactivado'} por ${quien}${todos ? ' (para todos)' : ''} desde el chat${prender && !esDueno ? ' · salen con su cuenta' : ''}`);
     const sufijo = config.soloEnVivo && !ctx?.live ? ' (cuando empiece el stream)' : '';
     const aviso = todos ? '💤 Bot desactivado para todos.'
       : prender ? `${yaEstaba ? '🤖 Tu bot ya estaba activado' : '🤖 Bot activado'}: un mensaje cada ${config.cadaMin} minutos${sufijo}.${!esDueno && !mios ? ' Elige el tuyo con: bot mensaje <texto>' : ''}`
@@ -246,7 +378,7 @@ function estado(ctx) {
   const mot = motivo(ctx), sig = siguienteMensaje();
   return {
     config: publicConfig(), motivo: mot, activo: mot === 'activo',
-    activos: Object.entries(config.activos).map(([login, a]) => ({ login, nombre: login === DUENO ? 'Tú' : a.nombre || login, cuentaPropia: login !== DUENO && !!ctx.tieneCuenta?.(login), propios: propios(login).length })),
+    activos: Object.entries(config.activos).map(([login, a]) => ({ login, nombre: login === DUENO ? 'Tú' : a.nombre || login, porSub: !config.quienes.includes(login) && config.porSub[login] ? config.porSub[login].nivel : 0, cuentaPropia: login !== DUENO && !!ctx.tieneCuenta?.(login), propios: propios(login).length })),
     faltanLineas: Math.max(0, config.minChat - lineasChat),
     proximoEnSeg: mot === 'activo' ? Math.max(0, Math.round((ultimoEnvio + config.cadaMin * 60000 - Date.now()) / 1000)) : null,
     proximoId: sig ? sig.id : null,
@@ -274,4 +406,4 @@ function quitarQuien(login) {
   return publicConfig();
 }
 
-module.exports = { agregarQuien, quitarQuien, normalizar, esLogin, setConfig, tick, alChat, enviarAhora, estado, save, getConfig: publicConfig };
+module.exports = { actualizarSubs, alVincular, agregarQuien, quitarQuien, normalizar, esLogin, setConfig, tick, alChat, enviarAhora, estado, save, getConfig: publicConfig };

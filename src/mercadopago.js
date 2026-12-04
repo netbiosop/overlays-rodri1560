@@ -171,7 +171,8 @@ class MercadoPagoClient {
       currency: p.currency_id,
       user: recordado || this.formatear(nombre) || 'Donación Mercado Pago',
       payer: pk,
-      message: p.description || '',
+      // la descripción a veces es solo el título del link de pago ("Donación al stream"): eso no es un mensaje
+      message: p.description && p.description !== p.additional_info?.items?.[0]?.title ? p.description : '',
     });
   }
 

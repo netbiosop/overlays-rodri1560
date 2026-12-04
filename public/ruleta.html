@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ruleta del sorteo · overlay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@600;800&display=swap">
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+  #wrap{position:relative;width:800px;height:800px;opacity:0;transform:scale(.9);transition:opacity .5s,transform .5s}
+  #wrap.on{opacity:1;transform:none}
+  #c{position:absolute;left:90px;top:150px;width:620px;height:620px}
+  .cab{position:absolute;top:0;left:0;right:0;text-align:center;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.7)}
+  .cab .t{font:400 54px/1 'Bebas Neue',sans-serif;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 20px}
+  .cab .s{display:inline-block;font-weight:800;font-size:20px;margin-top:8px;color:#f3e6cc;background:rgba(23,17,15,.85);border-radius:999px;padding:5px 16px}
+  .cab .s:empty{display:none}
+  .flecha{position:absolute;left:50%;top:132px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid #fff;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));z-index:3}
+  .ganador{position:absolute;left:50%;top:460px;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:.5s cubic-bezier(.2,1.6,.4,1);z-index:4;
+    background:linear-gradient(135deg,#ff4d55,#a60f15);color:#fff;border:3px solid #f3e6cc;border-radius:22px;padding:18px 34px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);min-width:340px}
+  .ganador.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .ganador small{display:block;font-weight:800;font-size:18px;letter-spacing:1px}
+  .ganador b{display:block;font:400 64px/1.05 'Bebas Neue',sans-serif;letter-spacing:1px;word-break:break-word}
+  .ganador i{display:block;font-style:normal;font-weight:800;font-size:16px;margin-top:2px}
+  #confeti{position:absolute;inset:0;width:800px;height:800px;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="cab"><div class="t" id="titulo">Sorteo</div><div class="s" id="sub"></div></div>
+  <div class="flecha"></div>
+  <canvas id="c" width="1320" height="1320"></canvas>
+  <div class="ganador" id="gan"><small>🏆 ¡GANÓ!</small><b id="ganNombre"></b><i id="ganPremio"></i></div>
+  <canvas id="confeti" width="800" height="800"></canvas>
+</div>
+<script src="/vivo.js"></script>
+<script src="/latido.js"></script>
+<script src="/ajustar.js"></script>
+<script>
+// La ruleta solo anima: el ganador lo elige el reloj (al azar, con más boletos para los subs de nivel 2 y 3).
+ajustarAlTamano(document.getElementById('wrap'), parseFloat(new URLSearchParams(location.search).get('escala')));
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), R = 640, CX = 660, CY = 660;
+// gajos rojos y color cola alternados (el texto va en blanco encima)
+const COLORES = ['#e31b23', '#7a2611', '#ff4d55', '#4d170a', '#c4161d', '#a3391a'];
+let gajos = [], angulo = 0, animando = false, estado = null;
+
+function dibujar(resaltar) {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const total = gajos.reduce((a, g) => a + g.chances, 0) || 1;
+  ctx.save(); ctx.translate(CX, CY);
+  ctx.beginPath(); ctx.arc(0, 0, R + 14, 0, Math.PI * 2); ctx.fillStyle = 'rgba(23,17,15,.9)'; ctx.fill();
+  if (!gajos.length) {
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fillStyle = '#2a2240'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '600 52px Inter'; ctx.textAlign = 'center'; ctx.fillText('Esperando participantes…', 0, 18);
+  }
+  let a = angulo - Math.PI / 2;
+  gajos.forEach((g, i) => {
+    const ang = (g.chances / total) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, a, a + ang); ctx.closePath();
+    ctx.fillStyle = COLORES[i % COLORES.length]; ctx.globalAlpha = resaltar == null || resaltar === i ? 1 : .35; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.stroke();
+    if (ang > 0.06) {
+      ctx.save(); ctx.rotate(a + ang / 2); ctx.textAlign = 'right'; ctx.fillStyle = '#1b1411';
+      const tam = Math.max(22, Math.min(46, ang * 260)); ctx.font = `800 ${tam}px Inter`;
+      let n = g.nombre; while (ctx.measureText(n).width > R - 130 && n.length > 3) n = n.slice(0, -2);
+      ctx.fillText(n === g.nombre ? n : n + '…', R - 34, tam / 3); ctx.restore();
+    }
+    a += ang;
+  });
+  ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.fillStyle = '#1b1411'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#f3e6cc'; ctx.stroke();
+  ctx.fillStyle = '#f3e6cc'; ctx.font = '400 64px "Bebas Neue"'; ctx.textAlign = 'center'; ctx.fillText('🎟️', 0, 22);
+  ctx.restore();
+}
+// Sonido de "tic" al pasar cada gajo (suave)
+let audioCtx = null;
+function tic() {
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 1400; g.gain.setValueAtTime(.06, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + .05);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + .06);
+  } catch {}
+}
+function girar(giro) {
+  gajos = giro.gajos; animando = true; ocultarGanador();
+  const total = gajos.reduce((a, g) => a + g.chances, 0);
+  let ini = 0; const idx = gajos.findIndex((g) => g.nombre === giro.ganador);
+  for (let i = 0; i < idx; i++) ini += gajos[i].chances;
+  const desde = (ini / total) * Math.PI * 2, ancho = (gajos[idx].chances / total) * Math.PI * 2;
+  const dentro = desde + ancho * (0.2 + ((giro.semilla % 1000) / 1000) * 0.6); // un punto al azar dentro del gajo
+  const vueltas = 6 + (giro.semilla % 3);
+  const a0 = angulo % (Math.PI * 2), destino = vueltas * Math.PI * 2 - dentro; // la flecha está arriba
+  const dur = giro.seg * 1000, t0 = performance.now();
+  let ultimoGajo = -1;
+  const paso = (t) => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+    angulo = a0 + (destino - a0) * e;
+    // ¿qué gajo está bajo la flecha? (para el "tic")
+    const bajo = ((-angulo % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    let acc = 0, g = 0; for (; g < gajos.length; g++) { acc += (gajos[g].chances / total) * Math.PI * 2; if (bajo < acc) break; }
+    if (g !== ultimoGajo) { ultimoGajo = g; if (p < .98) tic(); }
+    dibujar();
+    if (p < 1) requestAnimationFrame(paso);
+    else { animando = false; dibujar(idx); mostrarGanador(giro.ganador, estado?.config?.premio); }
+  };
+  requestAnimationFrame(paso);
+}
+function mostrarGanador(nombre, premio) {
+  document.getElementById('ganNombre').textContent = nombre;
+  document.getElementById('ganPremio').textContent = premio || '';
+  document.getElementById('gan').classList.add('on');
+  confeti();
+}
+const ocultarGanador = () => document.getElementById('gan').classList.remove('on');
+function confeti() {
+  const c = document.getElementById('confeti'), x = c.getContext('2d');
+  const ps = Array.from({ length: 160 }, () => ({ x: 400, y: 400, vx: (Math.random() - .5) * 18, vy: -Math.random() * 16 - 4, r: Math.random() * 6 + 3, c: COLORES[Math.floor(Math.random() * COLORES.length)], g: Math.random() * Math.PI }));
+  const t0 = performance.now();
+  const paso = (t) => {
+    x.clearRect(0, 0, 800, 800);
+    for (const p of ps) { p.vy += .45; p.x += p.vx; p.y += p.vy; p.g += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); }
+    if (t - t0 < 3500) requestAnimationFrame(paso); else x.clearRect(0, 0, 800, 800);
+  };
+  requestAnimationFrame(paso);
+}
+function aplicar(s) {
+  estado = s;
+  const visible = s.abierto || s.total > 0 || s.girando || !!s.ganador;
+  document.getElementById('wrap').classList.toggle('on', visible);
+  document.getElementById('titulo').textContent = s.config.premio ? `Sorteo: ${s.config.premio}` : (s.config.titulo || 'Sorteo');
+  document.getElementById('sub').textContent = s.abierto ? `Escribe ${s.config.palabra} en el chat · ${s.total} participante${s.total === 1 ? '' : 's'}` : s.girando ? '¡Girando!' : s.ganador ? '' : s.total ? `${s.total} participantes · entradas cerradas` : '';
+  if (s.giro) return girar(s.giro);
+  if (animando) return;
+  if (s.fase === 'ganador') return; // queda la ruleta como terminó, con el ganador resaltado
+  if (!s.ganador) ocultarGanador();
+  if (s.fase === 'inicio' || s.fase === 'limpio' || !s.ganador) { gajos = s.participantes.map((p) => ({ nombre: p.nombre, chances: p.chances })).filter((g) => g.chances > 0).slice(0, 40); dibujar(); }
+  if (s.fase === 'limpio' || s.fase === 'abierto') ocultarGanador();
+}
+const es = new EventoVivo('/events?overlay=1');
+es.onmessage = (m) => { try { const { type, payload } = JSON.parse(m.data); if (type === 'sorteo') aplicar(payload); } catch {} };
+fetch('/api/sorteo', { cache: 'no-store' }).then((r) => r.json()).then((s) => aplicar({ ...s, fase: 'inicio' })).catch(() => {});
+dibujar();
+</script>
+</body>
+</html>

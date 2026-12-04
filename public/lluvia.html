@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="/vivo.js"></script>
 <script src="/latido.js"></script>
 <meta charset="utf-8">
 <title>Lluvia de latas y botellas · Overlays Rodri1560</title>
@@ -25,7 +26,7 @@ let cfg = { usd: 1, cantidad: 1, duracionMin: 0, maxPorAporte: 60, maxPantalla: 
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let W = 0, H = 0, X0 = 0, X1 = 0;
 function medir(){ W = cv.width = innerWidth; H = cv.height = innerHeight; X0 = Math.max(0, num('desde', 0)); X1 = Math.min(W, num('hasta', W)); }
-medir(); addEventListener('resize', medir);
+medir(); addEventListener('resize', () => { medir(); despertar(); }); // cambiar el tamaño borra el lienzo: hay que redibujar
 
 // ---------- dibujo de la lata y la botella (se pintan una vez y se reutilizan) ----------
 const ROJO = ['#8a0d12', '#e31b23', '#ff6a70'], VINO = '#5a1a0b', COLA = ['#1c0702', '#4d170a', '#a3391a'];
@@ -111,11 +112,13 @@ function nuevaPieza(c, x){
   piezas.push({ c, x: x ?? (X0 + r + Math.random() * (X1 - X0 - 2 * r)), y: -r - Math.random() * 60, vx: (Math.random() - .5) * 3, vy: Math.random() * 2,
     r, a: (Math.random() - .5) * .8, va: (Math.random() - .5) * .2, f: Math.random() < .5 ? -1 : 1, alfa: 1, muere: false, lento: false });
   recortar();
+  despertar();
 }
 // Si hay más latas y botellas que el máximo en pantalla, las más viejas se desvanecen
 function recortar(){
   const v = vivos(), extra = v.length - cfg.maxPantalla;
   for (let i = 0; i < extra; i++) v[i].muere = true;
+  if (extra > 0) despertar();
 }
 function paso(){
   const n = piezas.length;
@@ -156,13 +159,18 @@ function dibujar(){
     ctx.drawImage(hoja, -hoja.width / 2, -hoja.height / 2); ctx.restore();
   }
 }
-let ult = performance.now(), acum = 0;
+// El bucle corre solo mientras hay latas o botellas moviéndose: quietas o sin piezas, no gasta nada (despierta con despertar())
+let ult = performance.now(), acum = 0, corriendo = false, quietos = 0;
+const enReposo = () => cola.length === 0 && piezas.every((p) => !p.muere && Math.abs(p.vx) < 0.08 && Math.abs(p.vy) < 0.6 && Math.abs(p.va) < 0.01);
 function bucle(t){
   acum += Math.min(100, t - ult); ult = t;
   while (acum >= 16.67){ paso(); acum -= 16.67; }
-  dibujar(); requestAnimationFrame(bucle);
+  dibujar();
+  quietos = enReposo() ? quietos + 1 : 0;
+  if (quietos > 60 || (!piezas.length && !cola.length)) { corriendo = false; guardar(); return; } // 1 s quietos: se detiene y guarda cómo quedó el montón
+  requestAnimationFrame(bucle);
 }
-requestAnimationFrame(bucle);
+function despertar(){ quietos = 0; if (corriendo) return; corriendo = true; ult = performance.now(); acum = 0; requestAnimationFrame(bucle); }
 
 // ---------- lluvia: repartida por TODO el ancho de la pantalla ----------
 const cola = [];
@@ -187,6 +195,7 @@ function ocultar(){
   clearTimeout(timerOcultar); timerOcultar = null;
   cola.length = 0;
   for (const p of piezas){ p.muere = true; p.lento = true; }
+  despertar();
   try { localStorage.removeItem(CLAVE); } catch (e) {}
 }
 
@@ -216,7 +225,7 @@ function guardar(){
     localStorage.setItem(CLAVE, JSON.stringify({ W, H, p: v.map(p => [p.c, Math.round(p.x), Math.round(p.y), +p.a.toFixed(2), p.f, +(p.r / R).toFixed(2)]) }));
   } catch (e) {}
 }
-setInterval(guardar, 3000);
+setInterval(() => { if (corriendo) guardar(); }, 3000);
 addEventListener('beforeunload', guardar);
 function restaurar(){
   try {
@@ -224,6 +233,7 @@ function restaurar(){
     const sx = W / (d.W || W), sy = H / (d.H || H);
     for (const [c, x, y, a, f, rr] of d.p) if (FORMAS[c]) piezas.push({ c, x: x * sx, y: y * sy, vx: 0, vy: 0, r: R * (rr || 1), a, va: 0, f, alfa: 1, muere: false, lento: false });
     recortar();
+    despertar();
   } catch (e) {}
 }
 
@@ -245,10 +255,8 @@ async function leerConfig(primera){
     recortar();
   } catch (e) { if (primera) restaurar(); }
 }
-function conectar(){
-  const es = new EventSource('/events?overlay=1');
-  es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'aporte') aporte(m.payload); } catch (e) {} };
-  es.onerror = () => { es.close(); setTimeout(conectar, 3000); };
+function conectar(){ // EventoVivo se reconecta solo
+  new EventoVivo('/events?overlay=1').onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'aporte') aporte(m.payload); } catch (e) {} };
 }
 leerConfig(true).then(conectar);
 setInterval(() => leerConfig(false), 10000);

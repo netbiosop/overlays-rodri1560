@@ -6,6 +6,7 @@
 //  • Solo quita roles que puso el propio reloj: nunca toca los que diste a mano.
 const fs = require('fs');
 const path = require('path');
+const { crearGuardado } = require('./guardado');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const FILE = path.join(DATA_DIR, 'discord.json');
@@ -42,13 +43,9 @@ try {
 } catch (err) {
   if (err.code !== 'ENOENT') console.error('[Discord] No se pudo leer', FILE, '-', err.message);
 }
-function save() {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(FILE + '.tmp', JSON.stringify(config, null, 2));
-    fs.renameSync(FILE + '.tmp', FILE);
-  } catch (err) { console.error('[Discord] No se pudo guardar:', err.message); }
-}
+// Guardado atómico compartido (src/guardado.js); se crea al primer uso
+let guardado = null;
+function save() { (guardado ||= crearGuardado('discord.json', () => config)).saveNow(); }
 
 function crearDiscord({ store, podio }) {
   const secreto = () => (store.data.secrets.discord ||= { token: '' });

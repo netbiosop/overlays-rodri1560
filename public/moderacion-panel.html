@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moderación automática · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#ff8f5a}
+  .chips{max-height:300px;overflow:auto;padding:2px}
+  .reg .item.mal{border-color:rgba(255,93,115,.5)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Moderación automática</h1>
+  <span class="sp"></span>
+  <span class="switch" id="on"><span class="bola"></span><span>Apagada</span></span>
+</header>
+<main>
+  <section class="card ancho" id="permiso" hidden>
+    <div class="aviso" style="margin:0">Para borrar mensajes y dar timeouts el programa necesita un permiso nuevo de Twitch: <b>Configuración → Twitch → Desconectar y volver a Conectar</b>.</div>
+  </section>
+
+  <section class="card">
+    <h2>Palabras prohibidas <span class="r" id="cuenta"></span></h2>
+    <div class="fila" style="align-items:stretch">
+      <input id="nueva" style="flex:1;min-width:0" placeholder="Agregar (separa con comas: palabra, otra frase, insult*)">
+      <button class="prim" id="agregar">＋ Agregar</button>
+    </div>
+    <div class="nota">El <b>*</b> al final cubre todas las terminaciones (<code>pelotud*</code> = pelotudo, pelotuda, pelotudos…). Se detectan también con acentos, números (h1j0) y letras repetidas (puuuto).</div>
+    <input id="buscar" class="full" placeholder="🔎 Buscar en la lista…" style="margin:8px 0">
+    <div class="chips" id="palabras"></div>
+    <div class="fila" style="margin-top:10px"><button class="sm peligro" id="restaurar">↺ Volver a la lista original</button></div>
+    <div class="nota" id="notaPal"></div>
+  </section>
+
+  <section class="card">
+    <h2>Qué hace</h2>
+    <div class="aviso info">Borra el mensaje y avisa. Si la misma persona vuelve a hacerlo, le da un timeout corto.</div>
+    <label class="check"><input type="checkbox" id="avisar"> Avisar en el chat al borrar</label>
+    <label>Aviso</label><input id="aviso" class="full">
+    <div class="fila">
+      <div><label>Avisos antes del timeout</label><input type="number" id="reincidencias" min="0" max="20"></div>
+      <div><label>…dentro de (minutos)</label><input type="number" id="ventanaMin" min="1" max="1440"></div>
+      <div><label>Timeout (segundos)</label><input type="number" id="timeoutSeg" min="1"></div>
+    </div>
+    <h2 style="margin-top:16px">A quiénes no toca</h2>
+    <div class="nota" style="margin-top:0">Tú nunca. Además:</div>
+    <label class="check"><input type="checkbox" data-ex="mods"> Moderadores</label>
+    <label class="check"><input type="checkbox" data-ex="vips"> VIPs</label>
+    <label class="check"><input type="checkbox" data-ex="subs"> Suscriptores</label>
+    <div class="nota" id="notaConf"></div>
+  </section>
+
+  <section class="card">
+    <h2>Extras (apagados)</h2>
+    <label class="check"><input type="checkbox" id="linksOn"> Borrar links</label>
+    <label>Sitios permitidos (separados por comas)</label><input id="permitidos" class="full">
+    <label class="check" style="margin-top:14px"><input type="checkbox" id="mayOn"> Borrar mensajes con muchas MAYÚSCULAS</label>
+    <div class="fila">
+      <div><label>Desde (letras)</label><input type="number" id="minLetras" min="3"></div>
+      <div><label>% en mayúsculas</label><input type="number" id="porcentaje" min="30" max="100"></div>
+    </div>
+    <div class="nota" id="notaExtra"></div>
+  </section>
+
+  <section class="card">
+    <h2>Probar un mensaje</h2>
+    <div class="fila"><input id="prueba" class="full" style="flex:1" placeholder="Escribe un mensaje para ver si lo borraría"><button id="probar">Probar</button></div>
+    <div class="nota" id="notaPrueba"></div>
+    <h2 style="margin-top:16px">Últimas acciones</h2>
+    <div class="lista reg" id="registro"><div class="nota">Nada todavía.</div></div>
+  </section>
+</main>
+<script src="/modulo.js"></script>
+<script>
+let C = null;
+const MOTIVO = { palabra: 'palabra prohibida', link: 'link', mayusculas: 'mayúsculas' };
+const guardar = async (cambios, notaId = 'notaConf') => {
+  try { C = (await api('/api/moderacion/config', 'POST', cambios)).result; pintar(); nota(notaId, '✔ Guardado', 'ok'); } catch (e) { nota(notaId, e.message, 'mal'); }
+};
+function pintarPalabras() {
+  const f = $('buscar').value.trim().toLowerCase();
+  const ps = C.palabras.filter((p) => !f || p.includes(f));
+  $('palabras').innerHTML = ps.map((p) => `<span class="chip">${esc(p)}<button data-quitar="${esc(p)}" title="Quitar">✕</button></span>`).join('') || '<div class="nota">Sin palabras.</div>';
+  $('cuenta').textContent = `${C.palabras.length} en la lista`;
+}
+function pintar() {
+  interruptor($('on'), C.on, 'Prendida', 'Apagada');
+  pintarPalabras();
+  $('avisar').checked = C.avisar;
+  for (const k of ['aviso', 'reincidencias', 'ventanaMin', 'timeoutSeg']) if (document.activeElement !== $(k)) $(k).value = C[k];
+  document.querySelectorAll('[data-ex]').forEach((i) => (i.checked = C.exentos[i.dataset.ex]));
+  $('linksOn').checked = C.links.on; if (document.activeElement !== $('permitidos')) $('permitidos').value = C.links.permitidos.join(', ');
+  $('mayOn').checked = C.mayusculas.on; $('minLetras').value = C.mayusculas.minLetras; $('porcentaje').value = C.mayusculas.porcentaje;
+}
+function pintarRegistro(r) {
+  $('registro').innerHTML = r.length ? r.map((x) => `<div class="item ${x.ok ? '' : 'mal'}"><span class="sp"><b>${esc(x.quien)}</b> · ${esc(x.accion)} <small>(${esc(MOTIVO[x.motivo] || x.motivo)}${x.detalle ? ': ' + esc(x.detalle) : ''})</small><br><small>${esc(x.texto)}</small>${x.ok ? '' : `<br><small style="color:var(--bad)">${esc(x.error)}</small>`}</span><small>${new Date(x.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('') : '<div class="nota">Nada todavía.</div>';
+}
+async function cargar() {
+  const j = await api('/api/moderacion'); C = j.config; pintar(); pintarRegistro(j.registro);
+  $('permiso').hidden = j.permiso;
+}
+$('on').onclick = () => guardar({ on: !C.on });
+$('agregar').onclick = () => {
+  const nuevas = $('nueva').value.split(',').map((x) => x.trim()).filter(Boolean);
+  if (!nuevas.length) return;
+  guardar({ agregar: nuevas }, 'notaPal').then(() => { $('nueva').value = ''; });
+};
+$('nueva').onkeydown = (e) => { if (e.key === 'Enter') $('agregar').click(); };
+$('buscar').oninput = pintarPalabras;
+$('palabras').onclick = (e) => { const b = e.target.closest('[data-quitar]'); if (b) guardar({ quitar: [b.dataset.quitar] }, 'notaPal'); };
+$('restaurar').onclick = () => { if (confirm('¿Volver a la lista original? Se pierden las palabras que agregaste o quitaste.')) guardar({ restaurar: true }, 'notaPal'); };
+$('avisar').onchange = () => guardar({ avisar: $('avisar').checked });
+for (const k of ['aviso', 'reincidencias', 'ventanaMin', 'timeoutSeg']) $(k).onchange = () => guardar({ [k]: $(k).value });
+document.querySelectorAll('[data-ex]').forEach((i) => (i.onchange = () => guardar({ exentos: { [i.dataset.ex]: i.checked } })));
+$('linksOn').onchange = () => guardar({ links: { on: $('linksOn').checked } }, 'notaExtra');
+$('permitidos').onchange = () => guardar({ links: { permitidos: $('permitidos').value.split(',') } }, 'notaExtra');
+$('mayOn').onchange = () => guardar({ mayusculas: { on: $('mayOn').checked } }, 'notaExtra');
+$('minLetras').onchange = () => guardar({ mayusculas: { minLetras: $('minLetras').value } }, 'notaExtra');
+$('porcentaje').onchange = () => guardar({ mayusculas: { porcentaje: $('porcentaje').value } }, 'notaExtra');
+$('probar').onclick = async () => {
+  try {
+    const r = (await api('/api/moderacion/probar', 'POST', { texto: $('prueba').value })).result;
+    nota('notaPrueba', r ? `🧹 Lo borraría: ${MOTIVO[r.motivo]}${r.detalle ? ' (' + r.detalle + ')' : ''}${C.on ? '' : ' · (la moderación está apagada)'}` : '✔ Pasa: no lo borraría', r ? 'mal' : 'ok');
+  } catch (e) { nota('notaPrueba', e.message, 'mal'); }
+};
+$('prueba').onkeydown = (e) => { if (e.key === 'Enter') $('probar').click(); };
+setInterval(() => api('/api/moderacion').then((j) => pintarRegistro(j.registro)).catch(() => {}), 10000);
+cargar().catch((e) => nota('notaConf', e.message, 'mal'));
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créditos · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#5ab0ff}
+  .secs{display:grid;grid-template-columns:auto auto 1fr;gap:6px 10px;align-items:center}
+  .secs .n{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .secs input[type=text]{width:100%}
+  .rep{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;margin-bottom:6px}
+  .rep.esp{grid-template-columns:1fr 2fr auto}
+  .botones{display:flex;gap:8px;flex-wrap:wrap}
+  .botones button{padding:10px 16px}
+  iframe{width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;background:repeating-conic-gradient(#1a1824 0 25%,#14121c 0 50%) 0 0/24px 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Créditos del final</h1>
+  <span class="sp"></span>
+  <span class="switch" id="on"><span class="bola"></span><span>Apagados</span></span>
+</header>
+<main>
+  <section class="card">
+    <h2>Lanzar</h2>
+    <div class="botones">
+      <button class="prim" id="lanzar">🎬 Lanzar créditos</button>
+      <button id="detener">⏹ Detener</button>
+      <button class="peligro" id="reiniciar">🧹 Empezar sesión nueva</button>
+    </div>
+    <label class="check"><input type="checkbox" id="comando"> También con <code>!creditos</code> en el chat (solo si lo escribes tú)</label>
+    <div class="nota" id="notaLanzar"></div>
+    <div class="nota" id="sesion"></div>
+    <h2 style="margin-top:14px">Overlay para OBS</h2>
+    <p style="margin:0 0 6px">Fuente de navegador a pantalla completa (1920 × 1080). Está invisible hasta que lanzas los créditos:</p>
+    <div class="url"><code>http://127.0.0.1:3560/creditos</code><button class="sm" data-copiar="/creditos">Copiar</button><a class="btn sm" href="/creditos?vista=1" target="_blank">Ver</a></div>
+  </section>
+
+  <section class="card">
+    <h2>Tus textos</h2>
+    <label>Título</label><input id="titulo" class="full">
+    <label>Subtítulo (opcional)</label><input id="subtitulo" class="full" placeholder="Ej: Subatón día 12">
+    <label>Mensaje final</label><input id="mensajeFinal" class="full">
+    <div class="fila">
+      <div><label>Duración (segundos)</label><input type="number" id="duracionSeg" min="15" max="600"></div>
+      <div><label>Máximo de nombres del chat</label><input type="number" id="maxChat" min="0" max="500"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="montos"> Mostrar cantidades (subs regaladas, bits, US$, espectadores del raid)</label>
+    <div class="nota" id="notaTextos"></div>
+  </section>
+
+  <section class="card">
+    <h2>Secciones (se llenan solas con el stream de hoy)</h2>
+    <div class="secs" id="secs"></div>
+    <div class="nota" id="notaSecs"></div>
+  </section>
+
+  <section class="card">
+    <h2>Agradecimientos especiales</h2>
+    <div class="nota" style="margin-top:0">Secciones tuyas: un título y los nombres separados por comas (ej. "Moderadores": ana, beto).</div>
+    <div id="especiales"></div>
+    <button class="sm" id="masEsp">＋ Agregar sección</button>
+    <h2 style="margin-top:16px">Tus redes</h2>
+    <div id="redes"></div>
+    <button class="sm" id="masRed">＋ Agregar red</button>
+    <div class="fila" style="margin-top:12px"><button class="prim" id="guardarListas">Guardar</button></div>
+    <div class="nota" id="notaListas"></div>
+  </section>
+
+  <section class="card ancho">
+    <h2>Vista previa</h2>
+    <iframe id="previa" src="/creditos?vista=1"></iframe>
+  </section>
+</main>
+<script src="/vivo.js"></script>
+<script src="/modulo.js"></script>
+<script>
+let C = null, listasSinGuardar = false;
+document.addEventListener('input', (e) => { if (e.target.closest('#redes,#especiales')) listasSinGuardar = true; });
+const guardar = async (cambios, notaId) => {
+  try { C = (await api('/api/creditos/config', 'POST', cambios)).result; pintar(); nota(notaId, '✔ Guardado', 'ok'); $('previa').contentWindow?.location.reload(); } catch (e) { nota(notaId, e.message, 'mal'); }
+};
+const filaRed = (r = {}) => `<div class="rep"><input data-k="nombre" placeholder="Red (Instagram)" value="${esc(r.nombre || '')}"><input data-k="valor" placeholder="@usuario o link" value="${esc(r.valor || '')}"><button class="sm peligro" data-borrar>✕</button></div>`;
+const filaEsp = (e = {}) => `<div class="rep esp"><input data-k="titulo" placeholder="Título (Moderadores)" value="${esc(e.titulo || '')}"><input data-k="nombres" placeholder="nombres, separados, por comas" value="${esc(e.nombres || '')}"><button class="sm peligro" data-borrar>✕</button></div>`;
+function pintar() {
+  interruptor($('on'), C.on, 'Prendidos', 'Apagados');
+  for (const k of ['titulo', 'subtitulo', 'mensajeFinal', 'duracionSeg', 'maxChat']) if (document.activeElement !== $(k)) $(k).value = C[k];
+  $('montos').checked = C.montos; $('comando').checked = C.comando;
+  $('lanzar').disabled = !C.on;
+  const r = C.resumen;
+  // las secciones (y su título original) las manda el programa
+  $('secs').innerHTML = C.lista.map(({ id: k, titulo: t, icono }) => `<input type="checkbox" data-sec="${k}" ${C.secciones[k] ? 'checked' : ''} title="Mostrar"><span class="n">${icono} ${r[k] || 0}</span><input type="text" data-tit="${k}" value="${esc(C.titulos[k])}" title="Original: ${esc(t)}">`).join('');
+  $('sesion').textContent = `Sesión desde ${new Date(r.desde).toLocaleString('es', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · empieza sola cuando arranca el stream.`;
+  if (!listasSinGuardar) { // no se pisa lo que estás escribiendo y todavía no guardaste
+    $('redes').innerHTML = C.redes.map(filaRed).join('');
+    $('especiales').innerHTML = C.especiales.map(filaEsp).join('');
+  }
+}
+const leer = (id) => [...$(id).querySelectorAll('.rep')].map((f) => Object.fromEntries([...f.querySelectorAll('[data-k]')].map((i) => [i.dataset.k, i.value.trim()])));
+$('on').onclick = () => guardar({ on: !C.on }, 'notaLanzar');
+for (const k of ['titulo', 'subtitulo', 'mensajeFinal', 'duracionSeg', 'maxChat']) $(k).onchange = () => guardar({ [k]: $(k).value }, 'notaTextos');
+$('montos').onchange = () => guardar({ montos: $('montos').checked }, 'notaTextos');
+$('comando').onchange = () => guardar({ comando: $('comando').checked }, 'notaLanzar');
+$('secs').onchange = (e) => {
+  if (e.target.dataset.sec) guardar({ secciones: { [e.target.dataset.sec]: e.target.checked } }, 'notaSecs');
+  if (e.target.dataset.tit) guardar({ titulos: { [e.target.dataset.tit]: e.target.value } }, 'notaSecs');
+};
+$('masRed').onclick = () => (listasSinGuardar = true) && $('redes').insertAdjacentHTML('beforeend', filaRed());
+$('masEsp').onclick = () => (listasSinGuardar = true) && $('especiales').insertAdjacentHTML('beforeend', filaEsp());
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-borrar]'); if (b) { listasSinGuardar = true; b.closest('.rep').remove(); } });
+$('guardarListas').onclick = () => (listasSinGuardar = false) || guardar({ redes: leer('redes').filter((r) => r.nombre || r.valor), especiales: leer('especiales').filter((r) => r.titulo || r.nombres) }, 'notaListas');
+$('lanzar').onclick = () => api('/api/creditos/lanzar', 'POST', {}).then(() => nota('notaLanzar', '🎬 Corriendo en el overlay /creditos', 'ok')).catch((e) => nota('notaLanzar', e.message, 'mal'));
+$('detener').onclick = () => api('/api/creditos/detener', 'POST', {}).then(() => nota('notaLanzar', '⏹ Detenidos', '')).catch((e) => nota('notaLanzar', e.message, 'mal'));
+$('reiniciar').onclick = () => { if (confirm('¿Empezar una sesión nueva? Se borra la lista de hoy (subs, bits, chat…).')) api('/api/creditos/reiniciar', 'POST', {}).then(() => cargar()).catch((e) => nota('notaLanzar', e.message, 'mal')); };
+async function cargar() { C = await api('/api/creditos/config'); listasSinGuardar = false; pintar(); }
+setInterval(() => api('/api/creditos/config').then((j) => { C.resumen = j.resumen; if (!document.activeElement?.closest('#secs')) pintar(); }).catch(() => {}), 15000);
+cargar().catch((e) => nota('notaLanzar', e.message, 'mal'));
+</script>
+</body>
+</html>

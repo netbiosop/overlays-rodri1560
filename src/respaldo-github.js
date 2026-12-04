@@ -11,7 +11,8 @@ const DATA_DIR = process.env.DATA_DIR || path.join(RAIZ, 'data');
 const LOG_DIR = process.env.LOG_DIR || path.join(RAIZ, 'logs');
 const CONF = path.join(RAIZ, 'respaldo-github.json'); // fuera de "data", nunca se sube a ningún lado
 const API = process.env.GH_BACKUP_API || 'https://api.github.com';
-const ARCHIVOS = ['subaton.json', 'podio.json', 'codigo.json', 'hype.json', 'automensajes.json', 'metacola.json'];
+// los de src/modulos.js menos los marcados github: false (multichat tiene la clave de TikTok, discord datos de personas)
+const ARCHIVOS = require('./modulos').archivosDatos({ soloGithub: true });
 const MIN_ENTRE_COPIAS = 5 * 60000; // como mucho una subida cada 5 minutos
 
 let conf = { repo: '', token: '', rama: 'main' };

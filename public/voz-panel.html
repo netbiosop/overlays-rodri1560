@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texto a voz · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#ff7ac6}
+  .costo{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:8px}
+  .costo b{font-size:14px} .costo small{display:block;color:var(--muted);font-size:12px}
+  .costo .monto{display:flex;align-items:center;gap:6px;color:var(--muted)}
+  .hist .item .fuente{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,122,198,.15);color:#ff9fd6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔊 Texto a voz</h1>
+  <span class="sp"></span>
+  <span class="switch" id="on"><span class="bola"></span><span>Apagado</span></span>
+</header>
+<main>
+  <section class="card">
+    <h2>Cuánto cuesta que se lea un mensaje</h2>
+    <div class="costo">
+      <input type="checkbox" id="bitsOn">
+      <div><b>💎 Bits</b><small>Se lee el mensaje del cheer (sin los "Cheer100")</small></div>
+      <div class="monto">desde <input type="number" id="bitsMin" min="1" step="1"> bits</div>
+    </div>
+    <div class="costo">
+      <input type="checkbox" id="arsOn">
+      <div><b>🇦🇷 Donación en pesos</b><small>Mercado Pago (y PayPal si llega en ARS)</small></div>
+      <div class="monto">desde $<input type="number" id="arsMin" min="1" step="any"> ARS</div>
+    </div>
+    <div class="costo">
+      <input type="checkbox" id="usdOn">
+      <div><b>💵 Donación en dólares</b><small>PayPal y otras monedas (se pasan a dólares)</small></div>
+      <div class="monto">desde US$<input type="number" id="usdMin" min="0.01" step="any"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="sinMensaje"> Si la donación no trae mensaje, leer "Fulano donó $500. ¡Gracias!"</label>
+    <div class="nota" id="notaCostos"></div>
+  </section>
+
+  <section class="card">
+    <h2>✨ Puntos del canal <span class="r tag" id="puntosTag">opcional</span></h2>
+    <div class="aviso info">Viene <b>apagado</b>. Al prenderlo, el programa crea en tu Twitch la recompensa con el costo que pongas; quien la canjea escribe el texto y se lee. Si la voz está apagada o el texto queda vacío, se le devuelven los puntos.</div>
+    <label class="check"><input type="checkbox" id="puntosOn"> Usar los puntos del canal</label>
+    <div class="fila">
+      <div><label>Nombre de la recompensa</label><input id="puntosTitulo" maxlength="45" style="width:220px"></div>
+      <div><label>Costo (puntos)</label><input type="number" id="puntosCosto" min="1" step="1"></div>
+    </div>
+    <div class="nota" id="notaPuntos"></div>
+  </section>
+
+  <section class="card">
+    <h2>La voz</h2>
+    <div class="fila">
+      <div style="flex:1;min-width:220px"><label>Voz de Windows</label><select id="voz" class="full"><option value="">La primera en español</option></select></div>
+      <button class="sm" id="cargarVoces">↻ Ver voces instaladas</button>
+    </div>
+    <div class="fila">
+      <div><label>Velocidad <span id="velTxt"></span></label><input type="range" id="velocidad" min="-10" max="10" step="1"></div>
+      <div><label>Volumen <span id="volTxt"></span></label><input type="range" id="volumen" min="0" max="100" step="5"></div>
+      <div><label>Máximo de letras</label><input type="number" id="maxLetras" min="20" max="450"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="leerNombre"> Decir el nombre antes ("Fulano dice: …")</label>
+    <label class="check"><input type="checkbox" id="filtro"> Tapar las groserías (usa el diccionario de Moderación automática)</label>
+    <div class="nota" id="notaVoz"></div>
+    <label>Probar</label>
+    <div class="fila"><input id="prueba" class="full" style="flex:1" placeholder="Escribe algo para escucharlo…" value="Hola chat, esta es la voz del stream"><button id="probar" class="prim">▶ Probar</button></div>
+    <div class="nota">La prueba suena en el overlay <b>/voz</b> (en OBS o abierto en el navegador).</div>
+  </section>
+
+  <section class="card">
+    <h2>Overlay para OBS</h2>
+    <p style="margin:0 0 6px">Agrega una <b>Fuente de navegador</b> con esta URL (tamaño 900 × 200) y marca <b>"Controlar el audio a través de OBS"</b> para que la voz pase por el stream:</p>
+    <div class="url"><code>http://127.0.0.1:3560/voz</code><button class="sm" data-copiar="/voz">Copiar</button><a class="btn sm" href="/voz" target="_blank">Ver</a></div>
+    <div class="nota" id="notaSO"></div>
+    <h2 style="margin-top:16px">Últimos leídos</h2>
+    <div class="lista hist" id="hist"><div class="nota">Todavía nada.</div></div>
+  </section>
+</main>
+<script src="/vivo.js"></script>
+<script src="/modulo.js"></script>
+<script>
+let C = null;
+const guardar = async (cambios, notaId = 'notaVoz') => {
+  try { const r = (await api('/api/voz/config', 'POST', cambios)).result; C = r; pintar(); nota(notaId, r.aviso || '✔ Guardado', r.aviso ? 'mal' : 'ok'); }
+  catch (e) { nota(notaId, e.message, 'mal'); }
+};
+function pintar() {
+  interruptor($('on'), C.on);
+  for (const k of ['bits', 'ars', 'usd']) { $(k + 'On').checked = C[k].on; if (document.activeElement !== $(k + 'Min')) $(k + 'Min').value = C[k].min; }
+  $('sinMensaje').checked = C.sinMensaje; $('leerNombre').checked = C.leerNombre; $('filtro').checked = C.filtro;
+  $('puntosOn').checked = C.puntos.on; $('puntosTitulo').value = C.puntos.titulo; $('puntosCosto').value = C.puntos.costo;
+  $('puntosTag').textContent = C.puntos.on ? (C.puntos.rewardId ? 'activa en Twitch' : 'prendida') : 'apagada';
+  $('velocidad').value = C.velocidad; $('velTxt').textContent = C.velocidad > 0 ? '+' + C.velocidad : C.velocidad;
+  $('volumen').value = C.volumen; $('volTxt').textContent = C.volumen + '%';
+  $('maxLetras').value = C.maxLetras;
+  if (C.voz && ![...$('voz').options].some((o) => o.value === C.voz)) $('voz').add(new Option(C.voz, C.voz));
+  $('voz').value = C.voz;
+}
+function pintarHist(h) {
+  $('hist').innerHTML = h.length ? h.map((x) => `<div class="item"><span class="fuente">${esc({ bits: 'Bits', mercadopago: 'Mercado Pago', paypal: 'PayPal', puntos: 'Puntos', prueba: 'Prueba' }[x.fuente] || x.fuente)}</span>
+    <span class="sp"><b>${esc(x.quien || '')}</b> ${esc(x.texto)}${x.error ? `<br><small style="color:var(--bad)">${esc(x.error)}</small>` : ''}</span><small>${new Date(x.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('') : '<div class="nota">Todavía nada.</div>';
+}
+async function cargar() {
+  const j = await api('/api/voz'); C = j.config; pintar(); pintarHist(j.historial);
+  nota('notaSO', j.windows ? '' : 'Esta PC no es Windows: el overlay usa la voz del navegador (en OBS puede no oírse en el stream).', j.windows ? '' : 'warn');
+  if (!j.puntosPermiso) nota('notaPuntos', 'Para los puntos del canal hay que dar un permiso nuevo: Configuración → Twitch → Desconectar y volver a Conectar.', 'warn');
+}
+$('on').onclick = () => guardar({ on: !C.on }, 'notaCostos');
+for (const k of ['bits', 'ars', 'usd']) {
+  $(k + 'On').onchange = () => guardar({ [k]: { on: $(k + 'On').checked } }, 'notaCostos');
+  $(k + 'Min').onchange = () => guardar({ [k]: { min: $(k + 'Min').value } }, 'notaCostos');
+}
+$('sinMensaje').onchange = () => guardar({ sinMensaje: $('sinMensaje').checked }, 'notaCostos');
+for (const k of ['leerNombre', 'filtro']) $(k).onchange = () => guardar({ [k]: $(k).checked });
+$('velocidad').onchange = () => guardar({ velocidad: $('velocidad').value });
+$('volumen').onchange = () => guardar({ volumen: $('volumen').value });
+$('maxLetras').onchange = () => guardar({ maxLetras: $('maxLetras').value });
+$('voz').onchange = () => guardar({ voz: $('voz').value });
+$('puntosOn').onchange = () => { nota('notaPuntos', 'Hablando con Twitch…'); guardar({ puntos: { on: $('puntosOn').checked } }, 'notaPuntos'); };
+$('puntosTitulo').onchange = () => guardar({ puntos: { titulo: $('puntosTitulo').value } }, 'notaPuntos');
+$('puntosCosto').onchange = () => guardar({ puntos: { costo: $('puntosCosto').value } }, 'notaPuntos');
+$('cargarVoces').onclick = async () => {
+  nota('notaVoz', 'Buscando las voces de Windows…');
+  try {
+    const v = (await api('/api/voz/voces')).result;
+    if (!v.length) return nota('notaVoz', 'No se encontraron voces (¿esta PC no es Windows?)', 'warn');
+    $('voz').innerHTML = '<option value="">La primera en español</option>' + v.map((x) => `<option value="${esc(x.nombre)}">${esc(x.nombre)} · ${esc(x.idioma)}</option>`).join('');
+    $('voz').value = C.voz; nota('notaVoz', `✔ ${v.length} voces. Para sumar voces en español: Windows → Configuración → Hora e idioma → Voz → Agregar voces.`, 'ok');
+  } catch (e) { nota('notaVoz', e.message, 'mal'); }
+};
+$('probar').onclick = async () => { try { await api('/api/voz/probar', 'POST', { texto: $('prueba').value }); nota('notaVoz', '✔ Enviado al overlay /voz', 'ok'); } catch (e) { nota('notaVoz', e.message, 'mal'); } };
+escucharVivo((t) => { if (t === 'voz') api('/api/voz').then((j) => pintarHist(j.historial)).catch(() => {}); });
+cargar().catch((e) => nota('notaCostos', e.message, 'mal'));
+</script>
+</body>
+</html>

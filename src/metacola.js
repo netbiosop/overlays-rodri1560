@@ -5,9 +5,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { crearGuardado } = require('./guardado');
 
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
-const FILE = path.join(DATA_DIR, 'metacola.json');
 const MAX_HISTORIAL = 30;      // "Quitar" y "No era donación" solo alcanzan a los últimos 30 aportes
 const MONEDA_META = 'ARS';     // lo que entra en pesos se suma tal cual; lo demás pasa por el dólar
 
@@ -46,6 +45,7 @@ const DESDE_PANEL = {
 const NOMBRES = { mercadopago: 'Mercado Pago', paypal: 'PayPal', bits: 'Bits', subs: 'Sub', otro: 'Aporte' };
 
 function crearMetaCola({ broadcast, toUsd }) {
+  const FILE = path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'metacola.json');
   let datos = { cfg: clone(DEFAULTS), total: 0, mostrando: null, historial: [] };
   try {
     const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -60,15 +60,7 @@ function crearMetaCola({ broadcast, toUsd }) {
     }
   }
 
-  function guardar() {
-    try {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-      fs.writeFileSync(FILE + '.tmp', JSON.stringify(datos, null, 2));
-      fs.renameSync(FILE + '.tmp', FILE);
-    } catch (err) {
-      console.error('[Meta lata] No se pudo guardar:', err.message);
-    }
-  }
+  const { saveNow: guardar } = crearGuardado('metacola.json', () => datos);
 
   // Lo que ven el overlay, el menú y cualquiera en la red: sin quién donó ni cuánto cada uno
   function publico() {
@@ -189,7 +181,17 @@ function crearMetaCola({ broadcast, toUsd }) {
     sonido() { broadcast('metacola', { accion: 'sonido', ...publico() }); },
   };
 
-  return { publico, admin, alAporte, quitarOrigen, acciones };
+  // Panel y overlay: /api/metacola (público), /api/metacola/admin (con la lista de aportes) y POST /api/metacola/<acción>
+  function rutas(app, ruta) {
+    app.get('/api/metacola', (req, res) => res.json(publico()));
+    app.get('/api/metacola/admin', (req, res) => res.json(admin()));
+    app.post('/api/metacola/:accion', ruta((req) => {
+      if (!Object.hasOwn(acciones, req.params.accion)) throw new Error('Acción desconocida');
+      acciones[req.params.accion](req.body);
+    }));
+  }
+
+  return { nombre: 'Meta lata', publico, admin, alAporte, quitarOrigen, acciones, rutas };
 }
 
 module.exports = { crearMetaCola };

@@ -16,18 +16,13 @@ const PROXY_HEADERS = ['x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecti
 // Sensibles (apagados por defecto): tarifas · ver montos de dinero · comandos del chat
 const PERMS = ['run', 'add', 'set', 'mult', 'rates', 'money', 'chat'];
 
-// Rutas abiertas (solo lectura, para OBS en otra PC, y la pantalla de entrada)
-const OPEN_PATHS = new Set(['/overlay', '/overlay.html', '/sounds.js', '/login', '/api/login', '/favicon.ico',
-  // Overlays del podio mensual (solo muestran nombres y totales)
-  '/podio', '/podio.html', '/metas', '/metas.html', '/iconos.js', '/marca.css', '/burbujas.css', '/top-general', '/top-general.html', '/reyes', '/reyes.html', '/lluvia', '/lluvia.html', '/patitos', '/patitos.html', '/api/podio',
-  // Overlay de la meta de la lata (sin el historial de quién donó: eso es /api/metacola/admin)
-  '/metacola', '/metacola.html', '/metacola-sonido.js', '/api/metacola',
-  // Overlays del código de creador
-  '/codigo-tarjeta', '/codigo-tarjeta.html', '/codigo-cinta', '/codigo-cinta.html', '/api/codigo',
-  // Overlay del camión del hype
-  '/hype', '/hype.html', '/api/hype', '/hype-analisis.js',
-  // Vigilante de overlays (🩺 Debug): cada overlay avisa que está vivo
-  '/latido.js', '/api/latido']);
+// Rutas abiertas (solo lectura, para OBS en otra PC, y la pantalla de entrada).
+// Las de cada módulo (sus overlays y lo que leen) se declaran en src/modulos.js.
+const { rutasAbiertas } = require('./modulos');
+const { exactas: RUTAS_MODULOS, prefijos: PREFIJOS_ABIERTOS } = rutasAbiertas();
+const OPEN_PATHS = new Set(['/login', '/api/login', '/favicon.ico',
+  // lo que usan todos los overlays: canal en vivo, ajuste de tamaño y vigilante de overlays (🩺 Debug)
+  '/latido.js', '/vivo.js', '/ajustar.js', '/api/latido', '/api/estilo', ...RUTAS_MODULOS]);
 
 // Lo único que puede usar un moderador
 const MOD_GET = new Set(['/mod', '/mod.html', '/mod.js', '/panel.css', '/api/mod/data', '/events']);
@@ -225,7 +220,7 @@ function createAuth(store) {
       return true;
     }
     if (OPEN_PATHS.has(req.path) || (req.path === '/events' && req.query.overlay === '1')) return true;
-    if (req.method === 'GET' && req.path.startsWith('/sonidos/')) return true; // sonidos propios para el overlay
+    if (req.method === 'GET' && PREFIJOS_ABIERTOS.some((p) => req.path.startsWith(p))) return true; // sonidos y audios de los overlays
 
     const s = sessionOf(req);
     if (!s) {

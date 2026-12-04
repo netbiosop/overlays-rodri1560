@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="/vivo.js"></script>
 <script src="/latido.js"></script>
+<script src="/ajustar.js"></script>
 <meta charset="utf-8">
 <title>Apoya a un creador</title>
 <link rel="stylesheet" href="marca.css">
@@ -11,7 +13,7 @@
   .card{position:absolute;left:8px;top:14px;width:500px;opacity:0}
   .card.entra{animation:entra .6s cubic-bezier(.2,.9,.3,1.2) both}
   .card.sale{animation:sale .5s ease-in forwards}
-  .card:not(.entra) .m-gas::after{animation-play-state:paused}
+  .card:not(.entra) *{animation-play-state:paused!important} /* oculta no gasta nada */
   .cab{display:flex;align-items:center;gap:10px}
   .cab .m-titulo{font-size:34px}
   .fila-plat{display:flex;align-items:center;gap:10px;margin-top:8px}
@@ -74,8 +76,8 @@
 // o con "Mostrar ahora". Opciones en la URL:  ?escala=1.2   ?demo=1 (se repite sola, para probar)
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const escala = parseFloat(params.get('escala'));
-if (escala > 0) $('wrap').style.transform = `scale(${escala})`;
+let escala = parseFloat(params.get('escala'));
+ajustarAlTamano(document.getElementById('wrap'), escala, (s) => { escala = s; });
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 let cfg = null, corrida = 0;
@@ -142,7 +144,7 @@ async function cargar(){
   try { cfg = (await (await fetch('/api/codigo', { cache: 'no-store' })).json()).config; } catch (e) {}
 }
 cargar(); setInterval(cargar, 15000);
-const es = new EventSource('/events?overlay=1');
+const es = new EventoVivo('/events?overlay=1');
 es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'codigo' && m.payload.que === 'tarjeta'){ cfg = m.payload.config; mostrar(m.payload.dur); } } catch (e) {} };
 if (params.get('demo')) document.fonts.ready.then(async () => { await cargar(); const ciclo = () => mostrar(cfg.tarjeta.duracionSeg); ciclo(); setInterval(ciclo, (cfg.tarjeta.duracionSeg + 3) * 1000); });
 </script>

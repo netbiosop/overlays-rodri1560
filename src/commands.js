@@ -1,5 +1,6 @@
 // Comandos del chat de Twitch para controlar el reloj (solo tú, mods, supermods y la gente que elijas)
 const { fmtDuration } = require('./engine');
+const { insignias, esDueno } = require('./insignias');
 
 // "10" = 10 minutos · "1:30" = 1 min 30 s · "2:00:00" = 2 horas · también "30s", "10m", "2h", "1h30m"
 function parseDur(str) {
@@ -32,9 +33,9 @@ function createCommands({ store, timer, engine, twitch, setManualMultiplier, pod
 
   function permission(e) {
     const c = d().chat;
-    const badges = new Set((e.badges || []).map((b) => b.set_id));
+    const badges = insignias(e);
     const login = String(e.chatter_user_login || '').toLowerCase();
-    if (e.chatter_user_id === e.broadcaster_user_id || badges.has('broadcaster')) return true;
+    if (esDueno(e)) return true;
     if (c.users.map((u) => u.toLowerCase()).includes(login)) return true;
     if (c.allowLeadMods && badges.has('lead_moderator')) return true;
     if (c.allowMods && (badges.has('moderator') || badges.has('lead_moderator'))) return true;

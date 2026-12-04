@@ -7,6 +7,7 @@
 //   • TikTok: TikTok no tiene una forma oficial; se usa Euler Stream (pide una clave gratis en eulerstream.com).
 const fs = require('fs');
 const path = require('path');
+const { insignias: insigniasDe, esMod } = require('./insignias');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const FILE = path.join(DATA_DIR, 'multichat.json');
@@ -77,9 +78,9 @@ function deTwitch(e) {
   if (!config.twitch.on || !e) return;
   const partes = (e.message?.fragments || [{ type: 'text', text: e.message?.text || '' }]).map((f) =>
     f.type === 'emote' && f.emote?.id ? { t: 'emote', v: f.text, url: `https://static-cdn.jtvnw.net/emoticons/v2/${f.emote.id}/default/dark/2.0` } : { t: 'texto', v: f.text || '' });
-  const insignias = new Set((e.badges || []).map((b) => b.set_id));
+  const insignias = insigniasDe(e);
   publicar({ id: e.message_id, plataforma: 'twitch', autor: e.chatter_user_name || e.chatter_user_login, color: e.color || '', partes, tipo: 'mensaje',
-    rol: insignias.has('broadcaster') ? 'dueño' : insignias.has('moderator') || insignias.has('lead_moderator') ? 'mod' : insignias.has('vip') ? 'vip' : insignias.has('subscriber') ? 'sub' : '' });
+    rol: insignias.has('broadcaster') ? 'dueño' : esMod(insignias) ? 'mod' : insignias.has('vip') ? 'vip' : insignias.has('subscriber') ? 'sub' : '' });
 }
 
 // ---------- Kick (Pusher) ----------

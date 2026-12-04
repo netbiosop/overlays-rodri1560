@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteos · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#ffcc4d}
+  .estado{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1px}
+  .estado.abierto{color:var(--ok)} .estado.cerrado{color:var(--muted)} .estado.girando{color:var(--accent)}
+  .botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .botones button{padding:10px 16px}
+  .ganador{margin-top:14px;padding:14px;border-radius:12px;background:rgba(255,204,77,.12);border:1px solid rgba(255,204,77,.5);font-size:15px}
+  .ganador b{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:var(--accent);display:block;margin-top:4px}
+  .chances{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .chances div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .chances label{margin:0 0 4px} .chances input{width:70px;text-align:center}
+  .pct{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:52px;text-align:right}
+</style>
+</head>
+<body>
+<header><h1>🎡 Sorteos</h1><span class="sp"></span><span class="estado" id="estado">—</span></header>
+<main>
+  <section class="card">
+    <h2>Sorteo</h2>
+    <div class="fila">
+      <div><label>Palabra para entrar</label><input id="palabra" style="width:140px"></div>
+      <div style="flex:1;min-width:180px"><label>Premio (opcional)</label><input id="premio" class="full" placeholder="Ej: un juego de Steam"></div>
+    </div>
+    <div class="botones">
+      <button class="prim" id="abrir">🎟️ Abrir sorteo</button>
+      <button id="cerrar">🔒 Cerrar entradas</button>
+      <button class="prim" id="girar">🎡 Girar la ruleta</button>
+      <button class="peligro" id="limpiar">🧹 Limpiar</button>
+    </div>
+    <div class="nota" id="notaSorteo"></div>
+    <div class="ganador" id="ganador" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>Chances por nivel de sub</h2>
+    <div class="chances">
+      <div><label>Sin sub</label><input type="number" min="0" max="100" data-ch="0"></div>
+      <div><label>Nivel 1</label><input type="number" min="0" max="100" data-ch="1"></div>
+      <div><label>Nivel 2</label><input type="number" min="0" max="100" data-ch="2"></div>
+      <div><label>Nivel 3</label><input type="number" min="0" max="100" data-ch="3"></div>
+    </div>
+    <div class="nota">Cuántos "boletos" tiene cada uno. El nivel se le pregunta a Twitch cuando entra. 0 = no puede ganar.</div>
+    <label class="check"><input type="checkbox" id="soloSubs"> Solo pueden entrar suscriptores</label>
+    <label class="check"><input type="checkbox" id="anunciar"> Avisar en el chat (abierto, cerrado y ganador)</label>
+    <label class="check"><input type="checkbox" id="quitarGanador"> Sacar al ganador de la lista (para volver a girar)</label>
+    <div class="fila"><div><label>Duración del giro (segundos)</label><input type="number" id="giroSeg" min="3" max="20"></div></div>
+    <div class="nota" id="notaConfig"></div>
+  </section>
+
+  <section class="card">
+    <h2>Participantes <span class="r" id="cuenta"></span></h2>
+    <div class="lista" id="lista"><div class="nota">Nadie todavía.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Overlay de la ruleta</h2>
+    <p style="margin:0 0 6px">Fuente de navegador en OBS (tamaño 800 × 800; se adapta al tamaño que le pongas). Se muestra sola cuando abres un sorteo y se esconde al limpiar:</p>
+    <div class="url"><code>http://127.0.0.1:3560/ruleta</code><button class="sm" data-copiar="/ruleta">Copiar</button><a class="btn sm" href="/ruleta" target="_blank">Ver</a></div>
+    <h2 style="margin-top:16px">Ganadores anteriores</h2>
+    <div class="lista" id="historial"><div class="nota">Ninguno todavía.</div></div>
+  </section>
+</main>
+<script src="/vivo.js"></script>
+<script src="/modulo.js"></script>
+<script>
+let S = null;
+const accion = async (ruta, body) => { try { S = (await api('/api/sorteo/' + ruta, 'POST', body || {})).result; pintar(); nota('notaSorteo', ''); } catch (e) { nota('notaSorteo', e.message, 'mal'); } };
+const NIV = (n) => n ? `<span class="tag n${n}">Nivel ${n}</span>` : '';
+function pintar() {
+  const c = S.config;
+  const est = S.girando ? ['girando', '🎡 Girando…'] : S.abierto ? ['abierto', '● Abierto'] : ['cerrado', S.total ? 'Cerrado' : 'Sin sorteo'];
+  $('estado').className = 'estado ' + est[0]; $('estado').textContent = est[1];
+  if (document.activeElement !== $('palabra')) $('palabra').value = c.palabra;
+  if (document.activeElement !== $('premio')) $('premio').value = c.premio;
+  document.querySelectorAll('[data-ch]').forEach((i) => { if (document.activeElement !== i) i.value = c.chances[i.dataset.ch]; });
+  for (const k of ['soloSubs', 'anunciar', 'quitarGanador']) $(k).checked = c[k];
+  $('giroSeg').value = c.giroSeg;
+  // con uno abierto no se puede abrir otro (borraría la lista)
+  $('abrir').disabled = S.girando || S.abierto; $('girar').disabled = S.girando || !S.total; $('cerrar').disabled = !S.abierto; $('limpiar').disabled = S.girando;
+  $('abrir').textContent = S.abierto ? '🎟️ Abierto' : S.total ? '🎟️ Abrir otro sorteo' : '🎟️ Abrir sorteo';
+  $('girar').textContent = S.ganador && S.total ? '🎡 Volver a girar' : '🎡 Girar la ruleta';
+  $('cuenta').textContent = S.total ? `${S.total} · ${S.boletos} boletos` : '';
+  $('lista').innerHTML = S.participantes.length ? S.participantes.map((p) => `<div class="item"><span class="sp"><b>${esc(p.nombre)}</b> ${NIV(p.nivel)}</span><small>${p.chances} boleto${p.chances === 1 ? '' : 's'}</small><span class="pct">${p.pct}%</span><button class="sm peligro" data-quitar="${esc(p.nombre)}" title="Quitar">✕</button></div>`).join('') : `<div class="nota">${S.abierto ? `Esperando que escriban <b>${esc(c.palabra)}</b> en el chat…` : 'Nadie todavía.'}</div>`;
+  const g = S.ganador;
+  $('ganador').hidden = !g;
+  if (g) $('ganador').innerHTML = `🏆 Ganó${g.premio ? ' ' + esc(g.premio) : ''} (entre ${g.de}):<b>${esc(g.nombre)}</b>`;
+  $('historial').innerHTML = S.historial.length ? S.historial.map((h) => `<div class="item"><span class="sp">🏆 <b>${esc(h.nombre)}</b> ${NIV(h.nivel)} ${h.premio ? '· ' + esc(h.premio) : ''}</span><small>${new Date(h.at).toLocaleString('es', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · entre ${h.de}</small></div>`).join('') : '<div class="nota">Ninguno todavía.</div>';
+}
+$('abrir').onclick = () => { if (S.total && !S.abierto && !confirm('¿Empezar un sorteo nuevo? Se borra la lista de participantes actual.')) return; accion('abrir', { palabra: $('palabra').value, premio: $('premio').value }); };
+$('cerrar').onclick = () => accion('cerrar');
+$('girar').onclick = () => accion('girar');
+$('limpiar').onclick = () => { if (confirm('¿Limpiar el sorteo? Se borra la lista y se esconde la ruleta.')) accion('limpiar'); };
+$('lista').onclick = (e) => { const b = e.target.closest('[data-quitar]'); if (b) accion('quitar', { nombre: b.dataset.quitar }); };
+const conf = (body) => api('/api/sorteo/config', 'POST', body).then((r) => { S = r.result; pintar(); nota('notaConfig', '✔ Guardado', 'ok'); }).catch((e) => nota('notaConfig', e.message, 'mal'));
+document.querySelectorAll('[data-ch]').forEach((i) => (i.onchange = () => conf({ chances: { [i.dataset.ch]: i.value } })));
+for (const k of ['soloSubs', 'anunciar', 'quitarGanador']) $(k).onchange = () => conf({ [k]: $(k).checked });
+$('giroSeg').onchange = () => conf({ giroSeg: $('giroSeg').value });
+$('palabra').onchange = () => conf({ palabra: $('palabra').value });
+$('premio').onchange = () => conf({ premio: $('premio').value });
+escucharVivo((t, p) => { if (t === 'sorteo') { S = p; pintar(); } });
+api('/api/sorteo').then((j) => { S = j; pintar(); }).catch((e) => nota('notaSorteo', e.message, 'mal'));
+</script>
+</body>
+</html>

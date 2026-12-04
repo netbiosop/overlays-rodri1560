@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="/vivo.js"></script>
 <script src="/latido.js"></script>
+<script src="/ajustar.js"></script>
 <meta charset="utf-8">
 <title>Camión del hype · Overlays Rodri1560</title>
 <link rel="stylesheet" href="marca.css">
@@ -9,6 +11,7 @@
   /* Fuente de navegador: 1920 × 1080 (pantalla completa, fondo transparente).
      En OBS marca "Controlar audio a través de OBS" para que la canción salga en el stream. */
   html,body{width:1920px;height:1080px}
+  html{overflow:hidden} body{transform-origin:0 0}
   #escena{position:absolute;inset:0;overflow:hidden;--c:#ff2a36;--c2:#7a0a10;--p:0}
   #escena.tiembla{animation:tiembla .45s linear}
   canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:20}
@@ -17,6 +20,8 @@
 
   /* ---------- Entrada: túnel de neón ---------- */
   #intro{position:absolute;inset:0;z-index:10;opacity:0;pointer-events:none;transition:opacity .35s}
+  body.dormido #escena{visibility:hidden}
+  body.dormido *,body.dormido *::before,body.dormido *::after{animation-play-state:paused!important}
   #intro.on{opacity:1}
   .franja{position:absolute;left:0;right:0;top:400px;height:400px;overflow:hidden;
           background:linear-gradient(180deg,rgba(5,5,8,0),rgba(5,5,8,.92) 14%,rgba(5,5,8,.92) 86%,rgba(5,5,8,0));
@@ -221,6 +226,9 @@ function camionSvg(){
   return `<ellipse cx="300" cy="134" rx="280" ry="6" fill="#000" opacity=".35"/>${chasis(590)}${carga}${cabina}${rueda(80)}${rueda(440)}${rueda(520)}`;
 }
 $('svgCamion').innerHTML = camionSvg();
+// Se dibuja en 1920 × 1080 y se escala al tamaño de la fuente en OBS (eh = escala actual, para las chispas)
+let escHype = 1; const eh = () => escHype;
+ajustarAlTamano(document.body, 0, (s) => { escHype = s; });
 for (let i = 0; i < 14; i++){ const l = document.createElement('i'); l.style.top = (20 + Math.random() * 360) + 'px'; l.style.width = (120 + Math.random() * 380) + 'px'; l.style.animationDuration = (0.35 + Math.random() * .5) + 's'; l.style.animationDelay = (-Math.random()) + 's'; $('lineas').appendChild(l); }
 $('celdas').innerHTML = '<i class="m-gas"></i>'.repeat(24);
 $('eq').innerHTML = '<i></i>'.repeat(12);
@@ -358,7 +366,17 @@ const sonido = (() => {
 
 // ---------- Pulso al ritmo (cada golpe ilumina la barra, el título y los bordes) ----------
 let ultimoGolpe = -1, ultimoDrop = -1;
+// Dormido: sin tren ni efectos en pantalla, la escena se oculta y se pausan todas sus animaciones (no gasta nada)
+const ACTIVOS = ['intro', 'hud', 'final', 'nivel', 'flash', 'od'];
+const hayAlgo = () => ACTIVOS.some((id) => $(id) && $(id).classList.contains('on')) || sonido.activa() || corriendo;
+let pulsoCorriendo = false;
+function actualizarDormido(){
+  const algo = hayAlgo();
+  document.body.classList.toggle('dormido', !algo);
+  if (algo && !pulsoCorriendo){ pulsoCorriendo = true; requestAnimationFrame(pulso); }
+}
 function pulso(){
+  if (!hayAlgo()){ pulsoCorriendo = false; $('escena').style.setProperty('--p', '0'); actualizarDormido(); return; }
   const b = sonido.golpe();
   let p = 0;
   if (b){ p = Math.pow(1 - b.fase, 3); if (b.indice !== ultimoGolpe){ ultimoGolpe = b.indice; enGolpe(b.indice); } }
@@ -371,7 +389,10 @@ function pulso(){
   }
   requestAnimationFrame(pulso);
 }
-requestAnimationFrame(pulso);
+// despierta apenas aparece algo (intro, barra, nivel, final…), sin esperar
+const mirar = new MutationObserver(actualizarDormido);
+for (const id of ACTIVOS) if ($(id)) mirar.observe($(id), { attributes: true, attributeFilter: ['class'] });
+actualizarDormido();
 function enGolpe(i){
   if (!$('hud').classList.contains('on')) return;
   // el OVERDRIVE del drop de la canción
@@ -379,7 +400,7 @@ function enGolpe(i){
   const drops = [].concat(c.drop == null ? [] : c.drop).map(Number);
   if (sonido.activa() && pos != null && drops.some((d) => Math.abs(pos - d) < .25) && Math.round(pos * 4) !== ultimoDrop){
     ultimoDrop = Math.round(pos * 4); replay($('od'), 'on'); destello(); replay($('hud'), 'sacude');
-    const r = $('hud').getBoundingClientRect(); for (let k = 0; k < 5; k++) setTimeout(() => chispas(r.left + Math.random() * r.width, r.top + r.height / 2, 30, colorNivel(est ? est.nivel : 1)), k * 120);
+    const r = $('hud').getBoundingClientRect(); for (let k = 0; k < 5; k++) setTimeout(() => chispas((r.left + Math.random() * r.width) / eh(), (r.top + r.height / 2) / eh(), 30, colorNivel(est ? est.nivel : 1)), k * 120);
   }
 }
 
@@ -396,7 +417,7 @@ function pintarHud(e, conPop){
   $('pct').textContent = pct + '%';
   $('top').innerHTML = cfg.mostrarTop ? (e.top || []).map((c, i) => `<span class="chip">${i === 0 ? '👑' : ''}<b>${esc(c.nombre)}</b><small>${c.tipo === 'bits' ? c.total + ' bits' : c.tipo === 'subs' ? 'subs' : c.total + ' pts'}</small></span>`).join('') : '';
   if (conPop){ const m = document.createElement('div'); m.className = 'mas'; m.textContent = '+' + conPop; $('hud').appendChild(m); setTimeout(() => m.remove(), 1700); sonido.pop();
-    const cel = $('celdas').children[Math.max(0, n - 1)].getBoundingClientRect(); setTimeout(() => chispas(cel.right, cel.top + 10, 22, colorNivel(e.nivel)), 300); }
+    const cel = $('celdas').children[Math.max(0, n - 1)].getBoundingClientRect(); setTimeout(() => chispas(cel.right / eh(), (cel.top + 10) / eh(), 22, colorNivel(e.nivel)), 300); }
 }
 function relojTick(){
   if (!est || est.fase === 'fin' || !est.expira) return;
@@ -404,7 +425,7 @@ function relojTick(){
   $('reloj').lastChild.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   $('reloj').classList.toggle('apurado', s <= 30);
 }
-setInterval(relojTick, 500);
+setInterval(() => { if (est && est.fase !== 'fin') relojTick(); actualizarDormido(); }, 500);
 function mostrarHud(e){ pintarCamion(e.nivel, false); pintarHud(e); $('hud').classList.add('on'); }
 
 // ---------- Momentos ----------
@@ -496,7 +517,7 @@ fetch('/api/hype', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   const e = j.estado;
   if (e && e.fase !== 'fin' && e.expira > Date.now() + desfase){ est = e; mostrarHud(e); if (sonido.usaCancion() && cfg.musica !== false) sonido.empezarCancion().then(() => {}); else sonido.musica(e.nivel); }
 }).catch(() => {});
-const es = new EventSource('/events?overlay=1');
+const es = new EventoVivo('/events?overlay=1');
 es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'hype') recibir(m.payload); } catch (e) {} };
 // Por si el Hype Train vence sin aviso de "fin" (se cortó la conexión): se esconde solo
 setInterval(() => { if (est && est.fase !== 'fin' && est.expira && Date.now() + desfase > est.expira + 20000){ est = null; $('hud').classList.remove('on'); sonido.parar(); } }, 5000);

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Créditos · overlay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;800&display=swap">
+<style>
+  html{overflow:hidden;background:transparent}
+  body{margin:0;width:1920px;height:1080px;transform-origin:0 0;font-family:Inter,system-ui,sans-serif;color:#fff;background:transparent}
+  #fondo{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(27,20,17,.82),rgba(18,13,11,.94));opacity:0;transition:opacity 1.2s}
+  #fondo.on{opacity:1}
+  #rollo{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform;visibility:hidden}
+  .titulo{font:400 120px/1 'Bebas Neue',sans-serif;letter-spacing:4px;background:linear-gradient(90deg,#ff4d55,#f3e6cc,#ff4d55);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 80px}
+  .subtitulo{font-weight:700;font-size:34px;color:#f3e6cc;margin-top:10px}
+  .sec{margin-top:110px}
+  .sec h2{font:400 64px/1 'Bebas Neue',sans-serif;letter-spacing:3px;color:#f3e6cc;margin:0 0 26px}
+  .nombres{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 60px;max-width:1500px;margin:0 auto;font-size:36px;font-weight:700}
+  .nombres.muchos{font-size:28px;gap:10px 44px}
+  .redes{display:flex;flex-direction:column;gap:12px;font-size:36px;font-weight:700}
+  .redes span{color:#ff4d55;margin-right:12px}
+  .final{font:400 90px/1.05 'Bebas Neue',sans-serif;letter-spacing:3px;margin-top:140px;padding:0 120px}
+</style>
+</head>
+<body>
+<div id="fondo"></div>
+<div id="rollo"></div>
+<script src="/vivo.js"></script>
+<script src="/latido.js"></script>
+<script src="/ajustar.js"></script>
+<script>
+// Créditos del final. Invisible hasta que los lanzas desde el panel (o con !creditos). ?vista=1 = vista previa en bucle.
+ajustarAlTamano(document.body, 0);
+const vista = new URLSearchParams(location.search).has('vista');
+const rollo = document.getElementById('rollo'), fondo = document.getElementById('fondo');
+let anim = null;
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function armar(d) {
+  rollo.innerHTML = '';
+  rollo.appendChild(el('div', 'titulo', d.titulo || '¡Gracias!'));
+  if (d.subtitulo) rollo.appendChild(el('div', 'subtitulo', d.subtitulo));
+  for (const s of d.secciones) {
+    const sec = el('div', 'sec'); sec.appendChild(el('h2', '', s.titulo));
+    const ns = el('div', 'nombres' + (s.nombres.length > 24 ? ' muchos' : ''));
+    for (const n of s.nombres) ns.appendChild(el('span', '', n));
+    sec.appendChild(ns); rollo.appendChild(sec);
+  }
+  if (!d.secciones.length) { const sec = el('div', 'sec'); sec.appendChild(el('h2', '', 'Gracias a todos los que pasaron')); rollo.appendChild(sec); }
+  if (d.redes.length) {
+    const sec = el('div', 'sec'); sec.appendChild(el('h2', '', 'Sígueme'));
+    const r = el('div', 'redes');
+    for (const x of d.redes) { const f = el('div'); f.appendChild(el('span', '', x.nombre)); f.appendChild(document.createTextNode(x.valor)); r.appendChild(f); }
+    sec.appendChild(r); rollo.appendChild(sec);
+  }
+  if (d.mensajeFinal) rollo.appendChild(el('div', 'final', d.mensajeFinal));
+}
+function correr(d, enBucle) {
+  detener(true);
+  armar(d);
+  rollo.style.visibility = 'visible'; fondo.classList.add('on');
+  const alto = rollo.offsetHeight, dur = Math.max(15, d.duracionSeg || 60) * 1000;
+  // pasa de abajo de la pantalla hasta que el mensaje final queda en el centro
+  const fin = -(alto - 540 - 60);
+  anim = rollo.animate([{ transform: 'translateY(1080px)' }, { transform: `translateY(${fin}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
+  anim.onfinish = () => setTimeout(() => (enBucle ? correr(d, true) : detener()), enBucle ? 1500 : 6000);
+}
+function detener(rapido) {
+  if (anim) { anim.onfinish = null; anim.cancel(); anim = null; }
+  if (rapido) return;
+  fondo.classList.remove('on'); rollo.style.visibility = 'hidden';
+}
+if (vista) fetch('/api/creditos', { cache: 'no-store' }).then((r) => r.json()).then((d) => correr({ ...d, duracionSeg: Math.min(d.duracionSeg, 30) }, true)).catch(() => {});
+const es = new EventoVivo('/events?overlay=1');
+es.onmessage = (m) => {
+  try {
+    const { type, payload } = JSON.parse(m.data);
+    if (type !== 'creditos' || vista) return;
+    if (payload.accion === 'lanzar') correr(payload.datos, false);
+    if (payload.accion === 'detener') detener();
+  } catch {}
+};
+</script>
+</body>
+</html>

@@ -92,7 +92,13 @@
     <span class="estado" id="estado"><i></i><span id="estadoTxt">…</span></span>
     <div class="nota" id="estadoNota"></div>
     <div class="saleComo" id="saleComo" hidden></div>
-    <div class="nota cmds" style="margin-top:12px">Cada persona prende y apaga <b>su</b> bot desde el chat: <code>activar bot</code> · <code>desactivar bot</code> (tú también puedes: <code>desactivar bot todos</code> apaga el de todos).<br>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
+      <button class="sm" id="actSubs" title="Pregunta a Twitch ahora el nivel de sub de quienes usan o pidieron el bot">🔄 Actualizar subs</button>
+      <span class="nota" id="actSubsNota" style="margin:0">Si alguien se suscribió a nivel 2 o 3 y el bot no se le activó, toca acá.</span>
+    </div>
+    <div class="nota cmds" style="margin-top:12px">Pueden usarlo los <b>subs de nivel 2 y 3</b> (sin que hagas nada; si su sub vence o baja a nivel 1 se les apaga solo) y las personas que agregues a mano abajo.
+      Todos tienen que <b>vincular su cuenta</b>: al escribir <code>activar bot</code> el bot les da un código para twitch.tv/activate y, al vincularla, su bot se activa solo. Sin cuenta vinculada no se activa.<br>
+      Cada persona prende y apaga <b>su</b> bot desde el chat: <code>activar bot</code> · <code>desactivar bot</code> (tú también puedes: <code>desactivar bot todos</code> apaga el de todos).<br>
       Y elige sus mensajes sin entrar acá: <code>bot mensaje &lt;texto&gt;</code> (hasta 3) · <code>bot mis mensajes</code> · <code>bot cambiar 1 &lt;texto&gt;</code> · <code>bot borrar 1</code> · <code>bot borrar todo</code> · <code>bot ayuda</code>.<br>
       Mientras alguien tenga su bot activo rotan tus mensajes (los de abajo) + los de cada persona activa.</div>
     <label>Quiénes pueden activarlo (además de ti)</label>
@@ -102,7 +108,7 @@
       <button id="btnQuien">＋ Agregar</button>
     </div>
     <div class="nota" id="notaQuien">Escríbelo igual que en Twitch: se revisa que la cuenta exista.</div>
-    <div class="nota">Para que los mensajes salgan <b>con el nombre de quien activa el bot</b>, esa persona tiene que <b>vincular su cuenta</b> una vez (Twitch no deja escribir a nombre de alguien sin su permiso). Si no la vincula, salen con tu cuenta.</div>
+    <div class="nota">Vincular la cuenta es <b>obligatorio</b> para usar el bot (Twitch no deja escribir a nombre de alguien sin su permiso). Pueden hacerlo desde acá con "Vincular" o solos desde el chat escribiendo <code>activar bot</code>. Sin cuenta vinculada su bot no se activa y sus mensajes no salen.</div>
     <div class="fila">
       <div><label>Un mensaje cada (min)</label><input type="number" id="cadaMin" min="1" max="240"></div>
       <div><label>Esperar mensajes del chat</label><input type="number" id="minChat" min="0" max="100"></div>
@@ -171,10 +177,11 @@ function opcionesComo(sel = ''){
   return op('', '👤 Quien activó el bot') + op('canal', '📺 Tu cuenta')
     + cfg.quienes.map((u) => op(u, esc(cuentas[u]?.nombre || (cfg.nombres || {})[u] || u) + (cuentas[u] ? ' ✔' : ' (sin vincular)'))).join('');
 }
-let enRotacion = new Set();
+let enRotacion = new Set(), ultimaEdicion = 0, pendientePintar = false;
 const nombrePersona = (u) => esc(cuentas[u]?.nombre || (cfg.nombres || {})[u] || u);
-function pintarLista(){
-  $('lista').innerHTML = cfg.mensajes.map((m) => `
+function pintarLista(lista = cfg.mensajes){
+  pendientePintar = false;
+  $('lista').innerHTML = lista.map((m) => `
     <div class="msg ${m.on ? '' : 'apagado'} ${m.autor && !enRotacion.has(m.id) ? 'fuera' : ''}" data-id="${m.id}" data-autor="${esc(m.autor || '')}">
       <input type="checkbox" data-k="on" ${m.on ? 'checked' : ''} title="Prender o apagar este mensaje" style="margin-top:10px">
       <div>
@@ -205,12 +212,15 @@ function pintarEstado(j){
   if (JSON.stringify(j.cuentas || {}) !== JSON.stringify(cuentas)) { cuentas = j.cuentas || {}; pintarPersonas(); if (document.activeElement?.closest?.('#lista')) refrescarComo(); else pintarLista(); }
   const sc = $('saleComo');
   sc.hidden = !(j.activos || []).length;
-  sc.innerHTML = `<div style="margin-bottom:6px">Bot activo de:</div><div class="activos">${(j.activos || []).map((a) => `<span class="activo">🤖 ${esc(a.nombre)}${a.login === '_dueno' ? '' : ` <small>${a.cuentaPropia ? 'con su cuenta' : 'con tu cuenta'} · ${a.propios} propio${a.propios === 1 ? '' : 's'}</small>`}<button title="Apagar su bot" data-apagar="${esc(a.login)}">✕</button></span>`).join('')}
+  sc.innerHTML = `<div style="margin-bottom:6px">Bot activo de:</div><div class="activos">${(j.activos || []).map((a) => `<span class="activo">🤖 ${esc(a.nombre)}${a.login === '_dueno' ? '' : ` <small>${a.porSub ? `sub nivel ${a.porSub} · ` : ''}${a.cuentaPropia ? 'con su cuenta' : 'sin vincular'} · ${a.propios} propio${a.propios === 1 ? '' : 's'}</small>`}<button title="Apagar su bot" data-apagar="${esc(a.login)}">✕</button></span>`).join('')}
     ${(j.activos || []).length > 1 ? '<button class="sm" data-apagar="*">Apagar todos</button>' : ''}</div>`;
   enRotacion = new Set(j.enRotacion || []);
   // si alguien agregó o cambió sus mensajes desde el chat, se ven acá (sin pisar lo que estés escribiendo)
-  if (cfg && j.config && JSON.stringify(j.config.mensajes) !== JSON.stringify(cfg.mensajes) && !document.activeElement?.closest?.('#lista') && $('guardado').textContent !== 'Guardando…') {
+  // (solo se espera mientras escribes: 8 s sin tocar nada y se actualiza aunque el cursor haya quedado en un mensaje)
+  if (cfg && j.config && (pendientePintar || JSON.stringify(j.config.mensajes) !== JSON.stringify(cfg.mensajes)) && Date.now() - ultimaEdicion > 8000 && $('guardado').textContent !== 'Guardando…') {
+    const activo = document.activeElement?.closest?.('.msg')?.dataset.id;
     cfg = j.config; pintarLista();
+    if (activo) document.querySelector(`.msg[data-id="${activo}"] textarea`)?.blur();
   }
   document.querySelectorAll('.msg').forEach((el) => el.classList.toggle('fuera', !!el.dataset.autor && !enRotacion.has(el.dataset.id)));
   const e = $('estado');
@@ -240,10 +250,14 @@ function leerLista(){
 }
 async function guardar(cambios){
   try {
+    // con la lista va también la versión que mostraba el panel: el reloj aplica solo lo que cambiaste acá
+    if (cambios.mensajes) cambios.base = cfg.mensajes;
     const j = await api('/api/automensajes/config', 'POST', cambios);
     const lista = !!cambios.mensajes;
     cfg = j.result; pintarGeneral();
-    if (lista && cfg.mensajes.length !== document.querySelectorAll('.msg').length) pintarLista();
+    const difiere = lista && JSON.stringify(leerLista().filter((m) => m.texto.trim()).map((m) => [m.id, m.texto.trim(), m.on])) !== JSON.stringify(cfg.mensajes.map((m) => [m.id, m.texto, m.on]));
+    // si el reloj tenía cambios del chat, se muestran; mientras escribes, recién cuando dejas de escribir
+    if (difiere) { if (Date.now() - ultimaEdicion > 1500) pintarLista(); else pendientePintar = true; }
     $('guardado').textContent = '✔ Guardado'; $('guardado').className = 'nota r ok';
     cargarEstado();
   } catch (e) { $('guardado').textContent = e.message; $('guardado').className = 'nota r mal'; }
@@ -252,6 +266,7 @@ function guardarLuego(){ $('guardado').textContent = 'Guardando…'; $('guardado
 
 $('lista').addEventListener('input', (e) => {
   const m = e.target.closest('.msg'); if (!m) return;
+  ultimaEdicion = Date.now();
   if (e.target.dataset.k === 'texto') m.querySelector('[data-cont]').textContent = e.target.value.length;
   if (e.target.dataset.k === 'on') m.classList.toggle('apagado', !e.target.checked);
   guardarLuego();
@@ -273,12 +288,26 @@ $('lista').addEventListener('click', async (e) => {
   }
 });
 $('agregar').onclick = () => {
-  cfg.mensajes = leerLista();
-  cfg.mensajes.push({ id: 'm' + Date.now().toString(36), texto: '', on: true });
-  pintarLista();
+  // el nuevo se agrega solo en pantalla: cfg queda como la versión del reloj (la "base" al guardar)
+  pintarLista([...leerLista(), { id: 'm' + Date.now().toString(36), texto: '', on: true, autor: '', como: '' }]);
   const t = [...document.querySelectorAll('#lista textarea')].pop(); t.focus(); ultimoCampo = t;
 };
 $('on').onclick = () => guardar({ on: !cfg.on });
+$('actSubs').onclick = async () => {
+  const b = $('actSubs'), n = $('actSubsNota');
+  b.disabled = true; n.textContent = 'Preguntando a Twitch…'; n.className = 'nota';
+  try {
+    const r = (await api('/api/automensajes/actualizar-subs', 'POST', {})).result;
+    const partes = [];
+    if (r.activados.length) partes.push('🤖 Activado: ' + r.activados.map(esc).join(', '));
+    if (r.sinVincular.length) partes.push('🔗 Ya son nivel 2/3, falta que vinculen su cuenta (se les avisó en el chat): ' + r.sinVincular.map(esc).join(', '));
+    if (r.quitados.length) partes.push('💤 Apagado (ya no son nivel 2/3): ' + r.quitados.map(esc).join(', '));
+    if (r.siguenSinNivel.length) partes.push('Twitch todavía no los muestra como nivel 2/3: ' + r.siguenSinNivel.map(esc).join(', '));
+    n.innerHTML = partes.length ? partes.join('<br>') : (r.revisados ? `✔ Revisados ${r.revisados}: todo sigue igual.` : '✔ No hay nadie para revisar: quien quiera el bot tiene que escribir "activar bot" en el chat.');
+    n.className = 'nota ok'; cargarEstado();
+  } catch (e) { n.textContent = e.message; n.className = 'nota mal'; }
+  b.disabled = false;
+};
 $('saleComo').onclick = (e) => { const b = e.target.closest('[data-apagar]'); if (!b) return; guardar(b.dataset.apagar === '*' ? { apagarTodos: true } : b.dataset.apagar === '_dueno' ? { on: false } : { apagar: b.dataset.apagar }); };
 $('soloEnVivo').onchange = () => guardar({ soloEnVivo: $('soloEnVivo').checked });
 $('minChat').onchange = () => guardar({ minChat: Number($('minChat').value) });
@@ -294,7 +323,7 @@ function pintarPersonas(){
           <div class="nota">Esperando a ${nombre}… el código vence en ${Math.ceil((v.venceEnSeg || 0) / 60)} min. <button class="sm" data-cancelar="${esc(u)}">Cancelar</button></div></div>`
       : `<div class="vincular"><div class="nota ${v.estado === 'listo' ? 'ok' : 'mal'}">${esc(v.mensaje || '')}</div>${v.estado === 'error' ? `<button class="sm" data-vincular="${esc(u)}" style="margin-top:6px">Pedir un código nuevo</button>` : ''}</div>`) : '';
     return `<div class="persona">👤 <b>${nombre}</b>
-      <span class="cuenta ${ligada ? 'ok' : ''}">${ligada ? '✔ Cuenta vinculada: sus mensajes salen con su nombre' : 'Sin vincular: sus mensajes salen con tu cuenta'}</span>
+      <span class="cuenta ${ligada ? 'ok' : ''}">${ligada ? '✔ Cuenta vinculada: sus mensajes salen con su nombre' : 'Sin vincular: no puede usar el bot hasta vincularla'}</span>
       ${ligada ? `<button data-desvincular="${esc(u)}">Desvincular</button>` : v && v.estado === 'esperando' ? '' : `<button data-vincular="${esc(u)}">🔗 Vincular cuenta</button>`}
       <button class="x" title="Quitar de la lista" data-quitar="${esc(u)}">✕</button>${caja}</div>`;
   }).join('') || '<span class="nota" style="margin:0">Nadie más: solo tú puedes activarlo.</span>';

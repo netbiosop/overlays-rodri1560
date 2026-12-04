@@ -3,6 +3,7 @@
 // El servidor decide cuándo sale cada cosa (cada X minutos) y avisa a los overlays por /events.
 const fs = require('fs');
 const path = require('path');
+const { crearGuardado } = require('./guardado');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const FILE = path.join(DATA_DIR, 'codigo.json');
@@ -38,13 +39,9 @@ try {
   if (err.code !== 'ENOENT') console.error('[Código] No se pudo leer', FILE, '-', err.message);
 }
 
-function save() {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(FILE + '.tmp', JSON.stringify(config, null, 2));
-    fs.renameSync(FILE + '.tmp', FILE);
-  } catch (err) { console.error('[Código] No se pudo guardar:', err.message); }
-}
+// Guardado atómico compartido (src/guardado.js); se crea al primer uso
+let guardado = null;
+function save() { (guardado ||= crearGuardado('codigo.json', () => config)).saveNow(); }
 
 function setConfig(b = {}) {
   if (Array.isArray(b.plataformas)) {

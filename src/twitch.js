@@ -3,28 +3,44 @@
 // Usa el WebSocket que trae Node.js 22+
 
 const EVENTSUB_URL = 'wss://eventsub.wss.twitch.tv/ws';
-const SCOPES = ['bits:read', 'channel:read:subscriptions', 'user:read:chat', 'user:write:chat', 'channel:read:hype_train'];
-// Hype Train (versión 2 de Twitch). Si falta el permiso, hay que Desconectar y volver a Conectar con Twitch
-const HYPE_TOPICS = [['channel.hype_train.begin', '2'], ['channel.hype_train.progress', '2'], ['channel.hype_train.end', '2']];
-const TOPICS = [
-  ['channel.bits.use', '1'], // Bits: cheers en el chat + Power-ups (si falla, se usa channel.cheer)
-  ['channel.subscribe', '1'],
-  ['channel.subscription.gift', '1'],
-  ['channel.subscription.message', '1'],
-  ['stream.online', '1'],
-  ['stream.offline', '1'],
+const SCOPES = ['bits:read', 'channel:read:subscriptions', 'user:read:chat', 'user:write:chat', 'channel:read:hype_train', 'clips:edit',
+  // 2.24: texto a voz con puntos del canal, moderación automática y créditos (seguidores y raids)
+  'channel:read:redemptions', 'channel:manage:redemptions', 'moderator:manage:chat_messages', 'moderator:manage:banned_users', 'moderator:read:followers'];
+// Todo lo que el reloj escucha de Twitch, en una sola tabla. grupo:
+//   base   bits, subs y estado del stream (si fallan todos y el chat, no se puede usar Twitch)
+//   chat   mensajes del chat (comandos, bot, sorteos, moderación…)
+//   hype   Hype Train (versión 2)
+//   extra  canjes de puntos, raids y seguidores (2.24); si falta el permiso, solo esa función queda sin datos
+// En "base", si channel.bits.use falla se prueba channel.cheer (solo cheers del chat, sin Power-ups).
+const yo = (id) => ({ broadcaster_user_id: id });
+const SUSCRIPCIONES = [
+  { type: 'channel.bits.use', grupo: 'base', alternativa: 'channel.cheer' },
+  { type: 'channel.subscribe', grupo: 'base' },
+  { type: 'channel.subscription.gift', grupo: 'base' },
+  { type: 'channel.subscription.message', grupo: 'base' },
+  { type: 'stream.online', grupo: 'base' },
+  { type: 'stream.offline', grupo: 'base' },
+  { type: 'channel.chat.message', grupo: 'chat', condicion: (id) => ({ broadcaster_user_id: id, user_id: id }) },
+  { type: 'channel.hype_train.begin', version: '2', grupo: 'hype' },
+  { type: 'channel.hype_train.progress', version: '2', grupo: 'hype' },
+  { type: 'channel.hype_train.end', version: '2', grupo: 'hype' },
+  { type: 'channel.channel_points_custom_reward_redemption.add', grupo: 'extra' },
+  { type: 'channel.raid', grupo: 'extra', condicion: (id) => ({ to_broadcaster_user_id: id }) },
+  { type: 'channel.follow', version: '2', grupo: 'extra', condicion: (id) => ({ broadcaster_user_id: id, moderator_user_id: id }) },
 ];
-
+const EXTRA = new Set(SUSCRIPCIONES.filter((x) => x.grupo === 'extra').map((x) => x.type));
 const tierNum = (t) => ({ '1000': 1, '2000': 2, '3000': 3 }[String(t)] || 1);
 
 class TwitchClient {
-  constructor({ store, onContribution, onChat, onStream, onStatus, onHype, redirectUri }) {
+  constructor({ store, onContribution, onChat, onStream, onStatus, onHype, onExtra, redirectUri }) {
     this.store = store;
     this.onStream = onStream || (() => {});
     this.checkedLive = false;
     this.onContribution = onContribution;
     this.onChat = onChat || (() => {});
     this.onHype = onHype || (() => {});
+    this.onExtra = onExtra || (() => {});
+    this.subsCache = new Map(); // nivel de sub por usuario (10 min)
     this.hypeOk = false;
     this.chatOk = false;
     this.onStatus = onStatus || (() => {});
@@ -127,6 +143,74 @@ class TwitchClient {
     const j = text ? JSON.parse(text) : {};
     if (!r.ok) throw new Error(`${r.status} ${j.message || text}`);
     return j;
+  }
+
+  // Nivel de sub de alguien en tu canal: 0 (no es sub), 1, 2 o 3. Se recuerda 10 min para no preguntar a cada rato.
+  // Nivel de sub de alguien en tu canal: 0 (no es sub), 1, 2 o 3. Se recuerda 10 min para no preguntar a cada rato.
+  // fresco: pregunta a Twitch aunque se haya consultado hace poco ("activar bot", botón Actualizar)
+  async nivelSub(userId, fresco = false) {
+    return (await this.nivelesSub([userId], fresco))[userId] || 0;
+  }
+
+  // Si todavía no se sabe (Twitch sin conectar) dice que no: así el panel avisa que hay que conectar/reconectar
+  tienePermiso(scope) { return !!this.permisos && this.permisos.includes(scope); }
+
+  // Nivel de sub de varios a la vez (hasta 100 por consulta): { userId: nivel }
+  async nivelesSub(ids, fresco = false) {
+    const out = {};
+    if (!this.s.accessToken || !this.s.userId) return out;
+    const faltan = [];
+    for (const id of new Set(ids.filter(Boolean))) {
+      const c = this.subsCache.get(id);
+      if (c && !fresco && Date.now() - c.at < 10 * 60000) out[id] = c.nivel; else { out[id] = 0; faltan.push(id); }
+    }
+    for (let i = 0; i < faltan.length; i += 100) {
+      const lote = faltan.slice(i, i + 100);
+      let j = { data: [] };
+      try { j = await this.helix('GET', `/subscriptions?broadcaster_id=${this.s.userId}&` + lote.map((id) => 'user_id=' + encodeURIComponent(id)).join('&')); }
+      catch (err) { if (!/^404/.test(err.message)) throw err; } // 404 = ninguno es sub
+      for (const x of j.data || []) out[x.user_id] = Math.round(Number(x.tier) / 1000) || 0;
+      for (const id of lote) this.subsCache.set(id, { nivel: out[id], at: Date.now() });
+    }
+    return out;
+  }
+
+  // ---------- Moderación (necesita moderator:manage:chat_messages y moderator:manage:banned_users) ----------
+  async borrarMensaje(messageId) {
+    await this.helix('DELETE', `/moderation/chat?broadcaster_id=${this.s.userId}&moderator_id=${this.s.userId}&message_id=${encodeURIComponent(messageId)}`);
+  }
+  async timeout(userId, segundos, motivo) {
+    await this.helix('POST', `/moderation/bans?broadcaster_id=${this.s.userId}&moderator_id=${this.s.userId}`, { data: { user_id: userId, duration: Math.max(1, Math.min(1209600, Math.round(segundos))), reason: String(motivo || '').slice(0, 500) } });
+  }
+
+  // ---------- Puntos del canal (recompensa propia del reloj; necesita channel:manage:redemptions) ----------
+  async crearRecompensa({ titulo, costo, mensaje }) {
+    const j = await this.helix('POST', `/channel_points/custom_rewards?broadcaster_id=${this.s.userId}`, { title: titulo, cost: costo, prompt: mensaje, is_user_input_required: true, is_enabled: true, background_color: '#9147FF' });
+    return j.data?.[0]?.id;
+  }
+  async cambiarRecompensa(id, campos) {
+    const j = await this.helix('PATCH', `/channel_points/custom_rewards?broadcaster_id=${this.s.userId}&id=${encodeURIComponent(id)}`, campos);
+    return j.data?.[0];
+  }
+  async cerrarCanje(rewardId, canjeId, devolver) {
+    await this.helix('PATCH', `/channel_points/custom_rewards/redemptions?broadcaster_id=${this.s.userId}&reward_id=${encodeURIComponent(rewardId)}&id=${encodeURIComponent(canjeId)}`, { status: devolver ? 'CANCELED' : 'FULFILLED' });
+  }
+
+  // Crea un clip de lo último que pasó en el stream. Devuelve { id, url }.
+  async crearClip() {
+    if (!this.s.accessToken || !this.s.userId) throw new Error('Twitch no está conectado');
+    const j = await this.helix('POST', `/clips?broadcaster_id=${this.s.userId}`);
+    const c = (j.data || [])[0];
+    if (!c || !c.id) throw new Error('Twitch no devolvió el clip');
+    return { id: c.id, url: `https://clips.twitch.tv/${c.id}`, editar: c.edit_url };
+  }
+
+  // El que más bits dio en el canal desde siempre (ranking oficial de Twitch). null si no se pudo.
+  async topBitsHistorico() {
+    if (!this.s.accessToken || !this.s.userId) return null;
+    const j = await this.helix('GET', '/bits/leaderboard?count=1&period=all');
+    const x = (j.data || [])[0];
+    return x ? { name: x.user_name || x.user_login, total: Number(x.score) || 0 } : null;
   }
 
   async sendChat(message, replyTo) {
@@ -257,67 +341,40 @@ class TwitchClient {
     }
   }
 
-  async trySub(type, sessionId) {
-    try {
-      await this.helix('POST', '/eventsub/subscriptions', {
-        type,
-        version: '1',
-        condition: { broadcaster_user_id: this.s.userId },
-        transport: { method: 'websocket', session_id: sessionId },
-      });
-      return true;
-    } catch {
-      return false;
-    }
+  async suscribir(type, version, condicion, sessionId) {
+    await this.helix('POST', '/eventsub/subscriptions', { type, version, condition: condicion, transport: { method: 'websocket', session_id: sessionId } });
   }
 
   async subscribeAll(sessionId) {
-    const failed = [];
-    for (const [type, version] of TOPICS) {
-      try {
-        await this.helix('POST', '/eventsub/subscriptions', {
-          type,
-          version,
-          condition: { broadcaster_user_id: this.s.userId },
-          transport: { method: 'websocket', session_id: sessionId },
-        });
-      } catch (err) {
-        if (type === 'channel.bits.use' && (await this.trySub('channel.cheer', sessionId))) {
-          console.warn('[Twitch] Bits: usando channel.cheer (solo cheers en el chat, sin Power-ups)');
-          continue;
+    const fallaron = { base: [], chat: [], hype: [], extra: [] };
+    for (const x of SUSCRIPCIONES) {
+      const cond = (x.condicion || yo)(this.s.userId);
+      try { await this.suscribir(x.type, x.version || '1', cond, sessionId); }
+      catch (err) {
+        if (x.alternativa) {
+          try { await this.suscribir(x.alternativa, '1', cond, sessionId); console.warn(`[Twitch] Bits: usando ${x.alternativa} (solo cheers en el chat, sin Power-ups)`); continue; } catch {}
         }
-        failed.push(type);
-        console.error(`[Twitch] No se pudo suscribir a ${type}:`, err.message);
+        fallaron[x.grupo].push(x.type);
+        const log = x.grupo === 'extra' ? console.warn : console.error;
+        log(`[Twitch] No se pudo escuchar ${x.type}${x.grupo === 'base' ? '' : ' (¿falta reconectar Twitch?)'}:`, err.message);
       }
     }
-    // Chat (comandos de mods): necesita los permisos user:read:chat
-    this.chatOk = false;
-    try {
-      await this.helix('POST', '/eventsub/subscriptions', {
-        type: 'channel.chat.message',
-        version: '1',
-        condition: { broadcaster_user_id: this.s.userId, user_id: this.s.userId },
-        transport: { method: 'websocket', session_id: sessionId },
-      });
-      this.chatOk = true;
-    } catch (err) {
-      console.error('[Twitch] No se pudo leer el chat (¿falta reconectar Twitch?):', err.message);
-    }
-    // Hype Train
-    this.hypeOk = true;
-    for (const [type, version] of HYPE_TOPICS) {
-      try {
-        await this.helix('POST', '/eventsub/subscriptions', { type, version, condition: { broadcaster_user_id: this.s.userId }, transport: { method: 'websocket', session_id: sessionId } });
-      } catch (err) {
-        this.hypeOk = false;
-        console.error(`[Twitch] No se pudo escuchar ${type} (¿falta reconectar Twitch?):`, err.message);
-      }
-    }
-    if (failed.length === TOPICS.length && !this.chatOk) throw new Error('No se pudo escuchar ningún evento de Twitch. ¿Tu canal es afiliado/partner?');
+    this.chatOk = !fallaron.chat.length;
+    this.hypeOk = !fallaron.hype.length;
+    const failed = fallaron.base;
+    if (failed.length === SUSCRIPCIONES.filter((x) => x.grupo === 'base').length && !this.chatOk) throw new Error('No se pudo escuchar ningún evento de Twitch. ¿Tu canal es afiliado/partner?');
     const notes = [];
     if (failed.length) notes.push(`Sin acceso a: ${failed.join(', ')}`);
     if (!this.chatOk) notes.push('Comandos de chat desactivados: pulsa Desconectar y vuelve a Conectar con Twitch');
     if (!this.hypeOk) notes.push('Hype Train sin permiso: pulsa Desconectar y vuelve a Conectar con Twitch');
+    // !clip necesita el permiso de clips (agregado en la 2.23.0): las conexiones anteriores no lo tienen
+    try {
+      const v = await (await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: 'OAuth ' + this.s.accessToken } })).json();
+      this.permisos = Array.isArray(v.scopes) ? v.scopes : null;
+      this.clipsOk = !!this.permisos && this.permisos.includes('clips:edit');
+      const faltan = this.permisos ? SCOPES.filter((x) => !this.permisos.includes(x)) : [];
+      if (faltan.length) notes.push('Faltan permisos nuevos (clips, voz con puntos, moderación, seguidores): pulsa Desconectar y vuelve a Conectar con Twitch');
+    } catch {}
     this.setStatus('conectado', notes.join(' · '));
     // Al abrir el programa: ¿el stream ya está en vivo?
     if (!this.checkedLive) {
@@ -337,6 +394,7 @@ class TwitchClient {
     if (type === 'stream.online') return this.onStream(true, false);
     if (type === 'stream.offline') return this.onStream(false, false);
     if (type.startsWith('channel.hype_train.')) return this.onHype(type.split('.').pop(), e, this.desfase || 0);
+    if (EXTRA.has(type)) { try { this.onExtra(type, e); } catch (err) { console.error('[Twitch]', type, err.message); } return; }
     const user = e.is_anonymous ? 'Anónimo' : e.user_name || e.user_login || 'Alguien';
     switch (type) {
       case 'channel.bits.use': {
@@ -354,7 +412,7 @@ class TwitchClient {
         this.onContribution({ source: 'subs', kind: 'new', id, tier: tierNum(e.tier), count: 1, user });
         break;
       case 'channel.subscription.gift':
-        this.onContribution({ source: 'subs', kind: 'gift', id, tier: tierNum(e.tier), count: e.total || 1, user });
+        this.onContribution({ source: 'subs', kind: 'gift', id, tier: tierNum(e.tier), count: e.total || 1, user, regaladasTotal: e.is_anonymous ? null : e.cumulative_total });
         break;
       case 'channel.subscription.message':
         this.onContribution({ source: 'subs', kind: 'resub', id, tier: tierNum(e.tier), count: 1, user, months: e.cumulative_months });

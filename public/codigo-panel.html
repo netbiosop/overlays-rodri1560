@@ -6,7 +6,7 @@
 <title>Código de creador · Overlays Rodri1560</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-  :root{--bg:#17110f;--card:#211815;--card2:#2a1f1c;--line:#3a2b27;--text:#f4ece2;--muted:#a8998a;--accent:#e3121b;--good:#4cc38a;--warn:#f0b429;--bad:#ff5d73;--r:14px}
+  :root{--bg:#17110f;--card:#211815;--card2:#2a1f1c;--line:#3a2b27;--text:#f4ece2;--muted:#a8998a;--accent:#e31b23;--good:#4cc38a;--warn:#f0b429;--bad:#ff5d73;--r:14px}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}
   header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:#1b1411;position:sticky;top:0;z-index:5}
@@ -211,7 +211,7 @@ window.addEventListener('beforeunload', (e)=>{ if(cambios){ e.preventDefault(); 
 (async ()=>{
   const j = await api('/api/codigo/estado'); cfg = j.config; pintar(); pintarEstado(j); vistaPrevia();
   const base = location.origin.replace(/\/\/[^:/]+/, '//localhost');
-  $('urls').innerHTML = [['Tarjeta "Apoya a un creador"','/codigo-tarjeta','520 × 230'],['Cinta de noticias','/codigo-cinta','1920 × 60']]
+  $('urls').innerHTML = [['Tarjeta "Apoya a un creador"','/codigo-tarjeta','520 × 230 (o el tamaño que quieras)'],['Cinta de noticias','/codigo-cinta','1920 × 60 (o el tamaño que quieras)']]
     .map(([n,u,t])=>`<div class="url"><b>${n}</b><code>${base+u}</code><span class="tam">${t}</span><button class="sm" data-copy="${base+u}">Copiar</button></div>`).join('');
   $('urls').onclick = (e)=>{ const b = e.target.closest('[data-copy]'); if(b) navigator.clipboard?.writeText(b.dataset.copy).then(()=>{ b.textContent='✔ Copiado'; setTimeout(()=>b.textContent='Copiar',1200); }); };
   setInterval(estado, 5000);

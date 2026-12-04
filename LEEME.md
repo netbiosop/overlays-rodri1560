@@ -2,7 +2,7 @@
 
 Overlays y panel para el stream: reloj de subatón, **meta de la lata**, metas, podio, Top General, reyes del mes, lluvia de latas y botellas, código de creador, camión del hype, multichat, rangos en Discord, mensajes automáticos y copias de seguridad. Todo con el estilo de la barra de la lata: rojo, crema y cola, con el **tubo de vidrio que se llena de cola** (burbujas que suben y espuma en el frente).
 
-- **Panel**: `http://localhost:3560/menu` (se abre solo con `iniciar.bat`). Arriba está la barra cola de lado a lado, que muestra cuánto va de la meta de la lata.
+- **Panel**: `http://127.0.0.1:3560/menu` (se abre solo con `iniciar.bat`). Arriba está la barra cola de lado a lado, que muestra cuánto va de la meta de la lata.
 - **Es un programa aparte del reloj-subaton**: usa sus propios puertos (**3560** para el panel y los overlays, **3561** para los webhooks), su carpeta `data`, su sesión del panel y sus copias de seguridad (`Documentos\Overlays Rodri1560 - Respaldos`). Los dos pueden estar abiertos a la vez, pero **no conectados a las mismas cuentas**: si los dos usan el mismo Twitch o el mismo bot de Discord, cada comando del chat se responde dos veces y los mensajes automáticos salen doble. Usa uno solo para el stream.
 - **Si vienes del reloj-subaton**: con el reloj-subaton cerrado, copia su carpeta `data` a la de este programa para traer el tiempo, el podio y los ajustes, y cambia en OBS el puerto de tus fuentes de `3000` a `3560`. En Twitch agrega la URL de redirección `http://localhost:3560/auth/twitch/callback`, y en tu túnel de PayPal o Mercado Pago apunta al puerto `3561`.
 - **Actualizaciones automáticas**: desde su propio repositorio, [github.com/netbiosop/overlays-rodri1560](https://github.com/netbiosop/overlays-rodri1560) (nunca baja el reloj-subaton encima).
@@ -11,8 +11,8 @@ Overlays y panel para el stream: reloj de subatón, **meta de la lata**, metas, 
 
 La barra de vidrio que se llena de cola. Cada vez que llega a otro 10% aparece la lata, se destapa (con su sonido) y sirve hasta el nuevo nivel. Al 100% sale "¡META CUMPLIDA!".
 
-- **En OBS**: fuente de navegador `http://localhost:3560/metacola`, **1920 × 1080** (pantalla completa; la barra va a la derecha). Marca **"Controlar audio a través de OBS"** para que se escuche la lata. Con `?demo=1` se ve con un fondo de prueba en el navegador.
-- **Panel**: menú → **Meta de la lata** (o `http://localhost:3560/metacola-panel`). Ahí cambias el título, el monto de la meta y el texto de la lata, sumas aportes a mano, quitas los que no corresponden, eliges si abajo de la barra se ve el % o el monto (en pesos, dólares o ambos) y pruebas la animación y el sonido.
+- **En OBS**: fuente de navegador `http://127.0.0.1:3560/metacola`, **1920 × 1080** (pantalla completa; la barra va a la derecha). Marca **"Controlar audio a través de OBS"** para que se escuche la lata. Con `?demo=1` se ve con un fondo de prueba en el navegador.
+- **Panel**: menú → **Meta de la lata** (o `http://127.0.0.1:3560/metacola-panel`). Ahí cambias el título, el monto de la meta y el texto de la lata, sumas aportes a mano, quitas los que no corresponden, eliges si abajo de la barra se ve el % o el monto (en pesos, dólares o ambos) y pruebas la animación y el sonido.
 - **Se suma sola**: cada donación de Mercado Pago o PayPal, cada bits y cada sub que entra al programa se suma a la meta, convertida a pesos con los valores de **"Valores de cada aporte"** (lo que vale un bit, una sub de cada tier y un dólar). Lo apagas con el interruptor de "Sumar un aporte". Las pruebas del panel no cuentan. Si en el podio marcas una donación como "No era donación", también sale de la meta.
 - Ya no hace falta el WebSocket de OBS ni StreamElements: el panel y la barra hablan directo con el programa y se guardan en `data/metacola.json`.
 - **Qué ve cada uno**: el overlay y cualquiera en la red solo ven el total y el %. La lista de aportes (quién donó y cuánto) solo la ves tú en el panel.
@@ -22,23 +22,43 @@ La barra de vidrio que se llena de cola. Cada vez que llega a otro 10% aparece l
 
 ## 🎨 Distribución recomendada en OBS (lienzo 1920 × 1080)
 
+> Escribe las URL completas, con `http://` delante (por ejemplo `http://127.0.0.1:3560/reyes`). Desde la 1.3.0 los overlays reciben los avisos en vivo por WebSocket: antes el navegador de OBS solo dejaba 6 conexiones abiertas con el reloj y, con muchos overlays, algunos no cargaban o no se actualizaban hasta reiniciar OBS.
+
 Medidas tomadas de tu stream: la columna izquierda pegada al borde (metas arriba, reloj, Top General) y el podio debajo de la cámara.
 
-| Fuente de navegador | URL | Ancho × Alto | Posición X, Y |
+| Fuente de navegador | URL | Ancho × Alto (sugerido) | Posición X, Y |
 |---|---|---|---|
-| Reloj | `http://localhost:3560/overlay?align=left&pops=right&size=84` | 900 × 150 | (como lo tienes) |
-| Metas del mes | `http://localhost:3560/metas` | 306 × 200 | 8, 15 |
-| Top General | `http://localhost:3560/top-general` | 306 × 195 | 8, 405 |
-| Podio del mes (debajo de la cámara) | `http://localhost:3560/podio` | 306 × 205 | 1553, 385 |
-| Reyes del mes pasado (abajo al centro) | `http://localhost:3560/reyes` | 640 × 112 | 640, 942 |
-| Código de creador: tarjeta (en lugar del cuadro azul) | `http://localhost:3560/codigo-tarjeta` | 520 × 230 | 1025, 78 |
-| Código de creador: cinta de noticias | `http://localhost:3560/codigo-cinta` | 1920 × 60 | 0, 1020 |
-| Camión del hype (arriba de todo) | `http://localhost:3560/hype` | 1920 × 1080 | 0, 0 |
+| Reloj | `http://127.0.0.1:3560/overlay?align=left&pops=right` | 900 × 150 | (como lo tienes) |
+| Metas del mes | `http://127.0.0.1:3560/metas` | 306 × 200 | 8, 15 |
+| Top General | `http://127.0.0.1:3560/top-general` | 306 × 195 | 8, 405 |
+| Podio del mes (debajo de la cámara) | `http://127.0.0.1:3560/podio` | 306 × 205 | 1553, 385 |
+| Reyes del mes pasado (abajo al centro) | `http://127.0.0.1:3560/reyes` | 640 × 112 | 640, 942 |
+| Código de creador: tarjeta (en lugar del cuadro azul) | `http://127.0.0.1:3560/codigo-tarjeta` | 520 × 230 | 1025, 78 |
+| Código de creador: cinta de noticias | `http://127.0.0.1:3560/codigo-cinta` | 1920 × 60 | 0, 1020 |
+| Camión del hype (arriba de todo) | `http://127.0.0.1:3560/hype` | 1920 × 1080 | 0, 0 |
+| Meta de la lata | `http://127.0.0.1:3560/metacola` | 1920 × 1080 | 0, 0 |
+| Lluvia de latas y botellas | `http://127.0.0.1:3560/lluvia` | 1920 × 1080 | 0, 0 |
 
-**Para que se vean nítidos (sin perder calidad):**
-- En cada fuente pon el **Ancho × Alto exacto** de la tabla y deja la escala al 100%: clic derecho → **Transformar → Restablecer transformación**. No las estires ni las achiques arrastrando las esquinas: OBS reescala la imagen y el texto se pone borroso.
-- Si alguna la quieres más grande, agrégale `?escala=1.2` a la URL y sube el Ancho × Alto en la misma proporción (ej. 306 × 200 → 368 × 240). Así se dibuja de nuevo a ese tamaño y sigue nítida.
-- Los textos chicos (categorías, montos, porcentajes) tienen tamaño mínimo de 14–16 px y contorno negro duro, para que se lean aunque Twitch comprima la imagen. Los nombres largos se achican solos para verse completos.
+**Nuevos módulos (desde la 1.3.0)** — todos vienen apagados; se prenden en su panel del menú:
+- 🔊 **Texto a voz** (`/voz`, 900 × 200, con "Controlar el audio a través de OBS"): lee el mensaje de los bits y de las donaciones desde el monto que elijas (bits, pesos o dólares). Opcional: recompensa de puntos del canal. Usa las voces de Windows (Configuración → Hora e idioma → Voz para agregar voces en español).
+- 🎡 **Sorteos** (`/ruleta`, 800 × 800): se abre desde el panel, se entra con `!sorteo` y la ruleta elige al ganador. Chances: sin sub 1 · nivel 1 1 · nivel 2 2 · nivel 3 3 (editables).
+- 🛡️ **Moderación automática**: diccionario de palabras prohibidas editable. Borra el mensaje y avisa; si reincide, timeout corto. Links y mayúsculas opcionales.
+- 🎬 **Créditos del final** (`/creditos`, 1920 × 1080): se arman solos con el stream de hoy; tú pones título, mensaje final, redes y agradecimientos. Se lanzan desde el panel o con `!creditos` (solo tú).
+- Para los puntos del canal, la moderación y los seguidores de los créditos hay que dar permisos nuevos: Configuración → Twitch → Desconectar y volver a Conectar.
+- Pruebas automáticas (para quien toque el código): `npm test` (módulos y una prueba de punta a punta en el puerto 3990).
+- Para sumar un módulo nuevo: se declara en `src/modulos.js` (menú, overlays, archivo de datos, avisos en vivo y rutas sin login salen de ahí).
+
+**Clips y bot (desde la 1.3.0):**
+- `!clip` en el chat crea un clip de lo último del stream y responde con el link. Lo puede usar cualquiera; el primero que lo escribe crea el clip y durante 1 minuto se ignoran los demás. Solo con el stream en vivo. La primera vez hay que dar el permiso: Configuración → Twitch → Desconectar y volver a Conectar.
+- El bot de automensajes lo pueden activar solos los subs de nivel 2 y 3; cualquier otra persona tiene que estar agregada a mano en el panel. Si el sub vence o baja a nivel 1, su bot se apaga solo (se revisa cada 30 min). Vincular la cuenta es obligatorio: al escribir `activar bot` el bot da un código para twitch.tv/activate y, al vincularla, se activa solo. Sin cuenta vinculada no se activa y sus mensajes nunca salen con la cuenta del canal. La vinculación es una sola vez: si baja a nivel 1 se le apaga el bot (y se borran sus mensajes), pero al volver a nivel 2 o 3 basta con escribir `activar bot`. Si alguien se suscribió y no se le activó, el botón **🔄 Actualizar subs** del panel le pregunta a Twitch en el momento.
+
+**Leyendas del canal (desde la 1.3.0):** el overlay de Reyes se alterna con los récords de todos los tiempos (subs regaladas, $ y bits). Se actualizan solos con lo que informa Twitch y lo que registra el reloj, y se pueden poner a mano en el panel del Podio → 🏆 Récords históricos (ahí también se apaga la alternancia o se cambia cada cuántos segundos).
+
+**Tamaño libre (desde la 1.3.0):**
+- Las medidas de la tabla son solo una sugerencia. Cada overlay se agranda o achica solo para llenar el **Ancho × Alto** que le pongas a la fuente (propiedades de la fuente), sin deformarse y siempre nítido.
+- También puedes arrastrar las esquinas en OBS al tamaño que quieras. Funciona igual; si lo agrandas mucho arrastrando, el texto puede verse un poco más suave, y ahí conviene subir el Ancho × Alto en las propiedades.
+- Si quieres un tamaño fijo como antes: `?escala=1.2` (metas, podio, top, reyes, tarjeta) o `?size=84` (reloj). Sin eso, se adaptan solos.
+- El reloj ya no salta de lugar al arrancar, pausar o cuando entra un multiplicador: "EN PAUSA" y el multiplicador flotan encima y debajo sin empujar los números.
 
 - La posición se escribe en OBS con clic derecho en la fuente → **Transformar → Editar transformación**.
 - La cámara queda como la tienes (x 1560, y 96, 306 px de ancho). Si la mueves, alinea el podio con su borde izquierdo y su ancho.
@@ -113,7 +133,7 @@ Para activarlo, en el panel completo → **Acceso remoto y usuarios**:
 - Todo lo que hace un mod queda en el historial y en el log con su nombre.
 - Fuera de tu casa, dos opciones:
   - **Tailscale** (gratis, privado): cada dispositivo instala [Tailscale](https://tailscale.com/download) y usa la dirección `100.x.x.x`. Ideal para ti.
-  - **Link público con túnel** (lo más fácil para tus mods, no instalan nada): con el acceso remoto activado, ejecuta `cloudflared tunnel --url http://localhost:3560` ([Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), gratis) o `ngrok http 3560 --url=tu-dominio.ngrok-free.app` y comparte el link `https://…`. Todo lo que entra por el túnel pide usuario y contraseña. Usa contraseñas largas.
+  - **Link público con túnel** (lo más fácil para tus mods, no instalan nada): con el acceso remoto activado, ejecuta `cloudflared tunnel --url http://127.0.0.1:3560` ([Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), gratis) o `ngrok http 3560 --url=tu-dominio.ngrok-free.app` y comparte el link `https://…`. Todo lo que entra por el túnel pide usuario y contraseña. Usa contraseñas largas.
   - No abras puertos en el router.
 - La primera vez Windows puede preguntar si Node.js puede usar la red: acepta solo en **redes privadas**.
 - **OBS en otra PC**: `http://IP-de-la-PC-del-reloj:3560/overlay` (no pide contraseña, solo muestra el reloj).
@@ -121,7 +141,7 @@ Para activarlo, en el panel completo → **Acceso remoto y usuarios**:
 ## 3. Poner el reloj en OBS
 
 1. En OBS: **Fuentes → + → Navegador**.
-2. URL: `http://localhost:3560/overlay` · Ancho `900` · Alto `400`.
+2. URL: `http://127.0.0.1:3560/overlay` · Ancho `900` · Alto `400`.
 
 Ya viene animado: los números suben "rodando" cuando entra tiempo, cada tipo de aporte tiene su color e ícono (subs rosa, bits violeta, PayPal azul, Mercado Pago celeste), los aportes grandes (10 min o más) traen confeti y sacudón, con multiplicador activo el reloj brilla y el "x2" muestra un anillo con el tiempo que le queda, los últimos 10 minutos se ponen rojos y el último minuto late, y en pausa aparece **EN PAUSA** (o **VOLVEMOS PRONTO** con el stream apagado).
 
@@ -154,11 +174,11 @@ El overlay trae sonidos para cada evento: sub, bits, PayPal, Mercado Pago, aport
 - **Sonidos propios:** pon archivos `mp3`, `wav`, `ogg` o `m4a` en la carpeta `sonidos` con estos nombres: `sub`, `bits`, `paypal`, `mercadopago`, `grande`, `multiplicador`, `final`, `fin`, `manual` (ej. `grande.mp3`). El panel marca cuáles son "propios".
 - Si usas dos copias del overlay en OBS, agrega `?sound=0` a una para que no suene doble.
 
-Ejemplo: `http://localhost:3560/overlay?theme=glass&accent=00e0a4&recent=1&total=1`
+Ejemplo: `http://127.0.0.1:3560/overlay?theme=glass&accent=00e0a4&recent=1&total=1`
 
 ## 🎛️ Menú principal y "Pausar todo"
 
-Al abrir el reloj (o en `http://localhost:3560/menu`) aparece el **Centro de control**: el estado del reloj, las conexiones, las metas del mes, los últimos aportes y una tarjeta por cada módulo con su botón **Abrir** (cada uno en su propia pestaña) y las URLs de sus overlays para copiar:
+Al abrir el reloj (o en `http://127.0.0.1:3560/menu`) aparece el **Centro de control**: el estado del reloj, las conexiones, las metas del mes, los últimos aportes y una tarjeta por cada módulo con su botón **Abrir** (cada uno en su propia pestaña) y las URLs de sus overlays para copiar:
 
 - **Reloj Subatón** (`/panel`): el reloj, multiplicadores, tiempo que suma cada cosa, sonidos del overlay, historial y **🧪 Probar** (plegable: tócalo para mostrarlo u ocultarlo; recuerda cómo lo dejaste).
 - **Podio y Metas del mes** (`/podio-panel`).
@@ -177,7 +197,7 @@ Para seguir escuchando, la PC tiene que estar prendida. Si la apagas, al volver 
 
 Cuando donan por **Mercado Pago** caen **latas de cola** y por **PayPal** **botellas**, repartidas por toda la pantalla. Rebotan y se apilan abajo, mezcladas.
 
-- En OBS: Fuente → Navegador → `http://localhost:3560/lluvia`, tamaño **1920 × 1080** (pantalla completa, encima del juego).
+- En OBS: Fuente → Navegador → `http://127.0.0.1:3560/lluvia`, tamaño **1920 × 1080** (pantalla completa, encima del juego).
 - Todo se configura en el panel del podio, sección 🥫:
   - **Por cada X USD caen Y** (proporcional; Mercado Pago se convierte a USD). Ej.: 5 USD → 10, entonces 10 USD → 20 y 2,50 USD → 5.
   - **Duración en pantalla (min):** si pasa ese tiempo sin donaciones, las latas y botellas se van. Con la próxima donación vuelven a caer **todas las acumuladas** más las nuevas. Con 0 no se van nunca.
@@ -189,6 +209,16 @@ Cuando donan por **Mercado Pago** caen **latas de cola** y por **PayPal** **bote
 - Opciones en la URL: `desde=420&hasta=1500` (que caigan solo en esa franja) y `tam=24` (tamaño).
 - Si copiaste los datos del reloj-subaton, los patitos acumulados pasan a ser latas (los amarillos) y botellas (los verdes).
 - Las fuentes de OBS que todavía apuntan a `/patitos` siguen andando: se pasan solas a `/lluvia`.
+
+## ⚡ Rendimiento (que el juego no pierda FPS)
+
+Los overlays casi no consumen mientras no pasa nada:
+- **Lluvia de latas y botellas:** solo se dibuja mientras caen; quietas en el piso o sin ninguna, no gasta.
+- **Camión del hype:** sin Hype Train queda dormido (invisible y sin animaciones); despierta solo apenas arranca uno.
+- **Meta de la lata:** las burbujas y la lata se dibujan siempre que está visible; si no la usas, apaga esa fuente en OBS.
+- **Cinta y tarjeta del código:** ocultas no animan nada.
+- **Modo liviano** (Podio y Metas → Ajustes de los overlays → *Animaciones de fondo* apagado; viene encendido para que se vean las burbujas de cola): Metas, Top general, Podio y Reyes no repiten brillos, rayas ni rebotes; se animan solo cuando entra un aporte. En una fuente de OBS puedes forzarlo agregando `?animado=1` o `?liviano=1` al final de la dirección.
+- En OBS ayuda además poner las fuentes de navegador a **30 FPS** (Usar velocidad de fotogramas personalizada) y borrar las que no uses.
 
 ## 🩺 Debug de overlays (si alguno no aparece en OBS)
 
@@ -278,7 +308,7 @@ Cuando arranca un Hype Train en Twitch, entra a toda velocidad el camión repart
 - **El tiempo** es el mismo que muestra Twitch: el programa se calibra solo con la hora de Twitch, aunque la hora de Windows esté corrida (si lo está, la ventana te avisa). Los espectadores ven el video con unos segundos de retraso respecto del chat, así que una diferencia de pocos segundos con el cartel de Twitch es normal.
 - **Al terminar** sale "¡Entrega completada!" con el nivel, los puntos y el podio de los 3 que más aportaron.
 - **Panel:** menú → **Camión del hype** (`/hype-panel`). Botones para probar (empieza, suma puntos, sube de nivel, termina), volumen, música y efectos por separado, barra arriba o abajo, título.
-- **OBS:** fuente de navegador `http://localhost:3560/hype`, 1920 × 1080, **arriba de todo**, con **"Controlar audio a través de OBS"** marcado para que la música salga en el stream.
+- **OBS:** fuente de navegador `http://127.0.0.1:3560/hype`, 1920 × 1080, **arriba de todo**, con **"Controlar audio a través de OBS"** marcado para que la música salga en el stream.
 - **Twitch:** necesita un permiso nuevo. Si ya estabas conectado, en **Configuración → Conexiones** pulsa **Desconectar** y vuelve a **Conectar con Twitch**.
 - **El camión con tu canción:** la barra es holográfica, con la ruta que corre debajo del camión, celdas de energía con gas y ecualizador. Con tu `hype-inicio.mp3` (128 BPM) suena desde el principio: el camión entra en el golpe fuerte (2 s), la barra aparece en el siguiente (9,5 s), todo late a cada golpe, los festejos de nivel caen justo en el golpe y en el drop (32 s) sale **⚡ OVERDRIVE ⚡**. Mientras dura el Hype Train, la canción repite la parte de 17 s a 47 s sin cortes y, al terminar, salta a los 47 s para cerrar. Se activa y se ajusta en el panel → *Canción sincronizada*. **Puedes usar cualquier canción:** en el panel → *Canción del camión* elígela de tu carpeta `sonidos` o tócala en **⬆️ Subir canción**. El reloj la mide sola en unos segundos (ritmo, golpes fuertes, drops, la parte que se repite y el final) y te muestra los tiempos. Si algo no te convence, **🔄 Volver a medir** o ajústalo a mano en *Ajustar los tiempos a mano*.
 - **Sonidos uno por uno:** en el panel puedes apagar por separado el sonido de inicio, la fanfarria de nivel, los sonidos chicos, el final y la música. Si tu `hype-inicio.mp3` es largo, deja marcado **"Mientras suena mi sonido de inicio, que no suene nada más"**: nada lo pisa y la música de fondo arranca cuando termina. Si el Hype Train termina antes, el inicio se apaga suave y suena el final.
@@ -288,7 +318,7 @@ Cuando arranca un Hype Train en Twitch, entra a toda velocidad el camión repart
 
 Reemplaza el cuadro azul de Fortnite por una tarjeta animada con tu estilo. Entra deslizándose, el código se escribe solo, un puntero aprieta **ACEPTAR**, sale "¡Gracias por apoyarme!" y vuelan monedas. Abajo pasa una **cinta de noticias** con el código de cada plataforma y tus mensajes.
 
-- Se configura en el menú → **Código de creador** (o `http://localhost:3560/codigo-panel`).
+- Se configura en el menú → **Código de creador** (o `http://127.0.0.1:3560/codigo-panel`).
 - **Plataformas:** agrega, edita, ordena o desactiva las que quieras (juego, dónde se usa, código y un aviso chico). La tarjeta y la cinta rotan entre las activas. Epic pide aclarar que recibes una comisión: déjalo en el aviso.
 - **Cada cuánto:** la tarjeta y la cinta tienen cada una su "cada X minutos" y "cuántos segundos queda". Nunca salen las dos juntas. Con 0 minutos solo salen con **▶ Mostrar ahora**.
 - **Cinta estilo noticiero:** a la izquierda dice **URGENTE** con una luz que titila (cámbialo por NEWS o lo que quieras en *Etiqueta*). La **velocidad** viene en 55: más bajo es más lento.
@@ -306,16 +336,16 @@ El reloj arma solo un **podio del mes** con los aportes que registra; no hay que
 - Las **pruebas** del simulador no cuentan.
 - Va del **día 1 al último día de cada mes** (hora de tu PC). Al empezar un mes nuevo el podio queda en cero solo, y los #1 del mes que terminó pasan al overlay **Reyes del mes pasado**.
 
-Panel: botón **🏆 Podio** arriba en el panel del reloj, o `http://localhost:3560/podio-panel`. Ahí ves el ranking de cada mes, los reyes, la conversión a dólares y los títulos. También puedes **agregar a mano** una transferencia que el reloj no detectó, **cambiar el nombre** de un aporte (si Mercado Pago lo trajo como "Juan" y en Twitch es "juancho99", así se suman juntos) o **quitarlo** del podio. Nada de esto cambia el tiempo del reloj. En el **ranking**, el botón ✏️ de cada fila le cambia el nombre a esa persona en todos sus aportes del mes (por ejemplo "Donación Mercado Pago" → su usuario de Twitch); si pones un nombre que ya está, se suman juntos. Los **reyes del mes pasado** se calculan solos, pero con **Editar** / **Agregar** puedes ponerlos a mano y con **Automático** vuelven al cálculo normal.
+Panel: botón **🏆 Podio** arriba en el panel del reloj, o `http://127.0.0.1:3560/podio-panel`. Ahí ves el ranking de cada mes, los reyes, la conversión a dólares y los títulos. También puedes **agregar a mano** una transferencia que el reloj no detectó, **cambiar el nombre** de un aporte (si Mercado Pago lo trajo como "Juan" y en Twitch es "juancho99", así se suman juntos) o **quitarlo** del podio. Nada de esto cambia el tiempo del reloj. En el **ranking**, el botón ✏️ de cada fila le cambia el nombre a esa persona en todos sus aportes del mes (por ejemplo "Donación Mercado Pago" → su usuario de Twitch); si pones un nombre que ya está, se suman juntos. Los **reyes del mes pasado** se calculan solos, pero con **Editar** / **Agregar** puedes ponerlos a mano y con **Automático** vuelven al cálculo normal.
 
 Overlays para OBS (Fuente → Navegador). Todos tienen **fondo transparente** y el mismo estilo:
 
 | Overlay | URL | Tamaño |
 |---|---|---|
-| Metas del mes | `http://localhost:3560/metas` | 320 × 190 |
-| Podio del mes (rota Donadores → Subs → Bits) | `http://localhost:3560/podio` | 320 × 200 |
-| Top General del mes (el #1 de cada categoría) | `http://localhost:3560/top-general` | 360 × 200 |
-| Reyes del mes pasado | `http://localhost:3560/reyes` | 380 × 140 |
+| Metas del mes | `http://127.0.0.1:3560/metas` | 320 × 190 |
+| Podio del mes (rota Donadores → Subs → Bits) | `http://127.0.0.1:3560/podio` | 320 × 200 |
+| Top General del mes (el #1 de cada categoría) | `http://127.0.0.1:3560/top-general` | 360 × 200 |
+| Reyes del mes pasado | `http://127.0.0.1:3560/reyes` | 380 × 140 |
 
 **Metas del mes:** se llenan solas. *Subs* cuenta todas las subs del mes (nuevas, resubs y regaladas), *Bits* los bits y *Donado* PayPal + Mercado Pago en USD. En el panel del podio pones la meta de cada una, el nombre que se ve, y en "Ya tenías" lo que llevabas este mes antes de usar el reloj (solo cuenta para ese mes). Cuando una meta se cumple, la barra se pone dorada con confeti.
 

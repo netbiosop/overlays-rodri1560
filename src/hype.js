@@ -2,6 +2,7 @@
 // Twitch avisa con 3 eventos (versión 2): begin (empieza), progress (suma puntos / sube de nivel) y end (termina).
 const fs = require('fs');
 const path = require('path');
+const { crearGuardado } = require('./guardado');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const FILE = path.join(DATA_DIR, 'hype.json');
@@ -51,13 +52,9 @@ try {
 // Si el programa estuvo cerrado y el Hype Train ya venció, no se retoma
 if (estado && estado.fase !== 'fin' && estado.expira && estado.expira < Date.now() - 60000) estado = null;
 
-function save() {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(FILE + '.tmp', JSON.stringify({ config, estado }, null, 2));
-    fs.renameSync(FILE + '.tmp', FILE);
-  } catch (err) { console.error('[Hype] No se pudo guardar:', err.message); }
-}
+// Guardado atómico compartido (src/guardado.js); se crea al primer uso
+let guardado = null;
+function save() { (guardado ||= crearGuardado('hype.json', () => ({ config, estado }))).saveNow(); }
 
 const TIPOS = { regular: 'normal', golden_kappa: 'Golden Kappa', treasure: 'Tesoro' };
 const n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);

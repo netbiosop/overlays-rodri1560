@@ -10,6 +10,7 @@ const GRANT_DISPOSITIVO = 'urn:ietf:params:oauth:grant-type:device_code';
 function crearCuentas({ store, twitch }) {
   const s = () => twitch.s;
   const cuentas = () => (s().cuentas ||= {});
+  let alVincular = null; // aviso cuando alguien termina de vincular su cuenta
   const vinculando = {}; // login → { estado: 'esperando'|'listo'|'error', codigo, url, expira, mensaje }
 
   async function form(ruta, campos) {
@@ -47,6 +48,7 @@ function crearCuentas({ store, twitch }) {
         store.save();
         Object.assign(v, { estado: 'listo', mensaje: `✔ Vinculada: los mensajes que active ${u.display_name || u.login} salen con su cuenta` });
         console.log(`[Automensajes] 🔗 Cuenta de ${u.display_name || u.login} vinculada: el bot puede escribir con su nombre`);
+        try { alVincular?.(login, u.display_name || u.login); } catch (e) { console.error('[Automensajes]', e.message); }
       } catch (e) {
         setTimeout(preguntar, intervalo * 2); // sin internet un momento: sigue esperando
       }
@@ -100,7 +102,13 @@ function crearCuentas({ store, twitch }) {
   }
   const resumen = () => Object.fromEntries(Object.entries(cuentas()).map(([k, c]) => [k, { nombre: c.nombre }]));
 
-  return { empezar, enviar, tiene, estado, cancelar, quitar, resumen };
+  // Desde el chat: si ya hay un código vigente para esa persona se reutiliza (no se crea uno nuevo por cada mensaje)
+  async function codigoParaChat(login) {
+    const e = estado(login);
+    if (e.vinculada || (e.estado === 'esperando' && e.venceEnSeg > 120)) return e;
+    return empezar(login);
+  }
+  return { codigoParaChat, onVinculada: (fn) => { alVincular = fn; }, empezar, enviar, tiene, estado, cancelar, quitar, resumen };
 }
 
 module.exports = { crearCuentas };
