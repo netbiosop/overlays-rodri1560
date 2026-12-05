@@ -136,6 +136,16 @@ const MODULOS = [
     overlays: [{ nombre: 'Voz (con "Controlar el audio a través de OBS")', url: '/voz', tam: '900 × 200' }],
   },
   {
+    id: 'musica',
+    archivo: 'musica.json', github: false, eventos: ['musica'], abiertas: ['/api/musica/actual'], // la cola tiene nombres del chat
+    nombre: 'Pedidos de música',
+    icono: '🎵',
+    color: '#1db954',
+    desc: '!sr en el chat con Spotify (tu cuenta Premium, sin abrir la app) y YouTube. Una sola cola, overlay de "sonando ahora".',
+    panel: '/musica-panel',
+    overlays: [{ nombre: 'Sonando ahora', url: '/musica', tam: '700 × 160' }],
+  },
+  {
     id: 'sorteos',
     archivo: 'sorteos.json', eventos: ['sorteo'], abiertas: ['/api/sorteo'],
     nombre: 'Sorteos',

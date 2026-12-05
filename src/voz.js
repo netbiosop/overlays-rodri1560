@@ -11,6 +11,8 @@ const crypto = require('crypto');
 const { cargar, crearGuardado } = require('./guardado');
 const { enviarArchivo } = require('./http');
 const { quitarLinks } = require('./moderacion');
+const { crearFila } = require('./fila');
+const { separarPedido, alcanza, aplicarUmbrales } = require('./montos');
 
 const DEFAULTS = {
   on: false,
@@ -57,10 +59,11 @@ function crearVoz({ twitch, broadcast, toUsd, censurar }) {
   const { saveNow } = crearGuardado('voz.json', () => config);
   const audios = () => path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'voz');
   const historial = [];
-  let cola = Promise.resolve(), recompensa = Promise.resolve();
+  const enCola = crearFila(), enRecompensa = crearFila(); // voces de a una · recompensa de a un cambio
 
   // ---------- Armar el texto ----------
-  const limpiar = (t, esBits) => quitarLinks(String(t || '').replace(esBits ? /\b[A-Za-z]+\d+\b/g : /$^/, ' ')) // cheermotes (Cheer100…)
+  // Se lee solo el texto: el "!sr canción" es un pedido de música y los "Cheer100" se quitan (src/montos.js)
+  const limpiar = (t, esBits) => quitarLinks(separarPedido(t, esBits).texto)
     .replace(/[<>{}[\]\\`|^~]/g, ' ')
     .replace(/(.)\1{3,}/g, '$1$1$1') // jajajajajaja → no infinito
     .replace(/\s+/g, ' ').trim();
@@ -99,7 +102,7 @@ function crearVoz({ twitch, broadcast, toUsd, censurar }) {
   function decir({ quien, texto, fuente, detalle, prueba }) {
     const item = { id: crypto.randomBytes(4).toString('hex'), at: Date.now(), quien, texto, fuente, detalle: detalle || '', prueba: !!prueba };
     const hablado = config.leerNombre && quien ? `${quien} dice: ${texto}` : texto;
-    cola = cola.then(async () => {
+    enCola(async () => {
       try { item.audio = await sintetizar(hablado); }
       catch (err) { item.error = err.message; console.error('[Voz] No se pudo generar la voz:', err.message); }
       broadcast('voz', { id: item.id, quien, texto, hablado, fuente, etiqueta: ETIQUETA[fuente] || '', audio: item.audio ? '/voz-audio/' + item.audio : null, volumen: config.volumen });
@@ -113,18 +116,13 @@ function crearVoz({ twitch, broadcast, toUsd, censurar }) {
   function alAporte(entry, ev) {
     if (!config.on || !entry || entry.duplicate) return;
     const quien = nombre(entry.user || ev.user);
+    if (!alcanza(entry, config, toUsd)) return;
     if (entry.source === 'bits') {
-      if (!config.bits.on || !(entry.amount >= config.bits.min)) return;
       const t = armar(ev.message, true);
       if (t) decir({ quien, texto: t, fuente: 'bits', detalle: `${entry.amount} bits`, prueba: entry.test });
       return;
     }
-    if (entry.source !== 'mercadopago' && entry.source !== 'paypal') return;
     const cur = String(entry.currency || '').toUpperCase();
-    let alcanza = false;
-    if (cur === 'ARS') alcanza = config.ars.on && entry.amount >= config.ars.min;
-    else { let usd = cur === 'USD' ? entry.amount : null; try { if (usd == null) usd = toUsd(entry.amount, cur); } catch {} alcanza = config.usd.on && usd != null && usd >= config.usd.min; }
-    if (!alcanza) return;
     const t = armar(ev.message), monto = fmtMonto(entry.amount, cur);
     if (t) decir({ quien, texto: t, fuente: entry.source, detalle: monto, prueba: entry.test });
     else if (config.sinMensaje) decir({ quien: '', texto: `${quien} donó ${monto}. ¡Gracias!`, fuente: entry.source, detalle: monto, prueba: entry.test });
@@ -143,7 +141,7 @@ function crearVoz({ twitch, broadcast, toUsd, censurar }) {
 
   // Crea / actualiza / apaga la recompensa en Twitch según el panel (de a una vez: dos clics seguidos no crean dos)
   function sincronizarRecompensa() {
-    recompensa = recompensa.catch(() => {}).then(async () => {
+    return enRecompensa(async () => {
       const p = config.puntos, activa = config.on && p.on;
       if (!activa && !p.rewardId) return null;
       if (!twitch.s?.accessToken) throw new Error('Conecta Twitch para usar los puntos del canal');
@@ -164,15 +162,11 @@ function crearVoz({ twitch, broadcast, toUsd, censurar }) {
       console.log(`[Voz] Recompensa "${p.titulo}" creada en tus puntos del canal (${p.costo} puntos)`);
       return p.rewardId;
     });
-    return recompensa;
   }
 
   async function setConfig(b = {}) {
     if ('on' in b) config.on = !!b.on;
-    for (const k of ['bits', 'ars', 'usd']) if (b[k]) {
-      if ('on' in b[k]) config[k].on = !!b[k].on;
-      if ('min' in b[k]) config[k].min = Math.max(k === 'bits' ? 1 : 0.01, Number(b[k].min) || config[k].min);
-    }
+    aplicarUmbrales(config, b);
     if (b.puntos) {
       if ('on' in b.puntos) config.puntos.on = !!b.puntos.on;
       if ('costo' in b.puntos) config.puntos.costo = Math.max(1, Math.round(Number(b.puntos.costo)) || 5000);

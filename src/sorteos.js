@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const { cargar, crearGuardado } = require('./guardado');
 const { insignias, esSub } = require('./insignias');
+const { crearFila } = require('./fila');
 
 const DEFAULTS = {
   config: {
@@ -28,7 +29,8 @@ function crearSorteos({ twitch, broadcast }) {
   st.config.chances = { ...DEFAULTS.config.chances, ...(st.config.chances || {}) };
   const { saveNow } = crearGuardado('sorteos.json', () => st);
   let giro = null;                      // { elegido, de, timer } mientras la ruleta gira
-  let pendientes = new Set(), timerNiveles = null, desdeNiveles = 0, consulta = Promise.resolve();
+  let pendientes = new Set(), timerNiveles = null, desdeNiveles = 0;
+  const enConsulta = crearFila(); // consultas a Twitch de a una
 
   const chat = (t) => { if (st.config.anunciar && twitch.chatOk) Promise.resolve(twitch.sendChat(t)).catch(() => {}); };
   const chancesDe = (nivel) => Math.max(0, Number(st.config.chances[nivel] ?? 1));
@@ -49,8 +51,8 @@ function crearSorteos({ twitch, broadcast }) {
   function consultarNiveles() {
     clearTimeout(timerNiveles); timerNiveles = null; desdeNiveles = 0;
     const ids = [...pendientes]; pendientes = new Set();
-    if (!ids.length) return consulta;
-    consulta = consulta.then(async () => {
+    if (!ids.length) return enConsulta(() => {}); // espera la que esté en curso
+    return enConsulta(async () => {
       try {
         const niveles = await twitch.nivelesSub(ids);
         for (const p of Object.values(st.participantes)) if (ids.includes(p.id) && p.id in niveles) p.nivel = niveles[p.id];
@@ -59,7 +61,6 @@ function crearSorteos({ twitch, broadcast }) {
         saveNow(); avisar();
       } catch (err) { console.error('[Sorteo] No se pudo consultar el nivel de sub:', err.message); }
     });
-    return consulta;
   }
   function pedirNiveles(id) {
     pendientes.add(id);

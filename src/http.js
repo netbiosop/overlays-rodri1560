@@ -29,6 +29,11 @@ function readBody(req, limit = 1024 * 1024, binario = false) {
   });
 }
 
+// Página que se ve al volver de conectar una cuenta (Twitch, Spotify). El texto se escapa: lo que viene en la
+// URL (por ejemplo error_description) lo puede escribir cualquiera, y sin escapar podría meter código en el panel.
+const escHtml = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const paginaVuelta = (res, msg, volver = '/panel') => res.send(`<meta charset="utf-8"><body style="font-family:sans-serif;background:#17110f;color:#f4ece2;padding:40px"><h2>${escHtml(msg)}</h2><p>Puedes cerrar esta pestaña y volver al <a style="color:#ff4d55" href="${escHtml(volver)}">panel</a>.</p></body>`);
+
 // Manda un archivo (sonidos, audios del texto a voz). Si no existe, 404.
 function enviarArchivo(res, archivo, tipo) {
   if (!archivo) return res.send('No encontrado', 404, 'text/plain');
@@ -220,4 +225,4 @@ function createLive({ eventosOverlay = new Set() } = {}) {
   return live;
 }
 
-module.exports = { enviarArchivo, aceptarWs, createApp, createLive };
+module.exports = { paginaVuelta, enviarArchivo, aceptarWs, createApp, createLive };

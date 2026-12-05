@@ -105,6 +105,7 @@ function createCommands({ store, timer, engine, twitch, setManualMultiplier, pod
       }
       case 'quitar':
       case 'restar': {
+        if (!args[0] && cmd === 'quitar') return; // "!quitar" solo es el de música (saca tu canción de la cola)
         const s = parseDur(args[0]);
         if (!s) return reply(`Uso: ${prefix}quitar 5 (minutos) · ${prefix}quitar 0:30`);
         const entry = engine.manualAdjust(-capped(s), `${who} quitó tiempo (${prefix}quitar)`);

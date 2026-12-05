@@ -180,3 +180,344 @@ test('podio: los patitos de datos viejos pasan a latas y botellas', () => {
   const l = podio.publicData().lluvia;
   assert.deepStrictEqual([l.latas, l.botellas, l.config.cantidad, l.config.usd], [7, 4, 3, 2]);
 });
+
+test('música (fuentes): links, listas, permiso vencido, respaldo en YouTube y cupo de búsquedas', async () => {
+  limpiarDatos();
+  const { crearFuentes, leerLink, leerLista } = require('../src/musica-fuentes');
+  assert.deepStrictEqual(leerLink('https://open.spotify.com/intl-es/track/4cOdK2wGLETKBW3PvgPWqT?si=x'), { fuente: 'spotify', id: '4cOdK2wGLETKBW3PvgPWqT' });
+  assert.deepStrictEqual(leerLink('https://youtu.be/dQw4w9WgXcQ?t=3'), { fuente: 'youtube', id: 'dQw4w9WgXcQ' });
+  assert.strictEqual(leerLink('despacito'), null);
+  assert.deepStrictEqual(leerLista('https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=1'), { fuente: 'spotify', ref: 'spotify:playlist:37i9dQZF1DXcBWIGoYBM5M' });
+  assert.deepStrictEqual(leerLista('https://www.youtube.com/playlist?list=PL1234567890abc'), { fuente: 'youtube', ref: 'PL1234567890abc' });
+  const llamadas = []; let spotifyMal = false, revocado = false, vencido = true, ytSinCupo = false;
+  global.fetch = async (url, op = {}) => {
+    llamadas.push(`${op.method || 'GET'} ${url}`);
+    const r = (j, status = 200) => ({ ok: status < 300, status, json: async () => j });
+    if (url.includes('/api/token')) return revocado ? r({ error: 'invalid_grant' }, 400) : r({ access_token: 'nuevo', expires_in: 3600, refresh_token: 'ref2' });
+    if (url.includes('/v1/me/player/play')) { if (vencido) { vencido = false; return r({ error: { message: 'expired' } }, 401); } return r({}, 204); }
+    if (url.includes('/v1/search')) return spotifyMal ? r({ error: { message: 'down' } }, 503) : r({ tracks: { items: [] } });
+    if (url.includes('youtube/v3/search') && url.includes('tusa')) return r({ items: [{ id: { videoId: 'unahoraaaaa' }, snippet: { title: 'KAROL G - Tusa (Official Video)', channelTitle: 'Subidas' } }, { id: { videoId: 'tusaoficial' }, snippet: { title: 'KAROL G, Nicki Minaj - Tusa (Official Video)', channelTitle: 'KarolGVEVO' } }] });
+    if (url.includes('youtube/v3/search')) return ytSinCupo ? r({ error: { errors: [{ reason: 'quotaExceeded' }] } }, 403) : r({ items: [{ id: { videoId: 'zzzzzzzzzzz' }, snippet: { title: 'Luis Fonsi - Despacito (Remix) ft. Justin Bieber', channelTitle: 'LuisFonsiVEVO' } }, { id: { videoId: 'abcdefghijk' }, snippet: { title: 'Luis Fonsi - Despacito ft. Daddy Yankee', channelTitle: 'LuisFonsiVEVO' } }] });
+    if (url.includes('youtube/v3/videos')) return r({ items: new URL(url).searchParams.get('id').split(',').map((id) => ({ id, snippet: { title: 'Video', channelTitle: 'Canal', thumbnails: {}, liveBroadcastContent: 'none' }, contentDetails: { duration: id === 'unahoraaaaa' ? 'PT1H' : 'PT3M' }, status: { embeddable: true } })) });
+    return r({}, 404);
+  };
+  const store = { data: { secrets: { spotify: { clientId: 'x', access: 'viejo', refresh: 'ref', expira: Date.now() + 3600000 }, youtube: { key: 'k' } } }, save() {} };
+  const f = crearFuentes({ store, puerto: 3000 });
+  await f.tocar('dev', { uri: 'spotify:track:x' }); // 401 → renueva el permiso y reintenta
+  assert.ok(llamadas.filter((l) => l.includes('/me/player/play')).length === 2 && llamadas.some((l) => l.includes('/api/token')));
+  spotifyMal = true;
+  const v = await f.buscar('despacito', { login: 'ana' }); // Spotify caído → busca en YouTube (y salta el remix)
+  assert.strictEqual(v.ref, 'abcdefghijk');
+  const antes = llamadas.filter((l) => l.includes('youtube/v3/search')).length;
+  await f.buscar('despacito', { login: 'beto' }); // misma búsqueda: sale de la memoria, no gasta cupo
+  await assert.rejects(f.buscar('una que no esta', { login: 'beto' }), (e) => e.noEsta?.join() === 'YouTube' && /Spotify: /.test(e.fallas[0]));
+  await assert.rejects(f.buscar('una que no esta', { login: 'beto' }), (e) => e.noEsta?.join() === 'YouTube'); // lo que no está también se recuerda
+  assert.strictEqual(llamadas.filter((l) => l.includes('youtube/v3/search')).length, antes + 1);
+  assert.strictEqual((await f.buscar('karol g - tusa', { login: 'ana' })).ref, 'tusaoficial', 'el video de 1 hora no es la canción');
+  await assert.rejects(f.buscar('🔥🔥', { login: 'ana' }), /escribe el nombre/);
+  for (let i = 0; i < 3; i++) await f.buscar('otra ' + i, { login: 'ana' }).catch(() => {});
+  // sexta búsqueda: el motivo real (sin cupo), no "no encontré"
+  await assert.rejects(f.buscar('una más', { login: 'ana' }), (e) => !e.noEsta && /búsquedas en YouTube hoy/.test(e.message));
+  // Spotify responde que no está y YouTube se quedó sin cupo: dice las dos cosas
+  spotifyMal = false; ytSinCupo = true;
+  await assert.rejects(f.buscar('artista - nueva', { login: 'carla' }), (e) => e.noEsta?.join() === 'Spotify' && /se acabaron las búsquedas de YouTube/.test(e.fallas[0]));
+  ytSinCupo = false;
+  revocado = true; store.data.secrets.spotify.expira = 0;
+  await assert.rejects(f.tokenSpotify(), /quitó el permiso/);
+  assert.strictEqual(f.estado().spotify.conectado, false, 'si Spotify quitó el permiso, queda desconectado');
+  delete global.fetch;
+});
+
+test('música (búsqueda): solo la canción pedida, nunca una cualquiera del mismo artista', () => {
+  const { coincide, entenderPedido } = require('../src/musica-coincide');
+  // títulos de videos de YouTube (el "artista" es el canal): los que tienen marcas de video o canal
+  const yt = (t, a) => /Official|Oficial|Video|M\/V|MV|Lyric|Letra|\||「/.test(t) || a.some((x) => /VEVO|PR$|Channel|LABELS|Canal|React|Pentatonix|Hits/.test(x));
+  const ok = (q, t, a) => coincide(entenderPedido(q), { titulo: t, artistas: a, youtube: yt(t, a) });
+  const si = (q, t, a) => assert.ok(ok(q, t, a), `debería aceptar ${t} para "${q}"`);
+  const no = (q, t, a) => assert.ok(!ok(q, t, a), `no debería aceptar ${t} para "${q}"`);
+  si('bad bunny - debi tirar mas fotos', 'DeBÍ TiRAR MáS FOToS', ['Bad Bunny']);
+  no('bad bunny - debi tirar mas fotos', 'Tití Me Preguntó', ['Bad Bunny']);
+  no('bad bunny - debi tirar mas fotos', 'DtMF', ['Bad Bunny']);
+  si('bad bunny debi tirar mas fotos', 'DeBÍ TiRAR MáS FOToS', ['Bad Bunny']);
+  si('bad bunny - debi tirar mas fotos', 'BAD BUNNY - DeBÍ TiRAR MáS FOToS (Video Oficial)', ['BadBunnyPR']);
+  no('coldplay - yellow', 'Yellow', ['Otro Artista']);
+  si('despacito', 'Despacito', ['Luis Fonsi', 'Daddy Yankee']);
+  no('despacito', 'Despacito - Remix', ['Luis Fonsi', 'Justin Bieber']);
+  si('despacito remix', 'Despacito - Remix', ['Luis Fonsi', 'Justin Bieber']);
+  si('queen bohemian rhapsody', 'Bohemian Rhapsody - Remastered 2011', ['Queen']);
+  no('queen - bohemian rhapsody', 'Bohemian Rhapsody (Live Aid)', ['Queen']);
+  no('yellow', 'Yellow Submarine', ['The Beatles']);
+  // como se escribe en el chat: sin apóstrofos ni puntos, "part" por "Pt.", "sessions"/"session"
+  si('dua lipa - dont start now', "Don't Start Now", ['Dua Lipa']);
+  si('50 cent - pimp', 'P.I.M.P.', ['50 Cent']);
+  si('pink floyd - another brick in the wall part 2', 'Another Brick in the Wall, Pt. 2', ['Pink Floyd']);
+  si('bzrp shakira session 53', 'Shakira: Bzrp Music Sessions, Vol. 53', ['Bizarrap', 'Shakira']);
+  si('eminem - lose yourself', 'Lose Yourself - Soundtrack Version', ['Eminem']);
+  si('tusa - karol g', 'Tusa', ['KAROL G', 'Nicki Minaj']); // al revés
+  no('elvis - cant help falling in love', "Can't Help Falling in Love", ['Elvis Presley']); // el artista completo (si no, "queen" sería Queen Latifah)
+  si('la la la', 'La La La', ['Naughty Boy']);
+  // títulos de YouTube: invitados, álbum, M/V, artista en el título
+  si('despacito', 'Luis Fonsi - Despacito ft. Daddy Yankee', ['LuisFonsiVEVO']);
+  si('karol g - tusa', 'KAROL G, Nicki Minaj - Tusa (Official Video)', ['KarolGVEVO']);
+  si('bad bunny - me porto bonito', 'Bad Bunny (ft. Chencho Corleone) - Me Porto Bonito (Video Oficial) | Un Verano Sin Ti', ['BadBunnyPR']);
+  si('blackpink - how you like that', "BLACKPINK - 'How You Like That' M/V", ['BLACKPINK']);
+  no('bad bunny - debi tirar mas fotos', 'Bad Bunny - EoO (Visualizer) | DeBÍ TiRAR MáS FOToS', ['BadBunnyPR']); // es el álbum, no la canción
+  // japonés, coreano: se comparan tal cual
+  no('yoasobi - 夜に駆ける', 'アイドル', ['YOASOBI']);
+  si('yoasobi - 夜に駆ける', 'YOASOBI「夜に駆ける」 Official Music Video', ['Ayase / YOASOBI']);
+  no('bts - 봄날', '작은 것들을 위한 시 (Boy With Luv)', ['BTS']);
+  no('米津玄師 - lemon', 'Lemon', ['N.E.R.D', 'Rihanna']);
+  no('lay - yellow', 'Yellow', ['Coldplay']);
+  // otra canción u otra cosa con la canción pedida en el título
+  no('bad bunny - debi tirar mas fotos', 'Bad Bunny - NUEVAYoL - DeBÍ TiRAR MáS FOToS (Letra/Lyrics)', ['Lyrics Channel']);
+  no('bad bunny - debi tirar mas fotos', 'Debí Tirar Más Fotos: el documental de Bad Bunny', ['Canal']);
+  no('bts - tear', 'Outro : Tear', ['BTS']);
+  no('taylor swift - all too well', 'All Too Well: The Short Film', ['Taylor Swift']);
+  no('despacito', 'Despacito - Luis Fonsi - Kids react', ['React']);
+  no('despacito', 'Despacito (Piano)', ['Canal']);
+  no('karol g - tusa', 'Karol G - Tusa (Banda Version)', ['Canal']);
+  no('karol g - tusa', 'KAROL G - Tusa | 1 Hour Loop', ['Canal']);
+  no('bad bunny - debi tirar mas fotos', 'BAD BUNNY - DeBÍ TiRAR MáS FOToS [FULL ALBUM]', ['Canal']);
+  no('queen - bohemian rhapsody', 'Bohemian Rhapsody (Originally Performed by Queen)', ['Karaoke Hits Band']);
+  no('queen - bohemian rhapsody', 'Bohemian Rhapsody (Queen) - Pentatonix', ['Pentatonix']);
+  si('bts - dynamite', "BTS (방탄소년단) 'Dynamite' Official MV", ['HYBE LABELS']);
+  si('eminem - lose yourself', 'Lose Yourself - From "8 Mile" Soundtrack', ['Eminem']);
+  si('taylor swift - all too well', "All Too Well (Taylor's Version)", ['Taylor Swift']);
+  si('pink - so what', 'So What', ['P!nk']);
+  si('iron maiden - iron maiden', 'Iron Maiden - Iron Maiden', ['Iron Maiden']);
+  // el artista tiene que ser ese: tributos, karaoke y covers no
+  no('queen - bohemian rhapsody', 'Bohemian Rhapsody', ['Queensrÿche']);
+  no('queen - bohemian rhapsody', 'Bohemian Rhapsody', ['Queen Tribute Band']);
+  no('queen - bohemian rhapsody', 'Bohemian Rhapsody', ['Queen Latifah']);
+  no('taylor swift - shake it off', 'Shake It Off', ['Taylor Swift Karaoke']);
+  no('bad bunny - debi tirar mas fotos', 'Bad Bunny - Debí Tirar Más Fotos - Natalia', ['Natalia Channel']);
+  no('bad bunny - debi tirar mas fotos', 'Debí Tirar Más Fotos | Lofi', ['Bad Bunny']);
+  no('oasis - live forever', 'Live Forever - Live', ['Oasis']);
+  no('queen - we will rock you', 'We Will Rock You (1986)', ['Queen']);
+  no('queen - we will rock you', 'We Will Rock You (Remastered 2011) (Queen Rock Montreal)', ['Queen']);
+  si('oasis - live forever', 'Live Forever', ['Oasis']);
+  si('banda ms - el color de tus ojos', 'Banda MS - El Color De Tus Ojos (Video Oficial)', ['Banda MS']);
+  si('simon & garfunkel - the sound of silence', 'The Sound of Silence', ['Simon & Garfunkel']);
+  si('peso pluma x eslabon armado - ella baila sola', 'Ella Baila Sola', ['Eslabon Armado', 'Peso Pluma']);
+  si('ella baila sola - peso pluma', 'Ella Baila Sola', ['Eslabon Armado', 'Peso Pluma']); // al revés
+  si('beyonce - single ladies', 'Single Ladies (Put a Ring on It)', ['Beyoncé']);
+  si('dua lipa - dance the night', 'Dance The Night - From Barbie The Album', ['Dua Lipa']);
+  no('adele - hello', 'Hello (BBC Radio 1 Session)', ['Adele']);
+  no('queen - love of my life', 'Love Of My Life (Rock In Rio)', ['Queen']);
+  no('queen - bohemian rhapsody', 'Bohemian Rhapsody', ['Queen Music']); // en Spotify el artista exacto
+  no('queen - killer queen', 'Killer', ['Queen']);
+});
+
+test('música: si no encuentra la canción exacta, avisa y no agrega nada', async () => {
+  limpiarDatos();
+  const { crearMusica } = require('../src/musica');
+  const enviados = [];
+  const fuentes = { buscar: async () => { throw Object.assign(new Error('no está'), { noEsta: ['Spotify', 'YouTube'], fallas: [] }); }, tocar: async () => {}, estado: () => ({ spotify: { conectado: true }, youtube: { conClave: true } }), setClaveYoutube() {}, tokenSpotify: async () => 't' };
+  const m = crearMusica({ store: { data: { secrets: {} }, save() {} }, twitch: { chatOk: true, sendChat: async (t) => enviados.push(t) }, broadcast: () => {}, fuentes });
+  const r = {}; m.rutas({ get() {}, post: (ruta, fn) => (r[ruta] = fn) }, (f) => f);
+  r['/api/musica/config']({ body: { on: true } });
+  await m.alChat(mensaje('ana', '!sr bad bunny - una que no existe'));
+  assert.match(enviados.at(-1), /no encontré "bad bunny - una que no existe" en Spotify ni en YouTube/);
+  assert.strictEqual(m.publico().cola.length + (m.publico().actual ? 1 : 0), 0);
+  // pedido pagado que no se encuentra: no se agrega otra; queda en el panel con el motivo real
+  fuentes.buscar = async () => { throw Object.assign(new Error('no está'), { noEsta: ['YouTube'], fallas: ['Spotify quitó el permiso: vuelve a conectar Spotify en el panel'] }); };
+  m.alAporte({ source: 'bits', amount: 1000, user: 'Beto' }, { message: 'Cheer1000 !sr bad bunny - otra que no existe', login: 'beto' });
+  await new Promise((ok) => setTimeout(ok, 20));
+  assert.strictEqual(m.publico().cola.length + (m.publico().actual ? 1 : 0), 0);
+  assert.match(r['/api/musica/config']({ body: {} }).fallidos[0].motivo, /no encontré .* en YouTube; Spotify quitó el permiso/);
+});
+
+test('música (cola): prioridad pagada, lista de fondo, reproductor cerrado y Spotify caído', async () => {
+  limpiarDatos();
+  const { crearMusica } = require('../src/musica');
+  const canciones = {
+    a: { fuente: 'spotify', ref: 'spotify:track:a', titulo: 'A', artista: 'X', duracionMs: 200000 },
+    b: { fuente: 'youtube', ref: 'bbbbbbbbbbb', titulo: 'B', artista: 'Y', duracionMs: 180000 },
+    c: { fuente: 'spotify', ref: 'spotify:track:c', titulo: 'C', artista: 'X', duracionMs: 200000 },
+    pagada: { fuente: 'spotify', ref: 'spotify:track:p', titulo: 'Pagada', artista: 'Z', duracionMs: 200000 },
+    pagada2: { fuente: 'youtube', ref: 'ppppppppppp', titulo: 'Pagada2', artista: 'Z', duracionMs: 200000 },
+    mala: { fuente: 'youtube', ref: 'mmmmmmmmmmm', titulo: 'Bloqueada', artista: 'Z', duracionMs: 1000 },
+    larga: { fuente: 'spotify', ref: 'spotify:track:l', titulo: 'Larga', artista: 'Z', duracionMs: 9 * 60000 },
+    'Blink182 all the small things': { fuente: 'spotify', ref: 'spotify:track:k', titulo: 'All The Small Things', artista: 'blink-182', duracionMs: 170000 },
+    forro: { fuente: 'youtube', ref: 'fffffffffff', titulo: 'hola forro', artista: 'Z', duracionMs: 1000 },
+  };
+  const log = []; let fallaTocar = null;
+  const fuentes = {
+    buscar: async (t) => canciones[t] || null,
+    tocar: async (dev, x) => { log.push(`tocar ${x.uri || x.lista}`); if (fallaTocar) throw Object.assign(new Error('Spotify: ' + fallaTocar), { status: fallaTocar, tipo: fallaTocar >= 500 ? 'reintentar' : fallaTocar === 404 ? 'sinDispositivo' : 'cancion' }); },
+    estado: () => ({ spotify: { conectado: true }, youtube: { conClave: true } }), setClaveYoutube() {}, tokenSpotify: async () => 't',
+  };
+  const enviados = [];
+  const twitch = { chatOk: true, sendChat: async (t) => enviados.push(t), nivelSub: async () => 0 };
+  const m = crearMusica({ store: { data: { secrets: {} }, save() {} }, twitch, broadcast: (t, p) => log.push(`orden ${p.orden?.accion || '-'}`), censurar: (t) => t.replace(/forro/g, '…'), toUsd: (n) => n / 1000, fuentes });
+  const r = {}; m.rutas({ get: (ruta, fn) => (r['GET ' + ruta] = fn), post: (ruta, fn) => (r[ruta] = fn) }, (f) => f);
+  const rep = (d) => r['/api/musica/reproductor']({ body: d });
+  const pub = () => m.publico();
+  r['/api/musica/config']({ body: { on: true, bloqueados: ['bloqueada'] } });
+  await rep({ evento: 'listo', deviceId: 'dev1' });
+  await m.alChat(mensaje('ana', '!sr a'));
+  const iReprod = log.indexOf('orden reproducir'), iTocar = log.indexOf('tocar spotify:track:a');
+  assert.ok(iReprod >= 0 && iReprod < iTocar, 'el reproductor recibe la orden ANTES de que Spotify empiece (no la pausa por error)');
+  await m.alChat(mensaje('beto', '!sr b')); await m.alChat(mensaje('caro', '!sr c'));
+  // pedidos pagados: entran antes que los gratis, en orden de llegada
+  m.alAporte({ source: 'bits', amount: 600, user: 'Bitero' }, { message: 'Cheer500 !sr pagada' }); await esperar(10);
+  m.alAporte({ source: 'mercadopago', amount: 5000, currency: 'ARS', user: 'Donador' }, { message: 'aguante !sr pagada2' }); await esperar(10);
+  m.alAporte({ source: 'bits', amount: 100, user: 'Poquito' }, { message: 'Cheer100 !sr c' }); await esperar(10); // no llega al mínimo: no es pedido
+  assert.deepStrictEqual(pub().cola.map((x) => x.titulo), ['Pagada', 'Pagada2', 'B', 'C']);
+  assert.match(enviados.find((t) => t.includes('Bitero')), /pedido prioritario \(600 bits\) en el puesto #1/);
+  m.alAporte({ source: 'bits', amount: 900, user: 'Otro' }, { message: '!sr mala' }); await esperar(10);
+  // la que suena termina igual; después va la pagada
+  await rep({ evento: 'termino', id: pub().actual.id });
+  assert.strictEqual(pub().actual.titulo, 'Pagada');
+  // reproductor cerrado: la siguiente espera (no se pierde ni se anuncia)
+  await rep({ evento: 'cerrado' });
+  const chatAntes = enviados.length;
+  await rep({ evento: 'termino', id: pub().actual.id });
+  assert.strictEqual(pub().actual.titulo, 'Pagada2'); assert.strictEqual(pub().esperando, 'reproductor');
+  assert.strictEqual(pub().sonando, null, 'el overlay no muestra una canción que nadie escucha');
+  assert.strictEqual(enviados.length, chatAntes, 'sin anunciar una canción que nadie escucha');
+  await rep({ evento: 'listo', deviceId: 'dev2' });
+  assert.strictEqual(pub().esperando, null);
+  // Spotify caído (503): la canción espera, no se tira la cola
+  await rep({ evento: 'termino', id: pub().actual.id }); // → B (youtube)
+  fallaTocar = 503;
+  await rep({ evento: 'termino', id: pub().actual.id }); // → C (spotify) no puede
+  assert.strictEqual(pub().actual.titulo, 'C'); assert.strictEqual(pub().esperando, 'reintentar');
+  fallaTocar = null;
+  // un !skip tardío (retraso del chat) no salta la canción que acaba de empezar
+  await rep({ evento: 'listo', deviceId: 'dev2' });
+  await m.alChat(mensaje('caro', '!skip'));
+  assert.strictEqual(pub().actual.titulo, 'C');
+  // lista de fondo: con la cola vacía suena la lista; un pedido la corta
+  r['/api/musica/config']({ body: { fondo: { on: true, link: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M' } } });
+  await rep({ evento: 'termino', id: pub().actual.id });
+  assert.strictEqual(pub().modo, 'fondo');
+  assert.ok(log.includes('tocar spotify:playlist:37i9dQZF1DXcBWIGoYBM5M'));
+  await rep({ evento: 'fondoPista', titulo: 'Tema de fondo', artista: 'Alguien' });
+  assert.strictEqual(pub().sonando.titulo, 'Tema de fondo'); assert.strictEqual(pub().sonando.tipo, 'fondo');
+  await m.alChat(mensaje('dani', '!sr forro'));
+  assert.strictEqual(pub().modo, 'cola'); assert.strictEqual(pub().actual.titulo, 'hola forro');
+  assert.ok(enviados.some((t) => t.includes('hola …')) && !enviados.some((t) => t.includes('hola forro')), 'el título se filtra antes de repetirlo');
+  // la lista de fondo en pausa: un pedido igual suena (no queda trabado detrás de la lista)
+  await rep({ evento: 'termino', id: pub().actual.id });
+  assert.strictEqual(pub().modo, 'fondo');
+  const iFondo = log.lastIndexOf('orden fondo'), iTocaLista = log.lastIndexOf('tocar spotify:playlist:37i9dQZF1DXcBWIGoYBM5M');
+  assert.ok(iFondo < iTocaLista, 'el reproductor sabe que viene la lista ANTES de que Spotify la empiece');
+  await r['/api/musica/pausa']({ body: { pausar: true } });
+  await m.alChat(mensaje('eli', '!sr b'));
+  assert.strictEqual(pub().modo, 'cola'); assert.strictEqual(pub().actual.titulo, 'B'); assert.strictEqual(pub().pausado, false);
+  // pagados: no los frena la cola llena ni la duración; si la canción ya estaba gratis, pasa a prioridad
+  r['/api/musica/config']({ body: { maxCola: 1 } });
+  await m.alChat(mensaje('fede', '!sr a'));
+  m.alAporte({ source: 'bits', amount: 600, user: 'Rico', login: 'rico' }, { message: 'Cheer600 !sr larga' }); await esperar(20);
+  assert.ok(pub().cola.some((x) => x.titulo === 'Larga' && x.pago), 'el pagado entra aunque la cola esté llena y dure más del máximo');
+  m.alAporte({ source: 'bits', amount: 600, user: 'Rica', login: 'rica' }, { message: 'Cheer600 !sr a' }); await esperar(20);
+  const a2 = pub().cola.find((x) => x.titulo === 'A');
+  assert.ok(a2.pago && a2.pidio === 'Rica' && pub().cola.filter((x) => x.titulo === 'A').length === 1, 'la gratis pasa a prioridad, sin duplicarse');
+  // "Blink182" no se rompe al quitar los "Cheer100"
+  r['/api/musica/config']({ body: { maxCola: 30 } });
+  m.alAporte({ source: 'bits', amount: 600, user: 'Fan' }, { message: 'Cheer600 !sr Blink182 all the small things' }); await esperar(20);
+  assert.ok(pub().cola.some((x) => x.titulo === 'All The Small Things'));
+  // menos del mínimo: se le avisa el mínimo; las pruebas del panel no escriben en el chat
+  const antesMin = enviados.length;
+  m.alAporte({ source: 'bits', amount: 50, user: 'Chico' }, { message: 'Cheer50 !sr b' }); await esperar(10);
+  assert.match(enviados.at(-1), /desde 500 bits/); assert.strictEqual(enviados.length, antesMin + 1);
+  m.alAporte({ source: 'bits', amount: 600, user: 'Prueba', test: true }, { message: '!sr c' }); await esperar(10);
+  assert.strictEqual(enviados.length, antesMin + 1, 'una prueba no anuncia en el chat');
+  // pedido pagado que no se pudo agregar: queda para el panel
+  const info = await new Promise((ok) => r['GET /api/musica']({}, { json: ok }));
+  assert.strictEqual(info.fallidos[0].quien, 'Otro'); assert.match(info.fallidos[0].motivo, /bloqueada/);
+  // apagado: no responde
+  r['/api/musica/config']({ body: { on: false } });
+  const n = enviados.length; await m.alChat(mensaje('eli', '!sr a'));
+  assert.strictEqual(enviados.length, n);
+});
+
+test('música (casos borde): pausa sin nada sonando, corte de Spotify, Spotify trabado y reintento', async () => {
+  limpiarDatos();
+  const { crearMusica } = require('../src/musica');
+  const canciones = {
+    s1: { fuente: 'spotify', ref: 'spotify:track:1', titulo: 'S1', artista: 'X', duracionMs: 200000 },
+    s2: { fuente: 'spotify', ref: 'spotify:track:2', titulo: 'S2', artista: 'X', duracionMs: 200000 },
+    y1: { fuente: 'youtube', ref: 'yyyyyyyyyy1', titulo: 'Y1', artista: 'Y', duracionMs: 180000 },
+  };
+  const log = []; let falla = null;
+  const fuentes = {
+    buscar: async (t) => canciones[t] || null,
+    tocar: async (dev, x) => { log.push(`tocar ${x.uri || x.lista} @${Math.round((x.posicionMs || 0) / 1000)}`); if (falla) throw Object.assign(new Error('Spotify'), { tipo: falla }); },
+    estado: () => ({ spotify: { conectado: true }, youtube: { conClave: true } }), setClaveYoutube() {}, tokenSpotify: async () => 't',
+  };
+  const m = crearMusica({ store: { data: { secrets: {} }, save() {} }, twitch: { chatOk: false }, broadcast: () => {}, fuentes });
+  const r = {}; m.rutas({ get: (ruta, fn) => (r['GET ' + ruta] = fn), post: (ruta, fn) => (r[ruta] = fn) }, (f) => f);
+  const rep = (d) => r['/api/musica/reproductor']({ body: d });
+  const pub = () => m.publico();
+  r['/api/musica/config']({ body: { on: true } });
+  await rep({ evento: 'listo', deviceId: 'dev' });
+  // pausar sin nada sonando no deja el reloj trabado: el pedido suena igual
+  await r['/api/musica/pausa']({ body: { pausar: true } });
+  assert.strictEqual(pub().pausado, false, 'no hay nada que pausar');
+  await m.alChat(mensaje('ana', '!sr s1'));
+  assert.strictEqual(pub().sonando?.titulo, 'S1');
+  // el reproductor web de Spotify se corta y vuelve a mitad de canción: la canción sigue (no queda muda)
+  await rep({ evento: 'empezo', id: pub().actual.id, posicionMs: 0, duracionMs: 200000 });
+  const antes = log.length;
+  await rep({ evento: 'sinSpotify' });
+  await rep({ evento: 'reconectado', deviceId: 'dev2' });
+  assert.ok(log.length > antes && log.at(-1).startsWith('tocar spotify:track:1'), 'se la vuelve a pedir a Spotify en el reproductor nuevo');
+  // Spotify sin encontrar el reproductor (404): la canción espera; un pedido de YouTube suena mientras tanto
+  falla = 'sinDispositivo';
+  await m.alChat(mensaje('beto', '!sr s2'));
+  await rep({ evento: 'termino', id: pub().actual.id });
+  assert.strictEqual(pub().actual.titulo, 'S2'); assert.strictEqual(pub().esperando, 'dispositivo');
+  await m.alChat(mensaje('caro', '!sr y1'));
+  assert.strictEqual(pub().sonando?.titulo, 'Y1', 'YouTube no queda atrás de una de Spotify trabada');
+  assert.strictEqual(pub().cola[0].titulo, 'S2', 'la de Spotify sigue primera en la cola');
+  // el reproductor sigue conectado (su señal de vida trae el dispositivo): Spotify se retoma solo
+  falla = null;
+  await rep({ evento: 'termino', id: pub().actual.id });
+  assert.strictEqual(pub().esperando, 'dispositivo');
+  await r['/api/musica/reproductor']({ body: { evento: 'latido', deviceId: 'dev2' } });
+  await esperar(20);
+  assert.strictEqual(pub().sonando?.titulo, 'S2');
+  // Spotify tardó (sin respuesta) pero la canción empezó igual: deja de esperar y no la reinicia
+  r['/api/musica/vaciar']({});
+  falla = 'reintentar';
+  await rep({ evento: 'termino', id: pub().actual.id });
+  await m.alChat(mensaje('dani', '!sr s1'));
+  assert.strictEqual(pub().esperando, 'reintentar');
+  await rep({ evento: 'empezo', id: pub().actual.id, posicionMs: 5000, duracionMs: 200000 });
+  assert.strictEqual(pub().esperando, null); assert.strictEqual(pub().sonando?.titulo, 'S1');
+});
+
+test('voz: no lee el "!sr canción" de un mensaje (es un pedido de música)', async () => {
+  limpiarDatos();
+  const dichos = [];
+  const v = require('../src/voz').crearVoz({ twitch: {}, broadcast: (t, p) => dichos.push(p), toUsd: () => 1, censurar: (t) => t });
+  await v.setConfig({ on: true });
+  v.alAporte({ source: 'bits', amount: 600, user: 'Bitero' }, { message: 'Cheer600 grande el stream !sr despacito' });
+  await esperar(30);
+  assert.deepStrictEqual(dichos.map((d) => d.texto), ['grande el stream']);
+});
+
+test('música: después de reiniciar el programa, el latido del reproductor abierto retoma la canción', async () => {
+  limpiarDatos();
+  const { crearMusica } = require('../src/musica');
+  const fuentes = {
+    buscar: async () => ({ fuente: 'youtube', ref: 'aaaaaaaaaaa', titulo: 'A', artista: 'X', duracionMs: 200000 }),
+    tocar: async () => {}, estado: () => ({ spotify: { conectado: false }, youtube: { conClave: true } }), setClaveYoutube() {}, tokenSpotify: async () => 't',
+  };
+  const abrir = (log) => {
+    const m = crearMusica({ store: { data: { secrets: {} }, save() {} }, twitch: { chatOk: true, sendChat: async () => {}, nivelSub: async () => 0 }, broadcast: (t, p) => log.push(p.orden?.accion || '-'), censurar: (t) => t, toUsd: (n) => n, fuentes });
+    const r = {}; m.rutas({ get: (ruta, fn) => (r['GET ' + ruta] = fn), post: (ruta, fn) => (r[ruta] = fn) }, (f) => f);
+    return { m, r, rep: (d) => r['/api/musica/reproductor']({ body: d }) };
+  };
+  const antes = abrir([]);
+  antes.r['/api/musica/config']({ body: { on: true } });
+  await antes.rep({ evento: 'listo' });
+  await antes.m.alChat(mensaje('ana', '!sr a'));
+  antes.m.saveNow?.();
+  const log = [], despues = abrir(log); // el programa se reinició; la ventana Reproductor siguió abierta
+  await despues.rep({ evento: 'latido' });
+  assert.ok(log.includes('reproducir'), 'el latido vuelve a mandar la canción al reproductor');
+  assert.strictEqual(despues.m.publico().modo, 'cola');
+});

@@ -39,6 +39,16 @@ Medidas tomadas de tu stream: la columna izquierda pegada al borde (metas arriba
 | Meta de la lata | `http://127.0.0.1:3560/metacola` | 1920 × 1080 | 0, 0 |
 | Lluvia de latas y botellas | `http://127.0.0.1:3560/lluvia` | 1920 × 1080 | 0, 0 |
 
+**🎵 Pedidos de música (desde la 1.4.0)** — apagado; se prende en su panel:
+- En el chat: `!sr` canción o link (Spotify o YouTube) · `!cancion` · `!cola` · `!quitar` · `!skip` (mods o quien la pidió).
+- Búsqueda exacta: mejor `!sr artista - canción`. Solo pone esa canción (no otra del mismo artista, ni remix/en vivo si no lo piden); si no la encuentra, avisa en el chat y no pone nada.
+- Spotify: conecta tu cuenta Premium desde el panel (crea una app gratis en developer.spotify.com, el panel te guía). No hace falta la app de Spotify.
+- La música suena en la ventana **Reproductor** del programa, en Chrome o Edge (el navegador de OBS no puede abrir el audio protegido de Spotify). En OBS: "Captura de audio de aplicación" de ese navegador. El overlay `/musica` (700 × 160) muestra lo que suena.
+- YouTube: con links funciona solo; para buscar por nombre, una clave gratuita de Google (el panel explica cómo).
+- Para que la música no quede en los VODs: pista de VOD de Twitch en OBS (pasos en el panel).
+- 💎 Pedidos pagados: `!sr canción` en el mensaje de los bits o de una donación (desde el monto que elijas en el panel) entra con prioridad: después de la que suena y de otros pagados, antes que los gratis.
+- 🎲 Lista de fondo (opcional): si no hay pedidos suena una playlist tuya en orden aleatorio; un pedido la corta y suena primero.
+
 **Nuevos módulos (desde la 1.3.0)** — todos vienen apagados; se prenden en su panel del menú:
 - 🔊 **Texto a voz** (`/voz`, 900 × 200, con "Controlar el audio a través de OBS"): lee el mensaje de los bits y de las donaciones desde el monto que elijas (bits, pesos o dólares). Opcional: recompensa de puntos del canal. Usa las voces de Windows (Configuración → Hora e idioma → Voz para agregar voces en español).
 - 🎡 **Sorteos** (`/ruleta`, 800 × 800): se abre desde el panel, se entra con `!sorteo` y la ruleta elige al ganador. Chances: sin sub 1 · nivel 1 1 · nivel 2 2 · nivel 3 3 (editables).

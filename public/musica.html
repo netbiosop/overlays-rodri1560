@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sonando ahora · overlay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="/burbujas.css">
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+  #wrap{width:700px;height:160px;padding:14px;box-sizing:border-box}
+  .card{display:flex;gap:16px;align-items:center;height:100%;padding:14px 18px;box-sizing:border-box;border-radius:18px;background:rgba(27,20,17,.92);border:2px solid #e31b23;
+    box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 24px rgba(227,27,35,.35);color:#fff;opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s}
+  .card.on{opacity:1;transform:none}
+  img{width:104px;height:104px;border-radius:12px;object-fit:cover;flex:none;background:#7a2611 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='17' font-size='14' text-anchor='middle'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E") center/60% no-repeat}
+  img.sin{content:''}
+  .txt{min-width:0;flex:1}
+  .eti{font-weight:800;font-size:13px;letter-spacing:1px;color:#ff4d55;text-transform:uppercase}
+  .tit{font:400 36px/1.05 'Bebas Neue',sans-serif;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .art{font-weight:700;font-size:17px;color:#f3e6cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pid{font-weight:700;font-size:13px;color:#e9b9a0;margin-top:2px;min-height:16px}
+  .barra{height:8px;border-radius:9px;background:rgba(243,230,204,.12);margin-top:8px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0;border-radius:9px}
+</style>
+</head>
+<body>
+<div id="wrap"><div class="card" id="card"><img id="img" alt=""><div class="txt"><div class="eti" id="eti">🎵 Sonando</div><div class="tit" id="tit"></div><div class="art" id="art"></div><div class="pid" id="pid"></div><div class="barra"><i id="bar" class="m-burbujas"></i></div></div></div></div>
+<script src="/vivo.js"></script>
+<script src="/latido.js"></script>
+<script src="/ajustar.js"></script>
+<script>
+// Muestra lo que suena (pedidos de música). Se esconde solo cuando no suena nada.
+ajustarAlTamano(document.getElementById('wrap'), parseFloat(new URLSearchParams(location.search).get('escala')));
+let estado = null, desfase = 0;
+const $ = (id) => document.getElementById(id);
+function pintar(s) {
+  estado = s; desfase = Date.now() - (s.ahora || Date.now()); // diferencia entre el reloj de la PC y el del navegador
+  // un pedido que suena, o la lista de fondo (cuando el reproductor avisa qué tema es)
+  const x = s.sonando, a = x?.tipo === 'pedido' ? x : null, f = x?.tipo === 'fondo' ? x : null;
+  $('card').classList.toggle('on', !!x);
+  if (!x) return;
+  $('img').classList.toggle('sin', !x.portada); if (x.portada) $('img').src = x.portada; else $('img').removeAttribute('src');
+  $('tit').textContent = x.titulo; $('art').textContent = x.artista;
+  $('pid').textContent = a ? (a.dueno ? '' : `Pedida por ${a.pidio}${a.pago ? ' 💎' : ''}`) : 'Pide la tuya con !sr';
+  $('eti').textContent = s.pausado ? '⏸ En pausa' : f ? '🎲 Lista aleatoria' : a.fuente === 'youtube' ? '▶ Sonando · YouTube' : '🎵 Sonando · Spotify';
+}
+setInterval(() => {
+  const a = estado?.sonando?.tipo === 'pedido' ? estado.sonando : null;
+  if (!a || !a.duracionMs) { $('bar').style.width = '0'; return; }
+  const ahora = (a.pausadoEn || Date.now() - desfase) - a.inicio;
+  $('bar').style.width = Math.max(0, Math.min(100, (ahora / a.duracionMs) * 100)) + '%';
+}, 500);
+fetch('/api/musica/actual', { cache: 'no-store' }).then((r) => r.json()).then(pintar).catch(() => {});
+const es = new EventoVivo('/events?overlay=1');
+es.onmessage = (m) => { try { const { type, payload } = JSON.parse(m.data); if (type === 'musica') pintar(payload); } catch {} };
+</script>
+</body>
+</html>

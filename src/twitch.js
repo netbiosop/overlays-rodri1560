@@ -400,11 +400,11 @@ class TwitchClient {
       case 'channel.bits.use': {
         // type: 'cheer' (en el chat), 'power_up' (efectos, emotes gigantes, etc.) o 'combo'
         const how = e.type === 'power_up' ? 'Power-up' : e.type === 'combo' ? 'Combo' : null;
-        this.onContribution({ source: 'bits', id, amount: e.bits, user, kind: how, message: e.message?.text || '' });
+        this.onContribution({ source: 'bits', id, amount: e.bits, user, login: e.is_anonymous ? '' : e.user_login || '', kind: how, message: e.message?.text || '' });
         break;
       }
       case 'channel.cheer':
-        this.onContribution({ source: 'bits', id, amount: e.bits, user, message: e.message });
+        this.onContribution({ source: 'bits', id, amount: e.bits, user, login: e.is_anonymous ? '' : e.user_login || '', message: e.message });
         break;
       case 'channel.subscribe':
         // Las subs regaladas también llegan aquí una por una: se cuentan en channel.subscription.gift

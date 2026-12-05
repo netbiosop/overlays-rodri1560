@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎵 Reproductor · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#1db954}
+  body{padding:18px}
+  h1{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1px;margin:0 0 12px}
+  .grande{width:100%;padding:16px;font-size:18px;justify-content:center}
+  .tapa{display:flex;gap:14px;align-items:center;margin-top:16px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+  .tapa img{width:72px;height:72px;border-radius:10px;object-fit:cover;background:#222}
+  .tapa b{display:block;font-size:16px} .tapa small{color:var(--muted)}
+  .botones{margin-top:12px}
+  #yt{position:absolute;left:-9999px;width:320px;height:180px} /* el video no se ve: solo el audio */
+  ol{color:var(--muted);font-size:13px;padding-left:18px}
+</style>
+</head>
+<body>
+<h1>🎵 Reproductor de música</h1>
+<div class="aviso" id="aviso">Toca <b>Activar música</b> una vez para empezar (Spotify y el navegador lo piden). Después funciona solo; <b>no cierres esta ventana</b> mientras haya stream.</div>
+<button class="prim grande" id="activar">▶ Activar música</button>
+<div class="nota" id="estado"></div>
+<div class="tapa" id="tapa" hidden><img id="portada" alt=""><div><b id="titulo"></b><small id="artista"></small><br><small id="pidio"></small></div></div>
+<div class="fila botones"><button id="pausa">⏸ Pausa</button><button id="saltar">⏭ Saltar</button><a class="btn" href="/musica-panel" target="_blank">Abrir el panel</a></div>
+<h2 style="margin-top:18px">Para que se escuche en el stream</h2>
+<ol>
+  <li>En OBS: <b>＋ → Captura de audio de aplicación</b> → elige este navegador (Chrome o Edge).</li>
+  <li>Para que la música no quede en los VODs: mira la guía en el panel de música.</li>
+  <li>Esta ventana tiene que ser Chrome, Edge o Firefox: el navegador de OBS no puede abrir el audio protegido de Spotify.</li>
+</ol>
+<div id="yt"></div>
+<script src="/vivo.js"></script>
+<script src="/modulo.js"></script>
+<script>
+// Acá suena la música. El reloj decide qué toca y manda la orden; esta ventana reproduce (Spotify con su
+// reproductor web oficial, YouTube con su reproductor embebido) y le avisa al reloj cuándo empieza y termina.
+const FUENTE = { spotify: 'Spotify', youtube: 'YouTube' };
+let spotify = null, dispositivo = null, alListo = null;
+let yt = null, ytListo = false, ytVideo = '';
+let actual = null;        // el pedido que el reloj mandó tocar
+let fondo = null;         // { fuente, lista } si suena la lista de fondo
+let sonando = false, pausado = false, volumen = 60, activo = false, ultimaPos = 0, ultimaPista = '';
+const reproductor = (datos) => api('/api/musica/reproductor', 'POST', datos).catch((e) => nota('estado', e.message, 'mal'));
+const cargarScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar ' + src)); document.head.appendChild(s); });
+
+function mostrar(x, etiqueta) {
+  $('tapa').hidden = !x;
+  if (!x) return;
+  $('portada').hidden = !x.portada; if (x.portada) $('portada').src = x.portada;
+  $('titulo').textContent = x.titulo || ''; $('artista').textContent = x.artista || '';
+  $('pidio').textContent = etiqueta || (x.dueno ? '' : x.pidio ? `Pedida por ${x.pidio}${x.pago ? ' 💎' : ''}` : '');
+}
+function botonPausa() { $('pausa').textContent = pausado ? '▶ Seguir' : '⏸ Pausa'; }
+
+// ---------- YouTube ----------
+window.onYouTubeIframeAPIReady = () => {
+  yt = new YT.Player('yt', { width: 320, height: 180, playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1 }, events: {
+    onReady: () => { ytListo = true; yt.setVolume(volumen); },
+    onStateChange: (ev) => {
+      const d = yt.getVideoData?.() || {};
+      if (fondo?.fuente === 'youtube') { // lista de fondo: solo avisa qué tema suena
+        if (ev.data === YT.PlayerState.PLAYING && d.video_id && d.video_id !== ytVideo) { ytVideo = d.video_id; const p = { titulo: d.title, artista: d.author, portada: `https://i.ytimg.com/vi/${d.video_id}/mqdefault.jpg` }; mostrar(p, '🎲 Lista aleatoria'); reproductor({ evento: 'fondoPista', ...p }); }
+        return;
+      }
+      if (!actual || actual.fuente !== 'youtube') return;
+      if (ev.data === YT.PlayerState.PLAYING && !sonando) { sonando = true; reproductor({ evento: 'empezo', id: actual.id, posicionMs: Math.round(yt.getCurrentTime() * 1000), duracionMs: Math.round(yt.getDuration() * 1000), enVivo: !!d.isLive }); }
+      if (ev.data === YT.PlayerState.ENDED) { sonando = false; reproductor({ evento: 'termino', id: actual.id }); }
+    },
+    onError: (ev) => {
+      if (fondo?.fuente === 'youtube') { yt.nextVideo(); return; } // un tema de la lista que no se puede: el siguiente
+      if (actual?.fuente === 'youtube') reproductor({ evento: 'error', id: actual.id, error: { 2: 'link inválido', 5: 'error del reproductor', 100: 'el video ya no existe', 101: 'no se puede reproducir fuera de YouTube', 150: 'no se puede reproducir fuera de YouTube' }[ev.data] || 'error ' + ev.data });
+    },
+  } });
+};
+
+// ---------- Spotify ----------
+// ¿Terminó el pedido? (lo usan el aviso de Spotify y la consulta cada 2 s)
+function revisarSpotify(s) {
+  if (!s) return;
+  const uri = s.track_window?.current_track?.uri;
+  if (fondo?.fuente === 'spotify') { // lista de fondo: solo avisa qué tema suena
+    if (uri && uri !== ultimaPista) { ultimaPista = uri; const t = s.track_window.current_track; const p = { titulo: t.name, artista: (t.artists || []).map((a) => a.name).join(', '), portada: t.album?.images?.[0]?.url || '' }; mostrar(p, '🎲 Lista aleatoria'); reproductor({ evento: 'fondoPista', ...p }); }
+    return;
+  }
+  if (!actual || actual.fuente !== 'spotify') return;
+  if (!s.paused && uri === actual.ref && !sonando) { sonando = true; reproductor({ evento: 'empezo', id: actual.id, posicionMs: s.position, duracionMs: s.duration }); }
+  if (uri === actual.ref) ultimaPos = Math.max(ultimaPos, s.position || 0);
+  const otra = sonando && uri && uri !== actual.ref; // Spotify siguió solo con otra (reproducción automática)
+  const alFinal = sonando && s.paused && s.position === 0 && ((s.track_window?.previous_tracks || []).some((t) => t.uri === actual.ref) || ultimaPos > (s.duration || actual.duracionMs) - 5000);
+  if (otra || alFinal) { sonando = false; if (otra) spotify.pause(); reproductor({ evento: 'termino', id: actual.id }); }
+}
+async function prepararSpotify() {
+  await cargarScript('https://sdk.scdn.co/spotify-player.js');
+  await new Promise((r) => (window.Spotify ? r() : (window.onSpotifyWebPlaybackSDKReady = r)));
+  spotify = new Spotify.Player({ name: 'Overlays Rodri1560', volume: volumen / 100, getOAuthToken: (cb) => api('/api/musica/token').then((j) => cb(j.result)).catch((e) => nota('estado', 'Spotify: ' + e.message, 'mal')) });
+  const errores = {
+    initialization_error: 'Este navegador no puede reproducir Spotify (usa Chrome, Edge o Firefox; el navegador de OBS no sirve)',
+    authentication_error: 'Spotify rechazó la conexión: vuelve a conectar Spotify desde el panel',
+    account_error: 'Spotify necesita una cuenta Premium para reproducir acá',
+    playback_error: 'Spotify no pudo reproducir esta canción',
+  };
+  for (const [ev, txt] of Object.entries(errores)) spotify.addListener(ev, ({ message }) => { nota('estado', `${txt} (${message})`, 'mal'); if (ev === 'playback_error' && actual?.fuente === 'spotify' && !fondo) reproductor({ evento: 'error', id: actual.id, error: 'Spotify no pudo' }); });
+  spotify.addListener('player_state_changed', revisarSpotify);
+  // los avisos se registran una sola vez
+  spotify.addListener('ready', ({ device_id }) => {
+    const antes = dispositivo; dispositivo = device_id;
+    if (alListo) { alListo(device_id); alListo = null; }
+    else if (activo && device_id !== antes) { nota('estado', 'Spotify reconectado', 'ok'); reproductor({ evento: 'reconectado', deviceId: device_id }); }
+  });
+  spotify.addListener('not_ready', () => { nota('estado', 'Spotify se desconectó, reconectando…', 'warn'); dispositivo = null; if (activo) reproductor({ evento: 'sinSpotify' }); });
+}
+function conectarSpotify() {
+  return new Promise((ok) => {
+    alListo = ok;
+    spotify.connect();
+    setTimeout(() => { if (alListo) { alListo = null; ok(null); } }, 15000); // si Spotify no responde, sigue igual (YouTube funciona)
+  });
+}
+
+// ---------- Órdenes del reloj ----------
+// Un "motor" por fuente: qué hacer para tocar, poner una lista, pausar, seguir, pasar de tema o parar
+const motores = {
+  youtube: {
+    tocar(item, posMs, enPausa) {
+      motores.spotify.parar();
+      if (!ytListo) return reproductor({ evento: 'error', id: item.id, error: 'YouTube no cargó' });
+      yt.setLoop(false); yt.setShuffle(false); yt.setVolume(volumen);
+      const v = { videoId: item.ref, startSeconds: Math.floor((posMs || 0) / 1000) };
+      enPausa ? yt.cueVideoById(v) : yt.loadVideoById(v); // en pausa: queda lista sin sonar
+    },
+    lista(lista) {
+      motores.spotify.parar();
+      if (!ytListo) return;
+      yt.setVolume(volumen); (pausado ? yt.cuePlaylist : yt.loadPlaylist).call(yt, { list: lista, listType: 'playlist' });
+      // YouTube tarda un momento en cargar la lista: recién ahí se puede mezclar y elegir un tema al azar (si no está en pausa)
+      setTimeout(() => { yt.setShuffle(true); yt.setLoop(true); const n = (yt.getPlaylist?.() || []).length; if (n > 1 && !pausado) yt.playVideoAt(Math.floor(Math.random() * n)); }, 1500);
+    },
+    pausar() { if (ytListo) yt.pauseVideo(); }, seguir() { if (ytListo) yt.playVideo(); },
+    siguiente() { if (ytListo) yt.nextVideo(); }, parar() { if (ytListo) yt.stopVideo(); },
+  },
+  spotify: { // la canción o la lista la arranca el reloj en este reproductor; acá solo se acompaña
+    tocar(item) {
+      motores.youtube.parar();
+      // si Spotify ya está tocándola y su aviso llegó antes que esta orden, se revisa igual a los 2 s
+      const id = item.id;
+      setTimeout(() => { if (actual?.id === id) spotify?.getCurrentState().then(revisarSpotify).catch(() => {}); }, 2000);
+    },
+    lista() { motores.youtube.parar(); },
+    pausar() { spotify?.pause(); }, seguir() { spotify?.resume(); },
+    siguiente() { spotify?.nextTrack(); }, parar() { spotify?.pause(); },
+  },
+};
+const motor = () => motores[(fondo || actual)?.fuente];
+let ultimaVersion = 0; // número del último aviso del reloj (para ignorar un estado viejo que llegue tarde)
+
+const ORDENES = {
+  volumen() { spotify?.setVolume(volumen / 100); if (ytListo) yt.setVolume(volumen); },
+  reproducir(o, m) {
+    actual = o.item; fondo = null; sonando = false; ultimaPos = 0; pausado = !!m.pausado; botonPausa(); mostrar(actual);
+    motores[actual.fuente].tocar(actual, o.posicionMs, pausado);
+    nota('estado', `Sonando (${FUENTE[actual.fuente]})`, 'ok');
+  },
+  fondo(o, m) {
+    actual = null; sonando = false; pausado = !!m.pausado; botonPausa(); fondo = { fuente: o.fuente, lista: o.lista }; ultimaPista = ''; ytVideo = '';
+    motores[o.fuente].lista(o.lista);
+    mostrar({ titulo: 'Lista aleatoria', artista: '' }, '🎲 Hasta que pidan una canción');
+    nota('estado', `Lista de fondo (${FUENTE[o.fuente]})`, 'ok');
+  },
+  fondoSiguiente() { if (fondo) motores[fondo.fuente].siguiente(); },
+  pausa() { pausado = true; botonPausa(); motores.spotify.pausar(); motores.youtube.pausar(); },
+  seguir() { pausado = false; botonPausa(); motor()?.seguir(); },
+  parar() { motores.spotify.parar(); motores.youtube.parar(); actual = null; fondo = null; mostrar(null); nota('estado', 'No hay pedidos', ''); },
+  esperando(o, m) { pausado = !!m.pausado; botonPausa(); motores.spotify.parar(); motores.youtube.parar(); nota('estado', `La canción espera ${m.esperandoTexto || ''}`, 'warn'); },
+};
+function orden(m) {
+  volumen = m.volumen ?? volumen;
+  if (m.version) ultimaVersion = Math.max(ultimaVersion, m.version);
+  if (activo && m.orden) ORDENES[m.orden.accion]?.(m.orden, m);
+}
+// Si se perdió una orden (la conexión se cortó un momento), se pone al día con el estado del reloj
+function alDia(s) {
+  if (!activo || !s || (s.version || 0) < ultimaVersion) return; // un estado viejo que llegó tarde: no se usa
+  ultimaVersion = s.version || ultimaVersion;
+  const p = s.sonando;
+  if (p?.tipo === 'pedido' && p.id !== actual?.id) {
+    if (p.fuente === 'youtube') orden({ volumen: s.volumen, orden: { accion: 'reproducir', item: p, posicionMs: Math.max(0, (p.pausadoEn || s.ahora) - p.inicio) } });
+    else { actual = p; fondo = null; sonando = true; mostrar(actual); } // Spotify ya suena en este reproductor
+  }
+  if (s.pausado !== pausado) ORDENES[s.pausado ? 'pausa' : 'seguir']();
+}
+
+$('activar').onclick = async () => {
+  spotify?.activateElement?.(); // tiene que ir primero, dentro del clic
+  $('activar').disabled = true; nota('estado', 'Conectando…');
+  try {
+    const info = await api('/api/musica');
+    volumen = info.volumen;
+    if (spotify && !dispositivo) dispositivo = await conectarSpotify();
+    activo = true;
+    await reproductor({ evento: 'listo', deviceId: dispositivo });
+    $('activar').textContent = '✔ Música activada'; $('aviso').hidden = true;
+    nota('estado', dispositivo ? 'Listo: Spotify y YouTube' : info.spotify.conectado ? 'Spotify no respondió: solo YouTube por ahora' : 'Listo (Spotify sin conectar: solo YouTube)', dispositivo || !info.spotify.conectado ? 'ok' : 'warn');
+  } catch (e) { nota('estado', e.message, 'mal'); $('activar').disabled = false; }
+};
+$('pausa').onclick = () => api('/api/musica/pausa', 'POST', { pausar: !pausado });
+$('saltar').onclick = () => api('/api/musica/saltar', 'POST', { id: actual?.id });
+
+const vivo = new EventoVivo('/events?overlay=1');
+vivo.onmessage = (m) => { try { const { type, payload } = JSON.parse(m.data); if (type === 'musica') orden(payload); } catch {} };
+vivo.onopen = () => api('/api/musica/actual').then(alDia).catch(() => {}); // al reconectar
+// Señales de vida (el reloj responde con su estado: si se perdió una orden, se pone al día)
+setInterval(() => { if (activo) reproductor({ evento: 'latido', deviceId: dispositivo }).then((r) => alDia(r?.result)); }, 30000);
+addEventListener('beforeunload', () => { if (activo) fetch('/api/musica/reproductor', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ evento: 'cerrado' }) }); });
+// Spotify casi no avisa mientras suena: cada 2 s se le pregunta cómo va
+setInterval(() => { if (spotify && activo && (fondo?.fuente === 'spotify' || (actual?.fuente === 'spotify' && sonando))) spotify.getCurrentState().then(revisarSpotify).catch(() => {}); }, 2000);
+// Al abrir: carga YouTube y, si Spotify está conectado, su reproductor (todavía sin sonar)
+cargarScript('https://www.youtube.com/iframe_api').catch(() => nota('estado', 'No se pudo cargar YouTube', 'warn'));
+api('/api/musica').then((info) => {
+  volumen = info.volumen;
+  if (info.spotify.conectado) prepararSpotify().catch((e) => nota('estado', 'No se pudo cargar Spotify: ' + e.message, 'warn'));
+}).catch(() => {});
+</script>
+</body>
+</html>

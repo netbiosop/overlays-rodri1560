@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidos de música · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#1db954}
+  ol{margin:6px 0 0;padding-left:20px;color:var(--muted);font-size:13px} ol li{margin:4px 0} ol b{color:var(--text)}
+  .ahora{display:flex;gap:12px;align-items:center}
+  .ahora img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#222}
+  .ahora b{display:block;font-size:15px}
+  .fuente{font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(29,185,84,.18);color:#5fe08f}
+  .fuente.youtube{background:rgba(255,80,80,.18);color:#ff8a8a}
+  .estado-ok{color:var(--ok);font-weight:700} .estado-no{color:var(--warn);font-weight:700}
+  .fuente.pago{background:rgba(255,204,77,.18);color:#ffd36b}
+  .sep{margin-top:16px} .arriba{margin-top:12px}
+  .costo{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:8px}
+  .costo b{font-size:14px} .costo small{display:block;color:var(--muted);font-size:12px}
+  .costo .monto{display:flex;align-items:center;gap:6px;color:var(--muted)}
+  .parrafo{margin:0 0 8px} .crece{flex:1;min-width:0} .sin-arriba{margin-top:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎵 Pedidos de música</h1>
+  <span class="sp"></span>
+  <span class="switch" id="on"><span class="bola"></span><span>Apagado</span></span>
+</header>
+<main>
+  <section class="card">
+    <h2>Sonando</h2>
+    <div class="ahora" id="ahora"><div class="nota">No está sonando nada.</div></div>
+    <div class="fila arriba">
+      <button id="pausa">⏸ Pausa</button><button id="saltar">⏭ Saltar</button>
+      <div style="flex:1;min-width:160px"><label style="margin:0 0 4px">Volumen <span id="volTxt"></span></label><input type="range" id="volumen" min="0" max="100" class="full"></div>
+    </div>
+    <div class="fila arriba"><input id="pedir" class="crece" placeholder="Agregar: nombre, link de Spotify o de YouTube"><button class="prim" id="agregar">＋ Agregar</button></div>
+    <div class="nota" id="notaAhora"></div>
+    <h2 class="sep">Cola <span class="r" id="cuenta"></span></h2>
+    <div class="lista" id="cola"></div>
+    <div class="fila" style="margin-top:8px"><button class="sm peligro" id="vaciar">Vaciar la cola</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Reproductor <span class="r" id="repEstado"></span></h2>
+    <p class="parrafo">La música suena en una ventana aparte del programa, en <b>Chrome o Edge</b> (no hace falta la app de Spotify). Ábrela al empezar el stream, toca <b>Activar música</b> y déjala abierta.</p>
+    <button class="prim" id="abrirRep">🎵 Abrir el reproductor</button>
+    <h2 class="sep">Para que se escuche en el stream (una sola vez)</h2>
+    <ol>
+      <li>En OBS: <b>＋ → Captura de audio de aplicación</b> → <b>Ventana</b>: el navegador donde abriste el reproductor. Si usas ese mismo navegador para otras cosas con sonido, abre el reproductor en el otro (ej. Edge) para que no se mezcle.</li>
+      <li><b>Que la música no quede en los VODs:</b> OBS → Ajustes → Salida → Modo de salida <b>Avanzado</b> → pestaña Transmisión → marca <b>Pista de VOD de Twitch</b> (ej. pista 2).</li>
+      <li>OBS → <b>Propiedades de audio avanzadas</b> (el engranaje del mezclador) → en la fila de la captura de audio del reproductor, <b>desmarca la pista 2</b>. Las demás fuentes la dejan marcada.</li>
+    </ol>
+    <div class="nota">Así la música se oye en vivo pero no se graba en el VOD. En vivo el riesgo de reclamos de derechos de autor sigue existiendo.</div>
+    <h2 class="sep">Overlay "Sonando ahora"</h2>
+    <div class="url"><code>http://127.0.0.1:3560/musica</code><button class="sm" data-copiar="/musica">Copiar</button><a class="btn sm" href="/musica" target="_blank">Ver</a></div>
+    <div class="nota">Tamaño 700 × 160 (se adapta al que le pongas). Solo se ve cuando suena algo.</div>
+  </section>
+
+  <section class="card">
+    <h2>💎 Pedidos con bits o donación (prioridad)</h2>
+    <p class="parrafo">Si el mensaje de los bits o de la donación trae <code>!sr canción</code> y llega al monto, el pedido entra <b>antes que todos los gratis</b> (la que suena termina igual). Sin pasar por las reglas de "quién puede pedir" ni el límite por persona.</p>
+    <div class="costo"><input type="checkbox" id="pBitsOn"><div><b>💎 Bits</b><small>"Cheer500 !sr nombre o link"</small></div><div class="monto">desde <input type="number" id="pBitsMin" min="1"> bits</div></div>
+    <div class="costo"><input type="checkbox" id="pArsOn"><div><b>🇦🇷 Donación en pesos</b><small>Mercado Pago (mensaje de la donación)</small></div><div class="monto">desde $<input type="number" id="pArsMin" min="1" step="any"></div></div>
+    <div class="costo"><input type="checkbox" id="pUsdOn"><div><b>💵 Donación en dólares</b><small>PayPal y otras monedas</small></div><div class="monto">desde US$<input type="number" id="pUsdMin" min="0.01" step="any"></div></div>
+    <div class="nota" id="notaPagos"></div>
+    <div id="fallidosCaja" hidden>
+      <h2 class="sep">Pedidos pagados que no se pudieron agregar <button class="sm r" id="borrarFallidos">Borrar lista</button></h2>
+      <div class="lista" id="fallidos"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🎲 Lista de fondo <span class="r" id="fondoEstado"></span></h2>
+    <p class="parrafo">Cuando no hay pedidos suena esta lista en <b>orden aleatorio</b>. Apenas alguien pide una canción, la lista se corta y suena el pedido; cuando se vacía la cola, vuelve la lista.</p>
+    <label class="check"><input type="checkbox" id="fondoOn"> Usar lista de fondo</label>
+    <label>Link de una playlist (o álbum) de Spotify, o de una playlist de YouTube</label>
+    <div class="fila"><input id="fondoLink" class="crece" placeholder="https://open.spotify.com/playlist/… o https://www.youtube.com/playlist?list=…"><button class="prim" id="fondoGuardar">Guardar</button></div>
+    <div class="nota">Una playlist tuya de Spotify funciona mejor. Con YouTube no hace falta ninguna clave.</div>
+    <div class="nota" id="notaFondo"></div>
+  </section>
+
+  <section class="card">
+    <h2>Spotify <span class="r" id="spEstado"></span></h2>
+    <div id="spConectado" hidden>
+      <p class="sin-arriba">Conectado como <b id="spNombre"></b>.</p>
+      <button class="sm peligro" id="spDesconectar" style="margin-top:8px">Desconectar Spotify</button>
+    </div>
+    <div id="spPasos">
+      <ol>
+        <li>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" style="color:var(--accent)">developer.spotify.com/dashboard</a> con tu cuenta Premium y toca <b>Create app</b>.</li>
+        <li>Nombre: <b>Overlays Rodri1560</b>. En <b>Redirect URIs</b> pega: <code id="spRedirect"></code> <button class="sm" id="copiarRedirect">Copiar</button></li>
+        <li>Marca <b>Web API</b> y <b>Web Playback SDK</b>, acepta y guarda.</li>
+        <li>Copia el <b>Client ID</b> y pégalo acá:</li>
+      </ol>
+      <div class="fila" style="margin-top:8px"><input id="spClient" class="crece" placeholder="Client ID (32 letras y números)" maxlength="32"><button class="prim" id="spConectar">Conectar Spotify</button></div>
+    </div>
+    <div class="nota">Conéctalo desde esta PC (la del programa): Spotify vuelve a <code>127.0.0.1</code>.</div>
+    <div class="nota" id="notaSp"></div>
+  </section>
+
+  <section class="card">
+    <h2>YouTube <span class="r" id="ytEstado"></span></h2>
+    <p class="parrafo">Con links de YouTube funciona sin nada más. Para buscar por nombre hace falta una <b>clave gratuita</b> de Google (unas 100 búsquedas por día):</p>
+    <ol>
+      <li>Entra a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" style="color:var(--accent)">console.cloud.google.com</a>, crea un proyecto (ej. "Rodri1560") y toca <b>Habilitar</b> en <b>YouTube Data API v3</b>.</li>
+      <li>Ve a <b>Credenciales → Crear credenciales → Clave de API</b> y cópiala.</li>
+      <li>Pégala acá:</li>
+    </ol>
+    <div class="fila" style="margin-top:8px"><input id="ytKey" type="password" class="crece" placeholder="Clave de API de YouTube"><button class="prim" id="ytGuardar">Guardar</button></div>
+    <div class="nota">Se guarda solo en tu PC (no va a GitHub).</div>
+    <div class="nota" id="notaYt"></div>
+  </section>
+
+  <section class="card">
+    <h2>Reglas del chat</h2>
+    <div class="nota sin-arriba">Comandos: <code>!sr canción o link</code> · <code>!cancion</code> · <code>!cola</code> · <code>!quitar</code> (su última) · <code>!skip</code> (mods o quien la pidió)</div>
+    <div class="fila">
+      <div><label>Quién puede pedir</label><select id="quien"><option value="todos">Todos</option><option value="subs">Solo subs</option><option value="subs23">Subs nivel 2 y 3</option><option value="nadie">Nadie (solo desde acá)</option></select></div>
+      <div><label>Buscar primero en</label><select id="primero"><option value="spotify">Spotify</option><option value="youtube">YouTube</option></select></div>
+    </div>
+    <div class="fila">
+      <div><label>Canciones esperando por persona</label><input type="number" id="porPersona" min="0" max="20"></div>
+      <div><label>Duración máxima (min)</label><input type="number" id="maxMin" min="0" max="60"></div>
+      <div><label>Largo máximo de la cola</label><input type="number" id="maxCola" min="1" max="200"></div>
+    </div>
+    <label>Palabras bloqueadas en título o artista (separadas por comas)</label>
+    <input id="bloqueados" class="full" placeholder="ej: remix, nightcore">
+    <label class="check"><input type="checkbox" id="avisos"> Responder en el chat</label>
+    <div class="nota">Tú y los mods no tienen límite de canciones por persona. 0 = sin límite.</div>
+    <div class="nota" id="notaReglas"></div>
+  </section>
+</main>
+<script src="/vivo.js"></script>
+<script src="/modulo.js"></script>
+<script>
+let M = null;
+const dur = (ms) => { const s = Math.round(ms / 1000); return ms ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; };
+const accion = (ruta, body, notaId = 'notaAhora') => api('/api/musica/' + ruta, 'POST', body || {}).then((r) => { cargar(); return r; }).catch((e) => nota(notaId, e.message, 'mal'));
+const guardar = (cambios, notaId = 'notaReglas') => api('/api/musica/config', 'POST', cambios).then((r) => { M = r.result; pintar(); nota(notaId, '✔ Guardado', 'ok'); }).catch((e) => nota(notaId, e.message, 'mal'));
+const FUENTE = { spotify: 'Spotify', youtube: 'YouTube' };
+const etiquetas = (x) => `<span class="fuente ${x.fuente}">${FUENTE[x.fuente]}</span>${x.pago ? ' <span class="fuente pago">💎 prioridad</span>' : ''}`;
+const tapa = (url) => (url ? `<img src="${esc(url)}" alt="">` : '<div style="width:64px;height:64px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-size:28px">🎵</div>');
+function pintarCola(s) {
+  const a = s.actual, f = s.modo === 'fondo', p = s.sonando;
+  $('ahora').innerHTML = a ? `${tapa(a.portada)}<div><b>${esc(a.titulo)}</b><small>${esc(a.artista)} · ${etiquetas(a)}${a.dueno ? '' : ' · pedida por ' + esc(a.pidio)}</small>${s.esperando ? `<br><small class="estado-no">⏳ Esperando ${esc(s.esperandoTexto)}</small>` : ''}</div>`
+    : f ? `${tapa(p?.portada)}<div><b>${esc(p?.titulo || 'Lista aleatoria')}</b><small>${esc(p?.artista || '')} · 🎲 lista de fondo</small></div>`
+    : '<div class="nota">No está sonando nada.</div>';
+  $('pausa').textContent = s.pausado ? '▶ Seguir' : '⏸ Pausa'; $('pausa').disabled = !a && !f; $('saltar').disabled = !a && !f && !s.cola.length;
+  if (document.activeElement !== $('volumen')) { $('volumen').value = s.volumen; $('volTxt').textContent = s.volumen + '%'; }
+  $('cuenta').textContent = s.cola.length ? s.cola.length + ' esperando' : '';
+  $('cola').innerHTML = s.cola.length ? s.cola.map((x, i) => `<div class="item"><span>${i + 1}.</span><span class="sp"><b>${esc(x.titulo)}</b> <small>${esc(x.artista)} ${dur(x.duracionMs)}</small><br><small>${etiquetas(x)} ${x.dueno ? 'agregada por ti' : 'pidió ' + esc(x.pidio)}</small></span>${i ? `<button class="sm" data-subir="${x.id}" title="Pasar al primer lugar">⬆</button>` : ''}<button class="sm peligro" data-quitar="${x.id}" title="Quitar">✕</button></div>`).join('') : '<div class="nota">La cola está vacía.</div>';
+}
+function pintar() {
+  const c = M.config;
+  interruptor($('on'), c.on, 'Prendido', 'Apagado');
+  pintarCola(M);
+  for (const k of ['quien', 'primero', 'porPersona', 'maxMin', 'maxCola']) if (document.activeElement !== $(k)) $(k).value = c[k];
+  if (document.activeElement !== $('bloqueados')) $('bloqueados').value = c.bloqueados.join(', ');
+  $('avisos').checked = c.avisos;
+  $('spRedirect').textContent = M.spotify.redirect;
+  $('spConectado').hidden = !M.spotify.conectado; $('spPasos').hidden = M.spotify.conectado;
+  $('spNombre').textContent = M.spotify.nombre || '(tu cuenta)';
+  if (!$('spClient').value) $('spClient').value = M.spotify.clientId || '';
+  $('spEstado').innerHTML = M.spotify.conectado ? '<span class="estado-ok">conectado</span>' : '<span class="estado-no">sin conectar</span>';
+  $('ytEstado').innerHTML = M.youtube.conClave ? '<span class="estado-ok">búsqueda activa</span>' : '<span class="estado-no">solo links</span>';
+  const p = c.pagos;
+  for (const [k, id] of [['bits', 'pBits'], ['ars', 'pArs'], ['usd', 'pUsd']]) { $(id + 'On').checked = p[k].on; if (document.activeElement !== $(id + 'Min')) $(id + 'Min').value = p[k].min; }
+  $('fondoOn').checked = c.fondo.on; if (document.activeElement !== $('fondoLink')) $('fondoLink').value = c.fondo.link;
+  $('fondoEstado').innerHTML = c.fondo.on && c.fondo.link ? (M.modo === 'fondo' ? '<span class="estado-ok">sonando</span>' : '<span class="estado-ok">prendida</span>') : '<span class="estado-no">apagada</span>';
+  $('fallidosCaja').hidden = !M.fallidos?.length;
+  $('fallidos').innerHTML = (M.fallidos || []).map((x) => `<div class="item"><span class="sp"><b>${esc(x.quien)}</b> (${esc(x.monto)}): ${esc(x.pedido)}<br><small>${esc(x.motivo)} · ${new Date(x.at).toLocaleString('es', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></span></div>`).join('');
+  $('repEstado').innerHTML = M.reproductor ? (M.reproductorSpotify || !M.spotify.conectado ? '<span class="estado-ok">activo</span>' : '<span class="estado-no">activo, sin Spotify</span>') : '<span class="estado-no">cerrado</span>';
+}
+async function cargar() { M = await api('/api/musica'); pintar(); }
+$('on').onclick = () => guardar({ on: !M.config.on }, 'notaAhora');
+$('pausa').onclick = () => accion('pausa', { pausar: !M.pausado });
+$('saltar').onclick = () => accion('saltar', { id: M.actual?.id });
+for (const [k, id] of [['bits', 'pBits'], ['ars', 'pArs'], ['usd', 'pUsd']]) {
+  $(id + 'On').onchange = () => guardar({ pagos: { [k]: { on: $(id + 'On').checked } } }, 'notaPagos');
+  $(id + 'Min').onchange = () => guardar({ pagos: { [k]: { min: $(id + 'Min').value } } }, 'notaPagos');
+}
+$('fondoOn').onchange = () => guardar({ fondo: { on: $('fondoOn').checked } }, 'notaFondo');
+$('fondoGuardar').onclick = () => guardar({ fondo: { link: $('fondoLink').value } }, 'notaFondo');
+$('borrarFallidos').onclick = () => accion('fallidos/borrar', {}, 'notaPagos');
+$('volumen').oninput = () => ($('volTxt').textContent = $('volumen').value + '%');
+$('volumen').onchange = () => guardar({ volumen: $('volumen').value }, 'notaAhora');
+$('agregar').onclick = async () => {
+  const t = $('pedir').value.trim(); if (!t) return;
+  nota('notaAhora', 'Buscando…');
+  const r = await accion('pedir', { texto: t });
+  if (r) { $('pedir').value = ''; nota('notaAhora', `✔ ${r.result.item.titulo}`, 'ok'); }
+};
+$('pedir').onkeydown = (e) => { if (e.key === 'Enter') $('agregar').click(); };
+$('vaciar').onclick = () => { if (confirm('¿Vaciar toda la cola?')) accion('vaciar'); };
+$('cola').onclick = (e) => {
+  const q = e.target.closest('[data-quitar]'), s = e.target.closest('[data-subir]');
+  if (q) accion('quitar', { id: q.dataset.quitar });
+  if (s) accion('subir', { id: s.dataset.subir });
+};
+$('abrirRep').onclick = () => window.open('/musica-reproductor', 'reproductor-musica', 'width=520,height=700');
+$('copiarRedirect').onclick = () => navigator.clipboard?.writeText($('spRedirect').textContent).then(() => nota('notaSp', '✔ Copiada', 'ok'));
+$('spConectar').onclick = async () => {
+  try { const url = (await api('/api/musica/spotify/conectar', 'POST', { clientId: $('spClient').value })).result; location.href = url; }
+  catch (e) { nota('notaSp', e.message, 'mal'); }
+};
+$('spDesconectar').onclick = () => { if (confirm('¿Desconectar Spotify?')) accion('spotify/desconectar', {}, 'notaSp'); };
+$('ytGuardar').onclick = () => guardar({ youtubeKey: $('ytKey').value }, 'notaYt').then(() => ($('ytKey').value = ''));
+for (const k of ['quien', 'primero', 'porPersona', 'maxMin', 'maxCola']) $(k).onchange = () => guardar({ [k]: $(k).value });
+$('bloqueados').onchange = () => guardar({ bloqueados: $('bloqueados').value.split(',') });
+$('avisos').onchange = () => guardar({ avisos: $('avisos').checked });
+escucharVivo((t, p) => { if (t === 'musica' && M) { Object.assign(M, p); pintarCola(M); } });
+setInterval(() => api('/api/musica').then((j) => { const foco = document.activeElement?.closest('section'); M = j; foco ? pintarCola(M) : pintar(); }).catch(() => {}), 15000);
+cargar().catch((e) => nota('notaAhora', e.message, 'mal'));
+</script>
+</body>
+</html>
