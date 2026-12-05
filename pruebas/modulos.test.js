@@ -521,3 +521,10 @@ test('música: después de reiniciar el programa, el latido del reproductor abie
   assert.ok(log.includes('reproducir'), 'el latido vuelve a mandar la canción al reproductor');
   assert.strictEqual(despues.m.publico().modo, 'cola');
 });
+
+test('copia en GitHub: sube créditos y sorteos; nunca discord, multichat ni música', () => {
+  const { archivosDatos } = require('../src/modulos');
+  const github = archivosDatos({ soloGithub: true });
+  for (const f of ['subaton.json', 'podio.json', 'metacola.json', 'creditos.json', 'sorteos.json']) assert.ok(github.includes(f), f);
+  for (const f of ['discord.json', 'multichat.json', 'musica.json']) assert.ok(!github.includes(f), f);
+});
