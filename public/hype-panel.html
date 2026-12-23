@@ -224,6 +224,7 @@ $('cSel').onchange = async ()=>{ await api('/api/hype/config','POST',{ cancion: 
 $('cMedir').onclick = async ()=>{ await api('/api/hype/config','POST',{ cancion: { remedir: true } }).catch(()=>{}); cargar(); };
 $('cFile').onchange = async ()=>{
   const f = $('cFile').files[0]; if (!f) return;
+  if (f.size > 40 * 1048576) { $('cFile').value = ''; $('cancionEstado').innerHTML = `⚠️ <b>${esc(f.name)}</b> pesa más de 40 MB (prueba con un .mp3)`; return; }
   $('cancionEstado').innerHTML = `⬆️ Subiendo <b>${esc(f.name)}</b>…`;
   try {
     const r = await fetch('/api/hype/subir', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-nombre': encodeURIComponent(f.name) }, body: f });

@@ -5,6 +5,8 @@
 //  • Modo liviano (Podio y Metas → "Animaciones de fondo" apagado): en Metas, Top general, Podio y Reyes
 //    frena las animaciones que se repiten sin fin (brillos, rayas, rebotes). Las que pasan una vez (un aporte nuevo) siguen.
 //    En una fuente de OBS se puede forzar con ?animado=1 o ?liviano=1 al final de la dirección.
+//  • Tema de temporada (inicio → 🎨 Estilo de los overlays): carga temas.js/.css y cambia en vivo (Navidad, Año Nuevo).
+//    En una fuente se puede forzar con ?tema=navidad, ?tema=anionuevo o ?tema=ninguno.
 (() => {
   if (window.__latido) return; window.__latido = true;
   const pagina = location.pathname.replace(/\.html$/, '') || '/';
@@ -38,15 +40,33 @@
   if (CON_LIVIANO.includes(pagina)) {
     document.addEventListener('animationstart', () => { if (liviano) for (const a of document.getAnimations()) if (!frenadas.has(a)) frenar(a); }, true);
     if (forzado !== null) aplicarLiviano(forzado);
-    fetch('/api/estilo', { cache: 'no-store' }).then((r) => r.json()).then((j) => aplicarLiviano(!j.animado)).catch(() => aplicarLiviano(true));
   }
+
+  // ---------- Tema de temporada (navidad / anionuevo) ----------
+  // ?tema=navidad|anionuevo|ninguno fuerza el de esta fuente (?navidad=1 / =0 sigue andando, de la 2.27)
+  const TEMAS = ['ninguno', 'navidad', 'anionuevo'];
+  const temaForzado = TEMAS.includes(q.get('tema')) ? q.get('tema') : q.has('navidad') ? (q.get('navidad') !== '0' ? 'navidad' : 'ninguno') : null;
+  let cargandoTema = null, ultimoTema = 'ninguno';
+  function aplicarTema(tema) {
+    ultimoTema = temaForzado ?? tema ?? 'ninguno';
+    if (window.Tema) return window.Tema.set(ultimoTema);
+    if (ultimoTema === 'ninguno' || cargandoTema) return; // sin tema no se carga nada
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/temas.css'; document.head.appendChild(css);
+    cargandoTema = new Promise((listo, falla) => { const s = document.createElement('script'); s.src = '/temas.js'; s.onload = listo; s.onerror = falla; document.head.appendChild(s); });
+    cargandoTema.then(() => window.Tema && window.Tema.set(ultimoTema), () => { cargandoTema = null; }); // si falló, el próximo aviso lo reintenta
+  }
+  const aplicarEstilo = (j) => {
+    if (CON_LIVIANO.includes(pagina)) aplicarLiviano(!j.animado);
+    aplicarTema(j.tema);
+  };
+  fetch('/api/estilo', { cache: 'no-store' }).then((r) => r.json()).then(aplicarEstilo).catch(() => { if (CON_LIVIANO.includes(pagina)) aplicarLiviano(true); aplicarTema('ninguno'); });
 
   try {
     new (window.EventoVivo || EventSource)('/events?overlay=1').onmessage = (ev) => {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       const p = m.payload || {};
       if (m.type === 'debug-revisar') responder();
-      else if (m.type === 'estilo' && CON_LIVIANO.includes(pagina)) aplicarLiviano(!p.animado);
+      else if (m.type === 'estilo') aplicarEstilo(p);
       else if (m.type === 'recargar' && (!p.pagina || p.pagina === pagina)) responder('recargado desde el panel 🩺 Debug').finally(() => setTimeout(() => location.reload(), 300));
     };
   } catch {}

@@ -23,7 +23,10 @@ const MODULOS = [
     color: '#f3e6cc',
     desc: 'El reloj, multiplicadores, tiempo que suma cada cosa, sonidos del overlay, historial y pruebas.',
     panel: '/panel',
-    overlays: [{ nombre: 'Reloj (alineado a la izquierda)', url: '/overlay?align=left&pops=right', tam: '900 × 150' }],
+    overlays: [
+      { nombre: 'Reloj (alineado a la izquierda)', url: '/overlay?align=left&pops=right', tam: '900 × 150' },
+      { nombre: '🎆 Cuenta regresiva a Año Nuevo (pantalla completa; ?prueba=20 para probarla)', url: '/cuenta-regresiva', tam: '1920 × 1080' },
+    ],
   },
   {
     id: 'metacola',
@@ -77,7 +80,7 @@ const MODULOS = [
   },
   {
     id: 'hype',
-    archivo: 'hype.json', eventos: ['hype'], abiertas: ['/api/hype', '/hype-analisis.js'],
+    archivo: 'hype.json', eventos: ['hype'], abiertas: ['/api/hype', '/hype-analisis.js', '/hype-temas.js', '/temas-3d.js'],
     nombre: 'Camión del hype',
     icono: '🚚',
     color: '#ff7a1a',

@@ -71,7 +71,7 @@ function lata(){
   dib.beginPath(); dib.ellipse(R * .18, -h, R * .16, R * .06, 0, 0, Math.PI * 2); dib.fillStyle = '#8d9399'; dib.fill();
   cinta(dib, w, R * .02, R * .2);
   dib.save(); dib.globalAlpha = .35; dib.fillStyle = '#fff'; dib.fillRect(-w * .62, -h + R * .3, R * .12, h * 2 - R * .55); dib.restore();
-  return { hoja, alto: h / R + .04 };
+  return { hoja, alto: h / R + .04, gorro: { ancho: R * 1.05, arriba: -h } };
 }
 function botella(){
   const { hoja, dib } = lienzo(), cuerpo = R * .44, cuello = R * .17, abajo = R * 1.28, hombro = -R * .2, boca = -R * 1.12;
@@ -98,7 +98,7 @@ function botella(){
   dib.restore();
   rectRedondo(dib, -cuello * 1.15, boca - R * .16, cuello * 2.3, R * .2, R * .04);
   dib.fillStyle = ROJO[1]; dib.fill(); dib.strokeStyle = VINO; dib.stroke();
-  return { hoja, alto: abajo / R + .04 };
+  return { hoja, alto: abajo / R + .04, gorro: { ancho: R * .62, arriba: boca - R * .16 } };
 }
 // latas = Mercado Pago, botellas = PayPal (el programa manda el tipo en cada aporte)
 const FORMAS = { latas: lata(), botellas: botella() };
@@ -151,12 +151,19 @@ function paso(){
   for (const p of piezas) if (Math.abs(p.vy) < .8 && Math.abs(p.vx) < .8){ p.a *= .9; p.va *= .7; }
   piezas = piezas.filter(p => p.alfa > 0);
 }
+// 🎄 gorrito de Santa o 🎆 de fiesta según el tema (temas.js); el ala del dibujo va del 6 % al 66 % del ancho
+const gorrito = () => window.Tema && window.Tema.gorro && window.Tema.gorro.complete && window.Tema.gorro;
+// cambiar el tema redibuja las que ya están quietas (si el gorrito todavía carga, cuando termine)
+window.addEventListener('tema', () => { dibujar(); window.Tema?.gorro?.decode?.().then(dibujar, () => {}); });
 function dibujar(){
   ctx.clearRect(0, 0, W, H);
+  const gorro = gorrito();
   for (const p of piezas){
-    const hoja = FORMAS[p.c].hoja, k = (p.r * LADO) / hoja.width;
+    const forma = FORMAS[p.c], hoja = forma.hoja, k = (p.r * LADO) / hoja.width;
     ctx.save(); ctx.globalAlpha = Math.max(0, p.alfa); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(p.f * k, k);
-    ctx.drawImage(hoja, -hoja.width / 2, -hoja.height / 2); ctx.restore();
+    ctx.drawImage(hoja, -hoja.width / 2, -hoja.height / 2);
+    if (gorro) { const w = forma.gorro.ancho, h = w * .9; ctx.drawImage(gorro, -w * .36, forma.gorro.arriba - h * .8, w, h); }
+    ctx.restore();
   }
 }
 // El bucle corre solo mientras hay latas o botellas moviéndose: quietas o sin piezas, no gasta nada (despierta con despertar())

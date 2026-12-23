@@ -21,6 +21,9 @@
   .costo b{font-size:14px} .costo small{display:block;color:var(--muted);font-size:12px}
   .costo .monto{display:flex;align-items:center;gap:6px;color:var(--muted)}
   .parrafo{margin:0 0 8px} .crece{flex:1;min-width:0} .sin-arriba{margin-top:0}
+  details.ayuda{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 12px}
+  details.ayuda summary{cursor:pointer;font-weight:700;font-size:14px}
+  details.ayuda[open] summary{margin-bottom:6px} details.ayuda .parrafo{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -35,7 +38,7 @@
     <div class="ahora" id="ahora"><div class="nota">No está sonando nada.</div></div>
     <div class="fila arriba">
       <button id="pausa">⏸ Pausa</button><button id="saltar">⏭ Saltar</button>
-      <div style="flex:1;min-width:160px"><label style="margin:0 0 4px">Volumen <span id="volTxt"></span></label><input type="range" id="volumen" min="0" max="100" class="full"></div>
+      <div style="flex:1;min-width:160px"><label style="margin:0 0 4px" title="Para bajarlo solo para ti: mira «🎧 Un volumen para ti y otro para el stream» más abajo">Volumen (el del stream) <span id="volTxt"></span></label><input type="range" id="volumen" min="0" max="100" class="full"></div>
     </div>
     <div class="fila arriba"><input id="pedir" class="crece" placeholder="Agregar: nombre, link de Spotify o de YouTube"><button class="prim" id="agregar">＋ Agregar</button></div>
     <div class="nota" id="notaAhora"></div>
@@ -55,6 +58,18 @@
       <li>OBS → <b>Propiedades de audio avanzadas</b> (el engranaje del mezclador) → en la fila de la captura de audio del reproductor, <b>desmarca la pista 2</b>. Las demás fuentes la dejan marcada.</li>
     </ol>
     <div class="nota">Así la música se oye en vivo pero no se graba en el VOD. En vivo el riesgo de reclamos de derechos de autor sigue existiendo.</div>
+    <details class="ayuda">
+      <summary>🎧 Un volumen para ti y otro para el stream (opcional)</summary>
+      <p class="parrafo">El reproductor sale con un solo volumen: si lo bajas en Windows o en el navegador, también baja en el stream. Para bajarlo solo para ti, OBS captura la música dos veces: una fuente va al stream y la otra solo a tus auriculares.</p>
+      <ol>
+        <li><b>Windows → Configuración → Sistema → Sonido → Mezclador de volumen</b>: en el navegador del reproductor deja el volumen en <b>100</b> y cambia su <b>dispositivo de salida</b> a uno que no escuches. Si no tienes otro, instala <b>VB-CABLE</b> (gratis) y elige <b>CABLE Input</b>. OBS lo sigue capturando entero.</li>
+        <li><b>Para el stream:</b> la captura de audio de aplicación que ya tienes (paso 1 de arriba). En Propiedades de audio avanzadas: Monitorización <b>desactivada</b>. Su barra en el mezclador de OBS es el volumen que oyen los viewers.</li>
+        <li><b>Solo para ti:</b> agrega otra <b>Captura de audio de aplicación</b> de la misma ventana, llámala <b>Música (solo yo)</b>. En Propiedades de audio avanzadas: Monitorización <b>Solo monitorizar (silenciar salida)</b> y <b>desmarca todas las pistas</b>.</li>
+        <li>OBS → Ajustes → Audio → Avanzado → <b>Dispositivo de monitorización</b>: tus auriculares o parlantes.</li>
+        <li>Listo: <b>Música</b> = volumen del stream, <b>Música (solo yo)</b> = el tuyo. Bájate la tuya cuando quieras; el stream queda igual.</li>
+      </ol>
+      <div class="nota">No bajes el volumen del reproductor en el mezclador de Windows: eso también lo baja en el stream. Para probar: baja "Música (solo yo)" casi a cero y mira que la barra de "Música" en OBS se siga moviendo igual.</div>
+    </details>
     <h2 class="sep">Overlay "Sonando ahora"</h2>
     <div class="url"><code>http://127.0.0.1:3560/musica</code><button class="sm" data-copiar="/musica">Copiar</button><a class="btn sm" href="/musica" target="_blank">Ver</a></div>
     <div class="nota">Tamaño 700 × 160 (se adapta al que le pongas). Solo se ve cuando suena algo.</div>

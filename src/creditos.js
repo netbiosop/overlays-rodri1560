@@ -3,6 +3,8 @@
 // quiénes hablaron en el chat, mods y VIPs. Tú pones el título, el mensaje final, tus redes y los
 // agradecimientos especiales. Se lanzan desde el panel (o con !creditos si lo escribes tú) y corren en
 // el overlay /creditos. La sesión empieza sola cuando arranca el stream. Se guarda en data/creditos.json
+// Canción opcional: un archivo de la carpeta "sonidos" que suena en el overlay (queda en el VOD) y baja al final.
+const sonidos = require('./sonidos');
 const { cargar, crearGuardado } = require('./guardado');
 const { insignias, esDueno, esMod } = require('./insignias');
 
@@ -27,6 +29,8 @@ const DEFAULTS = {
     duracionSeg: 60,          // cuánto tarda en pasar todo
     maxChat: 80,              // nombres del chat (los que más escribieron primero)
     comando: true,            // !creditos (solo tú) los lanza
+    cancion: '',              // archivo de la carpeta "sonidos" que suena con los créditos ('' = sin canción)
+    volumen: 70,              // 0-100
   },
   sesion: nuevaSesion(),
 };
@@ -102,7 +106,8 @@ function crearCreditos({ broadcast, toUsd }) {
       const nombres = String(e.nombres || '').split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
       if (e.titulo && nombres.length) secciones.push({ id: 'especial', titulo: e.titulo, nombres });
     }
-    return { on: c.on, titulo: c.titulo, subtitulo: c.subtitulo, mensajeFinal: c.mensajeFinal, redes: c.redes.filter((r) => r.nombre && r.valor), secciones, duracionSeg: c.duracionSeg, desde: s.desde };
+    const cancion = c.cancion ? { url: sonidos.url(c.cancion), volumen: c.volumen } : null;
+    return { on: c.on, cancion, titulo: c.titulo, subtitulo: c.subtitulo, mensajeFinal: c.mensajeFinal, redes: c.redes.filter((r) => r.nombre && r.valor), secciones, duracionSeg: c.duracionSeg, desde: s.desde };
   }
   function lanzar() {
     if (!st.config.on) throw new Error('Los créditos están apagados: préndelos arriba');
@@ -121,6 +126,8 @@ function crearCreditos({ broadcast, toUsd }) {
     for (const k of ['titulo', 'subtitulo', 'mensajeFinal']) if (typeof b[k] === 'string') c[k] = b[k].slice(0, 200);
     for (const k of ['on', 'montos', 'comando']) if (k in b) c[k] = !!b[k];
     if ('duracionSeg' in b) c.duracionSeg = Math.max(15, Math.min(600, Math.round(Number(b.duracionSeg)) || 60));
+    if (typeof b.cancion === 'string') { const a = b.cancion.trim(); if (!a || (a === sonidos.nombreSeguro(a) && sonidos.extOk(a))) c.cancion = a; }
+    if ('volumen' in b) c.volumen = Math.max(0, Math.min(100, Math.round(Number(b.volumen)) || 0));
     if ('maxChat' in b) c.maxChat = Math.max(0, Math.min(500, Math.round(Number(b.maxChat)) || 0));
     if (b.secciones) for (const k of CLAVES) if (k in b.secciones) c.secciones[k] = !!b.secciones[k];
     if (b.titulos) for (const k of CLAVES) if (typeof b.titulos[k] === 'string' && b.titulos[k].trim()) c.titulos[k] = b.titulos[k].trim().slice(0, 60);

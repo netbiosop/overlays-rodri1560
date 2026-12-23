@@ -22,7 +22,7 @@ const { rutasAbiertas } = require('./modulos');
 const { exactas: RUTAS_MODULOS, prefijos: PREFIJOS_ABIERTOS } = rutasAbiertas();
 const OPEN_PATHS = new Set(['/login', '/api/login', '/favicon.ico',
   // lo que usan todos los overlays: canal en vivo, ajuste de tamaño y vigilante de overlays (🩺 Debug)
-  '/latido.js', '/vivo.js', '/ajustar.js', '/api/latido', '/api/estilo', ...RUTAS_MODULOS]);
+  '/latido.js', '/vivo.js', '/ajustar.js', '/temas.js', '/temas.css', '/api/latido', '/api/estilo', ...RUTAS_MODULOS]);
 
 // Lo único que puede usar un moderador
 const MOD_GET = new Set(['/mod', '/mod.html', '/mod.js', '/panel.css', '/api/mod/data', '/events']);

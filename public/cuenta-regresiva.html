@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuenta regresiva a Año Nuevo · overlay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@600;800&display=swap">
+<style>
+  /* 🎆 Cuenta regresiva a la medianoche (hora de esta PC). Pantalla completa 1920 × 1080, fondo transparente.
+     ?pos=arriba (por defecto) | abajo | arriba-izq | arriba-der | abajo-izq | abajo-der  → dónde va la tarjeta
+     ?prueba=20  → hace de cuenta que faltan 20 segundos (para probar en OBS sin esperar a las 12) */
+  html{overflow:hidden;background:transparent}
+  body{margin:0;width:1920px;height:1080px;transform-origin:0 0;font-family:Inter,system-ui,sans-serif;color:#fff;background:transparent}
+  #fuegos{position:absolute;inset:0;pointer-events:none}
+  /* tarjeta chica con la cuenta */
+  #tarjeta{position:absolute;display:flex;align-items:center;gap:22px;padding:16px 30px 16px 22px;border-radius:20px;
+    background:linear-gradient(135deg,rgba(27,20,17,.94),rgba(58,20,10,.9));border:2px solid #d9ad3a;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 10px 40px rgba(0,0,0,.55),0 0 26px rgba(255,200,60,.28);transition:opacity .6s,transform .6s}
+  #tarjeta.oculta{opacity:0;transform:scale(.9)}
+  #tarjeta .ano{font:400 76px/0.9 'Bebas Neue',sans-serif;letter-spacing:2px;background:linear-gradient(180deg,#fff6c8,#ffd23f 45%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,210,63,.45))}
+  #tarjeta .txt small{display:block;font-weight:800;font-size:15px;letter-spacing:3px;color:#e9d9a6;text-transform:uppercase}
+  #tarjeta .cuenta{font:400 64px/1 'Bebas Neue',sans-serif;letter-spacing:3px;font-variant-numeric:tabular-nums;margin-top:2px}
+  #tarjeta .cuenta .dias{color:#ffd23f;margin-right:14px}
+  #tarjeta.ultimo .cuenta{color:#ffd23f;animation:late 1s ease-in-out infinite}
+  @keyframes late{50%{text-shadow:0 0 24px rgba(255,210,63,.9)}}
+  .arriba{top:40px;left:50%;margin-left:var(--mitad)} .abajo{bottom:40px;left:50%;margin-left:var(--mitad)}
+  .arriba-izq{top:40px;left:40px} .arriba-der{top:40px;right:40px} .abajo-izq{bottom:40px;left:40px} .abajo-der{bottom:40px;right:40px}
+  /* los últimos 10 segundos, enormes en el centro */
+  #grande{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #grande b{font:400 520px/1 'Bebas Neue',sans-serif;background:linear-gradient(180deg,#ffffff,#ffe27a 40%,#d99a0b);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 40px rgba(255,210,63,.65)) drop-shadow(0 12px 30px rgba(0,0,0,.6))}
+  #grande b.late{animation:golpe 1s ease-out both}
+  @keyframes golpe{0%{transform:scale(1.6);opacity:0}15%{opacity:1}30%{transform:scale(1)}85%{opacity:1}100%{transform:scale(.85);opacity:0}}
+  /* ¡FELIZ 2027! */
+  #feliz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 1s}
+  #feliz.on{opacity:1}
+  #feliz h1{margin:0;font:400 250px/0.9 'Bebas Neue',sans-serif;letter-spacing:6px;text-align:center;background:linear-gradient(180deg,#fff,#ffe27a 45%,#d99a0b);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 40px rgba(255,210,63,.7)) drop-shadow(0 14px 34px rgba(0,0,0,.65));animation:latido 1.6s ease-in-out infinite}
+  #feliz p{margin:18px 0 0;font-weight:800;font-size:44px;letter-spacing:6px;color:#fff3c4;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+  @keyframes latido{50%{transform:scale(1.04)}}
+</style>
+</head>
+<body>
+<canvas id="fuegos" width="1920" height="1080"></canvas>
+<div id="tarjeta" class="oculta"><div class="ano" id="ano">2027</div><div class="txt"><small id="titulo">Cuenta regresiva</small><div class="cuenta" id="cuenta">--:--:--</div></div></div>
+<div id="grande"></div>
+<div id="feliz"><h1 id="felizTxt">¡FELIZ 2027!</h1><p>🎆 GRACIAS POR ESTAR ACÁ 🎆</p></div>
+<script src="/latido.js"></script>
+<script src="/ajustar.js"></script>
+<script>
+ajustarAlTamano(document.body, 0);
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const FIESTA_MS = 90 * 1000;          // cuánto dura el festejo grande con fuegos
+const CARTEL_MS = 30 * 60 * 1000;     // después queda la tarjeta "¡Feliz 2027!" esta cantidad de tiempo
+const AVISO_DIAS = 31;                // la cuenta se muestra desde 31 días antes (en enero, ya pasada la fiesta, no se ve)
+const prueba = Number(q.get('prueba')) > 0 ? Number(q.get('prueba')) : 0;
+
+// la medianoche que viene (hora de esta PC); con ?prueba=N, dentro de N segundos
+const inicio = Date.now();
+function objetivo() {
+  if (prueba) return inicio + prueba * 1000;
+  const a = new Date(), m = new Date(a.getFullYear() + 1, 0, 1, 0, 0, 0, 0);
+  // recién pasada la medianoche: el objetivo es la que acaba de pasar (para seguir festejando)
+  const ultima = new Date(a.getFullYear(), 0, 1, 0, 0, 0, 0);
+  return Date.now() - ultima.getTime() < CARTEL_MS + FIESTA_MS ? ultima.getTime() : m.getTime();
+}
+
+const tarjeta = $('tarjeta');
+tarjeta.classList.add(['arriba', 'abajo', 'arriba-izq', 'arriba-der', 'abajo-izq', 'abajo-der'].includes(q.get('pos')) ? q.get('pos') : 'arriba');
+const centrar = () => tarjeta.style.setProperty('--mitad', -tarjeta.offsetWidth / 2 + 'px');
+
+const dos = (n) => String(n).padStart(2, '0');
+let ultimoGrande = null, festejando = false;
+// el año que empieza: con ?prueba, el que viene (o este, si la prueba es el 1 de enero)
+const anoPrueba = (() => { const a = new Date(inicio); return a.getMonth() === 0 && a.getDate() === 1 ? a.getFullYear() : a.getFullYear() + 1; })();
+function cuadro() {
+  const meta = objetivo(), ano = prueba ? anoPrueba : new Date(meta).getFullYear();
+  const falta = meta - Date.now();
+  $('ano').textContent = ano; $('felizTxt').textContent = `¡FELIZ ${ano}!`;
+  if (falta > AVISO_DIAS * 86400000) {
+    tarjeta.classList.add('oculta'); $('feliz').classList.remove('on'); festejando = false; // falta mucho: nada en pantalla
+  } else if (falta > 10000) {
+    // la tarjeta con la cuenta
+    const s = Math.ceil(falta / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    $('titulo').textContent = 'Cuenta regresiva';
+    $('cuenta').innerHTML = (d ? `<span class="dias">${d} ${d === 1 ? 'día' : 'días'}</span>` : '') + `${dos(h)}:${dos(m)}:${dos(s % 60)}`;
+    tarjeta.classList.toggle('ultimo', falta <= 60000);
+    tarjeta.classList.remove('oculta'); $('grande').innerHTML = ''; ultimoGrande = null;
+    $('feliz').classList.remove('on'); festejando = false;
+  } else if (falta > 0) {
+    // ¡los últimos 10 segundos, enormes!
+    tarjeta.classList.add('oculta');
+    const n = Math.ceil(falta / 1000);
+    if (n !== ultimoGrande) { ultimoGrande = n; $('grande').innerHTML = `<b class="late">${n}</b>`; chispasCuenta(); }
+  } else if (-falta < FIESTA_MS) {
+    // ¡FELIZ AÑO NUEVO! con fuegos artificiales por toda la pantalla
+    $('grande').innerHTML = ''; tarjeta.classList.add('oculta');
+    $('feliz').classList.add('on');
+    if (!festejando) { festejando = true; for (let i = 0; i < 6; i++) setTimeout(cohete, i * 180); }
+  } else if (-falta < FIESTA_MS + CARTEL_MS) {
+    // queda la tarjeta saludando
+    $('feliz').classList.remove('on'); festejando = false;
+    $('titulo').textContent = '🎆 ¡Feliz año nuevo!';
+    $('cuenta').textContent = '¡FELIZ ' + ano + '!';
+    tarjeta.classList.remove('oculta', 'ultimo');
+  } else {
+    tarjeta.classList.add('oculta'); $('feliz').classList.remove('on'); festejando = false;
+  }
+  centrar();
+}
+setInterval(cuadro, 200); cuadro();
+document.fonts && document.fonts.ready.then(centrar);
+
+// ---------- Fuegos artificiales (solo se dibujan en los últimos 10 s y en el festejo) ----------
+const lienzo = $('fuegos'), ctx = lienzo.getContext('2d');
+const COLORES = ['#ffd23f', '#ffffff', '#ff4d6d', '#5ab8ff', '#c77dff', '#7dffb0', '#ff9f1c'];
+let cohetes = [], chispas = [], dibujando = false, ultimo = 0;
+function cohete() {
+  cohetes.push({ x: 200 + Math.random() * 1520, y: 1090, vy: -(13 + Math.random() * 5), vx: (Math.random() - 0.5) * 2.5, alto: 160 + Math.random() * 380, color: COLORES[Math.floor(Math.random() * COLORES.length)] });
+  arrancar();
+}
+function estallar(x, y, color, n = 70, fuerza = 7) {
+  const otro = Math.random() < 0.4 ? COLORES[Math.floor(Math.random() * COLORES.length)] : color;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283 + Math.random() * 0.1, v = fuerza * (0.5 + Math.random() * 0.6);
+    chispas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, color: i % 3 ? color : otro, ancho: 1.5 + Math.random() * 2 });
+  }
+}
+function chispasCuenta() { if (!document.documentElement.classList.contains('liviano')) for (let i = 0; i < 2; i++) setTimeout(cohete, i * 300); }
+function arrancar() { if (!dibujando) { dibujando = true; ultimo = performance.now(); requestAnimationFrame(dibujar); } }
+function dibujar(t) {
+  const dt = Math.min(3, (t - ultimo) / 16.7); ultimo = t;
+  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, 1920, 1080);
+  ctx.globalCompositeOperation = 'lighter';
+  if (festejando && Math.random() < 0.06 * dt) cohete();      // durante el festejo no paran
+  cohetes = cohetes.filter((c) => {
+    c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 0.12 * dt;
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.vx * 3, c.y - c.vy * 3); ctx.stroke();
+    if (c.vy >= -1 || c.y < c.alto) { estallar(c.x, c.y, c.color, 60 + Math.floor(Math.random() * 50), 5 + Math.random() * 5); return false; }
+    return true;
+  });
+  chispas = chispas.filter((c) => c.vida > 0);
+  for (const c of chispas) {
+    c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 0.06 * dt; c.vx *= 0.985; c.vy *= 0.985; c.vida -= 0.012 * dt;
+    ctx.globalAlpha = Math.max(0, c.vida); ctx.strokeStyle = c.color; ctx.lineWidth = c.ancho;
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.vx * 2.5, c.y - c.vy * 2.5); ctx.stroke();
+  }
+  if (cohetes.length || chispas.length || festejando) requestAnimationFrame(dibujar);
+  else { ctx.clearRect(0, 0, 1920, 1080); dibujando = false; } // sin nada que dibujar, no gasta
+}
+</script>
+</body>
+</html>

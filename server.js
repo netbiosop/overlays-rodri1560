@@ -114,8 +114,8 @@ function recentForOverlay() {
 }
 const addedThisStream = () => Object.values(session?.bySource || {}).reduce((a, s) => a + (s.seconds || 0), 0);
 // ---------- Sonidos ----------
-const SOUNDS_DIR = path.join(__dirname, 'sonidos');
-const SOUND_EXT = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };
+const sonidos = require('./src/sonidos');
+const SOUNDS_DIR = sonidos.DIR, SOUND_EXT = sonidos.EXT;
 const SOUND_EVENTS = ['sub', 'bits', 'paypal', 'mercadopago', 'grande', 'multiplicador', 'final', 'fin', 'manual'];
 let customSounds = {};
 function scanSounds() {
@@ -975,12 +975,23 @@ app.post('/api/codigo/config', ruta((req) => codigo.setConfig(req.body)));
 app.post('/api/codigo/mostrar', ruta((req) => codigo.mostrar(req.body.que, broadcast, true)));
 setInterval(() => { try { codigo.tick(broadcast, codigoCtx()); } catch (e) { console.error('[Código]', e.message); } }, 5000);
 
-// ---------- Animaciones de fondo de los overlays (apagadas = modo liviano, gasta menos en OBS) ----------
-app.get('/api/estilo', (req, res) => res.json({ animado: !!d.settings.overlaysAnimados }));
+// ---------- Estilo de los overlays: animaciones de fondo (apagadas = modo liviano) y tema de temporada ----------
+// tema: 'ninguno' | 'navidad' | 'anionuevo' (uno a la vez).
+const TEMAS = ['ninguno', 'navidad', 'anionuevo'];
+// la casilla de la 2.27 (temaNavidad) pasa una sola vez al tema nuevo, al arrancar
+if ('temaNavidad' in d.settings) { if (d.settings.temaNavidad) d.settings.tema = 'navidad'; delete d.settings.temaNavidad; store.save(); }
+const temaActual = () => (TEMAS.includes(d.settings.tema) ? d.settings.tema : 'ninguno');
+const estilo = () => ({ animado: !!d.settings.overlaysAnimados, tema: temaActual() });
+app.get('/api/estilo', (req, res) => res.json(estilo()));
 app.post('/api/estilo/config', (req, res) => {
-  d.settings.overlaysAnimados = !!req.body.animado; store.save();
-  broadcast('estilo', { animado: d.settings.overlaysAnimados });
-  ok(res, { result: { animado: d.settings.overlaysAnimados } });
+  const b = req.body;
+  if (!b || typeof b !== 'object') return res.json({ error: 'Faltan datos' }, 400);
+  if ('tema' in b && !TEMAS.includes(b.tema)) return res.json({ error: 'Tema desconocido' }, 400); // antes de cambiar nada
+  if ('animado' in b) d.settings.overlaysAnimados = !!b.animado;
+  if ('tema' in b) d.settings.tema = b.tema;
+  store.save();
+  broadcast('estilo', estilo());
+  ok(res, { result: estilo() });
 });
 
 // ---------- 🩺 Debug de overlays: revisa y arregla solo cuando tocas los botones del panel ----------
@@ -1066,10 +1077,6 @@ function hypeCancion() {
   try { const st = require('fs').statSync(path.join(SOUNDS_DIR, c.archivo)); hype.perfilPorTamano(st.size); const ok = st.size === hype.getConfig().cancion.bytes; return { ok: !!c.on && ok, medida: ok, existe: true, bytes: st.size, archivo: c.archivo }; }
   catch { return { ok: false, medida: false, existe: false, archivo: c.archivo }; }
 }
-// todas las canciones de la carpeta "sonidos" (para elegir en el panel)
-function hypeCanciones() {
-  try { return require('fs').readdirSync(SOUNDS_DIR).filter((f) => SOUND_EXT[path.extname(f).toLowerCase()]).map((f) => ({ nombre: f, bytes: require('fs').statSync(path.join(SOUNDS_DIR, f)).size })); } catch { return []; }
-}
 function hypeArchivos() {
   try { return require('fs').readdirSync(SOUNDS_DIR).filter((f) => /^hype-/i.test(f) && SOUND_EXT[path.extname(f).toLowerCase()]); } catch { return []; }
 }
@@ -1084,20 +1091,20 @@ function onHype(fase, e, desfase) {
     return r;
   } catch (err) { console.error('[Hype]', err.message); throw err; }
 }
-app.get('/api/hype', (req, res) => { const c = hypeCancion(); res.json({ ...hype.publicEstado(), config: hype.getConfig(), archivos: hypeArchivos(), cancionOk: c.ok, cancion: c, canciones: hypeCanciones() }); });
+app.get('/api/hype', (req, res) => { const c = hypeCancion(); res.json({ ...hype.publicEstado(), config: hype.getConfig(), archivos: hypeArchivos(), cancionOk: c.ok, cancion: c, canciones: sonidos.lista() }); });
 // la medición automática de la canción (la hace el navegador del panel o del overlay)
 app.post('/api/hype/cancion/perfil', ruta((req) => { const r = hype.setPerfil(req.body); broadcast('hype', { config: r, archivos: hypeArchivos(), cancionOk: hypeCancion().ok }); return r; }));
-// subir una canción desde el panel: se guarda en la carpeta "sonidos"
-app.post('/api/hype/subir', (req, res) => {
-  const fs2 = require('fs');
-  const nombre = path.basename(decodeURIComponent(String(req.headers['x-nombre'] || 'cancion.mp3'))).replace(/[^\w.\- ()áéíóúñÁÉÍÓÚÑ]/g, '_').slice(0, 80);
-  if (!SOUND_EXT[path.extname(nombre).toLowerCase()]) return res.json({ error: 'Tiene que ser .mp3, .wav, .ogg o .m4a' }, 400);
-  if (!req.rawBuffer || req.rawBuffer.length < 1000) return res.json({ error: 'El archivo llegó vacío' }, 400);
-  try { fs2.mkdirSync(SOUNDS_DIR, { recursive: true }); fs2.writeFileSync(path.join(SOUNDS_DIR, nombre), req.rawBuffer); }
-  catch (err) { return res.json({ error: 'No se pudo guardar: ' + err.message }, 500); }
-  console.log(`[Hype] Canción subida: ${nombre} (${Math.round(req.rawBuffer.length / 1024)} KB)`);
-  ok(res, { nombre, bytes: req.rawBuffer.length });
-});
+// subir una canción desde un panel (hype, créditos): se guarda en la carpeta "sonidos" sin pisar otra
+function subirCancion(req, res) {
+  let r;
+  try { r = sonidos.guardar(decodeURIComponent(String(req.headers['x-nombre'] || 'cancion.mp3')), req.rawBuffer); }
+  catch (err) { return res.json({ error: err.message }, 400); }
+  console.log(`[Sonidos] Canción subida: ${r.nombre} (${Math.round(r.bytes / 1024)} KB)`);
+  ok(res, r);
+}
+app.post('/api/hype/subir', subirCancion);
+app.post('/api/sonidos/subir', subirCancion);
+app.get('/api/sonidos/lista', (req, res) => res.json({ canciones: sonidos.lista() }));
 app.post('/api/hype/config', ruta((req) => hype.setConfig(req.body)));
 app.post('/api/hype/probar', (req, res) => {
   try {

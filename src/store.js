@@ -28,6 +28,7 @@ const DEFAULTS = {
     // Donaciones que esperan que digas "es donación" o "no" antes de contar (subs y bits cuentan siempre solos)
     preguntarDonaciones: { mercadopago: true, paypal: true },
     overlaysAnimados: true,  // burbujas y brillos de fondo en Metas, Top general, Podio y Reyes (apagadas = modo liviano, gasta menos en OBS)
+    tema: 'ninguno',         // 🎄 'navidad' o 🎆 'anionuevo': decoración de temporada en todos los overlays (se elige en el inicio)
     siempreDonacion: [],      // personas que aprobaste con "siempre": no se pregunta más por ellas
     descansoPrevRunning: false, // ¿el reloj estaba corriendo al pausar todo? (para reanudarlo igual)
     sounds: {                 // sonidos del overlay (se escuchan en OBS)

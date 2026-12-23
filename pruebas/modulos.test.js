@@ -181,6 +181,26 @@ test('podio: los patitos de datos viejos pasan a latas y botellas', () => {
   assert.deepStrictEqual([l.latas, l.botellas, l.config.cantidad, l.config.usd], [7, 4, 3, 2]);
 });
 
+test('sonidos: subir no pisa otro archivo, nombres largos y con acentos', () => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sonidos-'));
+  process.env.SONIDOS_DIR = dir; delete require.cache[require.resolve('../src/sonidos')];
+  const s = require('../src/sonidos');
+  const a = Buffer.alloc(2000, 1), b = Buffer.alloc(3000, 2);
+  fs.writeFileSync(path.join(dir, 'sub.mp3'), a);
+  assert.strictEqual(s.guardar('sub.mp3', b).nombre, 'sub (2).mp3', 'no pisa el sonido del reloj');
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'sub.mp3')).length, 2000);
+  assert.strictEqual(s.guardar('sub.mp3', a).nombre, 'sub.mp3', 'el mismo archivo se reutiliza');
+  assert.strictEqual(s.guardar('../../server.mp3', a).nombre, 'server.mp3');
+  const largo = s.guardar('Artista - Canción (Official Audio) [Remastered 2011] versión extendida para el stream de hoy.mp3', a).nombre;
+  assert.ok(largo.endsWith('.mp3') && largo.length <= 80, largo);
+  assert.strictEqual(s.nombreSeguro('Canción.mp3'), 'Canción.mp3', 'acentos de Mac');
+  assert.throws(() => s.guardar('virus.exe', a), /mp3/);
+  assert.deepStrictEqual(s.lista().map((x) => x.nombre).sort(), [largo, 'server.mp3', 'sub (2).mp3', 'sub.mp3'].sort());
+  delete process.env.SONIDOS_DIR; delete require.cache[require.resolve('../src/sonidos')];
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('música (fuentes): links, listas, permiso vencido, respaldo en YouTube y cupo de búsquedas', async () => {
   limpiarDatos();
   const { crearFuentes, leerLink, leerLista } = require('../src/musica-fuentes');

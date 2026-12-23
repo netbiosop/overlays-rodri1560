@@ -54,6 +54,20 @@
   </section>
 
   <section class="card">
+    <h2>🎵 Canción</h2>
+    <div class="nota" style="margin-top:0">Suena en el overlay mientras pasan los créditos y baja de a poco al final. Queda en el VOD: usa una canción tuya o libre de derechos.</div>
+    <div class="fila">
+      <select id="cancion" class="full"></select>
+      <label class="btn" for="cFile" style="padding:8px 12px;flex:0 0 auto">⬆️ Subir canción</label><input type="file" id="cFile" accept=".mp3,.wav,.ogg,.m4a,audio/*" hidden>
+    </div>
+    <div class="fila">
+      <div><label>Volumen <span id="volTxt"></span></label><input type="range" id="volumen" min="0" max="100" step="5" class="full"></div>
+      <button class="sm" id="probar">▶ Escuchar</button>
+    </div>
+    <div class="nota" id="notaCancion"></div>
+  </section>
+
+  <section class="card">
     <h2>Secciones (se llenan solas con el stream de hoy)</h2>
     <div class="secs" id="secs"></div>
     <div class="nota" id="notaSecs"></div>
@@ -95,11 +109,45 @@ function pintar() {
   // las secciones (y su título original) las manda el programa
   $('secs').innerHTML = C.lista.map(({ id: k, titulo: t, icono }) => `<input type="checkbox" data-sec="${k}" ${C.secciones[k] ? 'checked' : ''} title="Mostrar"><span class="n">${icono} ${r[k] || 0}</span><input type="text" data-tit="${k}" value="${esc(C.titulos[k])}" title="Original: ${esc(t)}">`).join('');
   $('sesion').textContent = `Sesión desde ${new Date(r.desde).toLocaleString('es', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · empieza sola cuando arranca el stream.`;
+  pintarCancion();
   if (!listasSinGuardar) { // no se pisa lo que estás escribiendo y todavía no guardaste
     $('redes').innerHTML = C.redes.map(filaRed).join('');
     $('especiales').innerHTML = C.especiales.map(filaEsp).join('');
   }
 }
+// ---------- Canción ----------
+let canciones = [], prueba = null;
+async function cargarCanciones() { canciones = (await api('/api/sonidos/lista')).canciones || []; pintarCancion(); }
+function pintarCancion() {
+  const opts = ['<option value="">(sin canción)</option>', ...canciones.map((x) => `<option value="${esc(x.nombre)}">${esc(x.nombre)} · ${(x.bytes / 1048576).toFixed(1)} MB</option>`)];
+  if (C.cancion && !canciones.some((x) => x.nombre === C.cancion)) opts.push(`<option value="${esc(C.cancion)}">${esc(C.cancion)} — no está en la carpeta sonidos</option>`);
+  if (document.activeElement !== $('cancion')) { $('cancion').innerHTML = opts.join(''); $('cancion').value = C.cancion || ''; }
+  if (document.activeElement !== $('volumen')) $('volumen').value = C.volumen;
+  $('volTxt').textContent = $('volumen').value + '%';
+  $('probar').disabled = !C.cancion;
+}
+$('cancion').onchange = () => { pararPrueba(); guardar({ cancion: $('cancion').value }, 'notaCancion'); $('cancion').blur(); };
+$('volumen').oninput = () => { $('volTxt').textContent = $('volumen').value + '%'; if (prueba) prueba.volume = $('volumen').value / 100; };
+$('volumen').onchange = () => guardar({ volumen: $('volumen').value }, 'notaCancion');
+function pararPrueba() { if (prueba) { prueba.pause(); prueba = null; } $('probar').textContent = '▶ Escuchar'; }
+$('probar').onclick = () => {
+  if (prueba) return pararPrueba();
+  prueba = new Audio('/sonidos/' + encodeURIComponent(C.cancion)); prueba.volume = $('volumen').value / 100;
+  prueba.onended = pararPrueba; prueba.play().catch((e) => { nota('notaCancion', 'No se pudo reproducir: ' + e.message, 'mal'); pararPrueba(); });
+  $('probar').textContent = '⏹ Parar';
+};
+$('cFile').onchange = async () => {
+  const f = $('cFile').files[0]; if (!f) return;
+  pararPrueba();
+  if (f.size > 40 * 1048576) { $('cFile').value = ''; return nota('notaCancion', `${f.name} pesa ${(f.size / 1048576).toFixed(0)} MB: el máximo es 40 MB (prueba con un .mp3)`, 'mal'); }
+  nota('notaCancion', `⬆️ Subiendo ${f.name}…`, '');
+  try {
+    const r = await fetch('/api/sonidos/subir', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-nombre': encodeURIComponent(f.name) }, body: f });
+    const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'Error ' + r.status);
+    $('cFile').value = '';
+    await cargarCanciones(); await guardar({ cancion: j.nombre }, 'notaCancion');
+  } catch (e) { nota('notaCancion', e.message, 'mal'); }
+};
 const leer = (id) => [...$(id).querySelectorAll('.rep')].map((f) => Object.fromEntries([...f.querySelectorAll('[data-k]')].map((i) => [i.dataset.k, i.value.trim()])));
 $('on').onclick = () => guardar({ on: !C.on }, 'notaLanzar');
 for (const k of ['titulo', 'subtitulo', 'mensajeFinal', 'duracionSeg', 'maxChat']) $(k).onchange = () => guardar({ [k]: $(k).value }, 'notaTextos');
@@ -116,7 +164,7 @@ $('guardarListas').onclick = () => (listasSinGuardar = false) || guardar({ redes
 $('lanzar').onclick = () => api('/api/creditos/lanzar', 'POST', {}).then(() => nota('notaLanzar', '🎬 Corriendo en el overlay /creditos', 'ok')).catch((e) => nota('notaLanzar', e.message, 'mal'));
 $('detener').onclick = () => api('/api/creditos/detener', 'POST', {}).then(() => nota('notaLanzar', '⏹ Detenidos', '')).catch((e) => nota('notaLanzar', e.message, 'mal'));
 $('reiniciar').onclick = () => { if (confirm('¿Empezar una sesión nueva? Se borra la lista de hoy (subs, bits, chat…).')) api('/api/creditos/reiniciar', 'POST', {}).then(() => cargar()).catch((e) => nota('notaLanzar', e.message, 'mal')); };
-async function cargar() { C = await api('/api/creditos/config'); listasSinGuardar = false; pintar(); }
+async function cargar() { C = await api('/api/creditos/config'); listasSinGuardar = false; pintar(); cargarCanciones().catch((e) => nota('notaCancion', 'No se pudo leer la carpeta sonidos: ' + e.message, 'mal')); }
 setInterval(() => api('/api/creditos/config').then((j) => { C.resumen = j.resumen; if (!document.activeElement?.closest('#secs')) pintar(); }).catch(() => {}), 15000);
 cargar().catch((e) => nota('notaLanzar', e.message, 'mal'));
 </script>

@@ -78,7 +78,10 @@ function createApp({ staticDir, guard } = {}) {
       try {
         if (req.method !== 'GET') {
           // archivos (ej. subir una canción): hasta 40 MB, sin convertir a texto
-          if ((req.headers['content-type'] || '').includes('application/octet-stream')) { req.rawBuffer = await readBody(req, 40 * 1024 * 1024, true); req.body = {}; await r.handler(req, res); return; }
+          if ((req.headers['content-type'] || '').includes('application/octet-stream')) {
+            if (Number(req.headers['content-length']) > 40 * 1024 * 1024) return res.json({ error: 'El archivo pesa más de 40 MB (prueba con un .mp3)' }, 413);
+            req.rawBuffer = await readBody(req, 40 * 1024 * 1024, true); req.body = {}; await r.handler(req, res); return;
+          }
           req.rawBody = await readBody(req);
           const isJson = (req.headers['content-type'] || '').includes('application/json');
           req.body = {};

@@ -128,6 +128,33 @@
   #final .p .cant{font-weight:700;font-size:18px;color:#cfd3da}
   #final .p.uno{padding:24px 18px} #final .p.uno .pos{color:#ffd54a}
 
+  /* 🎄 Tema navideño: trineo de Papá Noel en vez del camión, regalos en vez de cajas */
+  html.navidad .camion-grande .estela{background:linear-gradient(90deg,rgba(255,214,90,.9),rgba(255,255,255,.35) 30%,rgba(255,214,90,0));height:40px;top:120px}
+  html.navidad .camion-grande{filter:drop-shadow(0 0 18px rgba(255,214,90,.55))}
+  html.navidad .modulo{border-radius:4px;background:linear-gradient(90deg,transparent 42%,var(--cinta,#ffd23a) 42% 58%,transparent 58%),linear-gradient(180deg,transparent 40%,var(--cinta,#ffd23a) 40% 56%,transparent 56%),var(--vc);
+    box-shadow:0 0 10px var(--vc);text-shadow:0 1px 0 #000,0 0 6px #000}
+  html.navidad .modulo::before{left:-8px;width:8px;background:#7a4a20;box-shadow:none}
+  html.navidad .modulo::after{content:"";position:absolute;top:-7px;left:50%;width:14px;height:8px;margin-left:-7px;border:3px solid var(--cinta,#ffd23a);border-bottom:0;border-radius:8px 8px 0 0}
+  .nariz{animation:nariz .9s ease-in-out infinite alternate} @keyframes nariz{to{opacity:.55}}
+  /* trineo o botella en 3D (hype-temas.js + temas-3d.js): el lienzo grande es más alto que la caja para que entren bolsas y copas */
+  .camion-grande .tema3d{position:absolute;left:0;top:-84px;width:1100px;height:344px}
+  .camion-grande:not(.en3d) .tema3d,.camion-grande.en3d svg,.camion-grande.en3d .estela{display:none}
+  /* 🎆 Año Nuevo: botella de champán en vez del camión, copas doradas en vez de cajas (si no hay 3D) */
+  html.anionuevo .camion-grande .estela{background:linear-gradient(90deg,rgba(255,236,170,.95),rgba(255,210,63,.35) 35%,rgba(255,210,63,0));height:36px;top:118px}
+  html.anionuevo .camion-grande{filter:drop-shadow(0 0 18px rgba(255,210,63,.6))}
+  html.anionuevo .modulo{border-radius:6px 6px 14px 14px;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 30%),linear-gradient(180deg,#fff2b0,#ffc93a 60%,#b8860b);color:#2a1d00;text-shadow:none;box-shadow:0 0 10px rgba(255,210,63,.6)}
+  html.anionuevo .modulo::before{left:-8px;width:8px;background:#6b5200;box-shadow:none}
+  /* en la barra, con tema: el camión se guarda y aparece el trineo (o la botella) con sus regalos.
+     Los nombres #tren, .loco y .mas-mod los busca hype-temas.js (heredado): no renombrarlos */
+  .pista.temporada .camion,.pista:not(.temporada) .tren{display:none}
+  .tren{position:absolute;left:12px;bottom:34px;display:flex;align-items:center;gap:6px;animation:flota 1s ease-in-out infinite alternate}
+  .loco{width:196px;height:46px;flex:0 0 196px}
+  .modulo{position:relative;width:38px;height:26px;flex:0 0 38px;color:#fff;font-family:var(--f-titulo);font-size:17px;display:grid;place-items:center}
+  .modulo::before{content:"";position:absolute;left:-7px;top:50%;width:7px;height:2px;background:var(--vc)}
+  .modulo.entra{animation:cargar .7s cubic-bezier(.2,1.4,.4,1)}
+  .mas-mod{font-family:var(--f-titulo);font-size:22px;color:#fff;text-shadow:0 0 8px var(--c)}
+  .tren.en3d{left:6px;bottom:12px;animation:none}
+  .tren .loco3d{width:288px;height:90px;flex:0 0 288px}
   @keyframes piso{to{background-position:0 61px}}
   @keyframes veloz{from{transform:translateX(2100px)}to{transform:translateX(-600px)}}
   @keyframes escanea{0%{top:400px;opacity:1}100%{top:800px;opacity:0}}
@@ -161,7 +188,7 @@
 <div id="escena" class="n1">
   <div id="intro">
     <div class="franja"><div class="piso"></div><div class="horizonte"></div><div class="lineas" id="lineas"></div><div class="escaneo"></div></div>
-    <div class="letrero">REPARTO DEL HYPE // EN CAMINO</div>
+    <div class="letrero" id="letrero">REPARTO DEL HYPE // EN CAMINO</div>
     <div class="camion-grande" id="camionGrande"><div class="estela"></div><svg viewBox="0 0 600 140" width="1100" height="257" id="svgCamion"></svg></div>
     <div class="titulo-intro"><div class="t glitch" id="tituloIntro" data-t="¡CAMIÓN DEL HYPE!">¡CAMIÓN DEL <em>HYPE</em>!</div><br><div class="s" id="subIntro">¡A CARGAR!</div></div>
   </div>
@@ -170,7 +197,7 @@
     <div class="marco"></div><span class="esq a"></span><span class="esq b"></span><span class="esq c"></span><span class="esq d"></span>
     <div class="overdrive" id="od">⚡ OVERDRIVE ⚡</div>
     <div class="contenido">
-      <div class="pista"><div class="ruta"></div><svg class="camion" id="camion" viewBox="0 0 400 140"></svg></div>
+      <div class="pista" id="pista"><div class="ruta"></div><svg class="camion" id="camion" viewBox="0 0 400 140"></svg><div class="tren" id="tren"></div></div>
       <div class="datos">
         <div class="fila1"><span class="m-titulo" id="tituloHud"></span><span class="tag" id="tagNivel">NV. 1</span><span class="tag tipo" id="tagTipo" hidden></span><span class="tag record" id="tagRecord" hidden>¡RÉCORD!</span><span class="reloj" id="reloj"><small>T-</small><span>5:00</span></span></div>
         <div class="energia"><div class="celdas" id="celdas"></div><span class="pct" id="pct">0%</span></div>
@@ -185,6 +212,7 @@
   <canvas id="fx" width="1920" height="1080"></canvas>
 </div>
 <script src="hype-analisis.js"></script>
+<script src="hype-temas.js"></script>
 <script>
 // Camión del hype: el repartidor de cola entra con el Hype Train de Twitch y en cada nivel carga otra caja.
 // Sincronizado con tu canción (hype-inicio.mp3).
@@ -225,7 +253,38 @@ function camionSvg(){
   for (let fila = 0; fila < 2; fila++) for (let i = 0; i < 7; i++) carga += caja(200 + i * 54, 88 - (fila + 1) * 34);
   return `<ellipse cx="300" cy="134" rx="280" ry="6" fill="#000" opacity=".35"/>${chasis(590)}${carga}${cabina}${rueda(80)}${rueda(440)}${rueda(520)}`;
 }
-$('svgCamion').innerHTML = camionSvg();
+// 🎄🎆 Con un tema de temporada, el camión es el trineo de Papá Noel o la botella de champán (hype-temas.js)
+const tema = () => (window.Tema && window.HypeTemas && window.HypeTemas.temas[window.Tema.tema]) || null;
+// El camión tiene la misma forma que los vehículos de hype-temas.js: así la entrada no pregunta por el tema en cada paso
+const CAMION = {
+  dibujo: camionSvg, subtitulo: (e, normal) => normal, barraSinCancion: 4.4, guardar() {},
+  async entrada({ T, hasta, tg, intro }){
+    await espera(hasta(T.entrada));
+    // ¡golpe fuerte! entra el camión a toda velocidad y aparece el título
+    destello(); replay($('escena'), 'tiembla'); intro.classList.add('titulo'); confeti(90);
+    tg.animate([{ left: '2100px' }, { left: '410px' }], { duration: (T.frena - T.entrada) * 1000, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+    await espera(hasta(T.frena)); tg.classList.add('flota');
+    await espera(hasta(T.barra - 0.45));
+    // el camión arranca y se va; queda la barra
+    tg.animate([{ left: '410px' }, { left: '-1300px' }], { duration: 450, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'forwards' });
+    await espera(hasta(T.barra));
+    destello(); chispas(960, 300, 80, '#ff2a36');
+  },
+};
+const vehiculo = () => tema() || CAMION;
+const dibujoGrande = () => vehiculo().dibujo(false);
+$('svgCamion').innerHTML = dibujoGrande();
+// los textos de la entrada: [letrero, título antes de HYPE, después]
+const TEXTOS = {
+  camion: ['REPARTO DEL HYPE // EN CAMINO', '¡CAMIÓN DEL ', '!'],
+  navidad: ['REPARTO DE REGALOS // EN CAMINO', '¡TRINEO DEL ', '!'],
+  anionuevo: ['ÚLTIMA ENTREGA DEL AÑO // A BRINDAR', '¡BRINDIS DEL ', '!'],
+};
+function pintarTextos(){
+  const [letrero, antes, despues] = TEXTOS[tema() ? window.Tema.tema : 'camion'] || TEXTOS.camion;
+  $('letrero').textContent = letrero;
+  $('tituloIntro').innerHTML = `${antes}<em>HYPE</em>${despues}`; $('tituloIntro').dataset.t = antes + 'HYPE' + despues;
+}
 // Se dibuja en 1920 × 1080 y se escala al tamaño de la fuente en OBS (eh = escala actual, para las chispas)
 let escHype = 1; const eh = () => escHype;
 ajustarAlTamano(document.body, 0, (s) => { escHype = s; });
@@ -234,11 +293,24 @@ $('celdas').innerHTML = '<i class="m-gas"></i>'.repeat(24);
 $('eq').innerHTML = '<i></i>'.repeat(12);
 
 const MAX_CAJAS = 4; // las que entran en la plataforma de la barra; las demás se cuentan con "+N"
+const MAX_REGALOS = 3, NIVEL_DORADO = 3; // tema sin 3D: regalos al lado del trineo; el dorado lleva cinta blanca
 function pintarCamion(nivel, nueva){
+  const t = tema();
+  $('pista').classList.toggle('temporada', !!t);
+  if (t) return pintarTemporada(t, nivel, nueva);
   const ocultas = Math.max(0, nivel - MAX_CAJAS), n = Math.min(nivel, MAX_CAJAS);
   const cajas = Array.from({ length: n }, (_, i) => caja(176 + i * 54, 56, ocultas + i + 1, colorNivel(ocultas + i + 1), nueva && i === n - 1 ? 'caja-nueva' : '')).join('');
   const mas = ocultas ? `<text x="392" y="48" text-anchor="end" font-family="Bebas Neue,Impact" font-size="24" fill="#fff">+${ocultas}</text>` : '';
   $('camion').innerHTML = `${chasis(396)}${cajas}${mas}${cabina}${rueda(80)}${rueda(260)}${rueda(350)}`;
+}
+// 🎄 trineo con una bolsa de regalos por nivel (🎆 botella con copas); sin WebGL, el dibujo con un regalo por nivel
+function pintarTemporada(t, nivel, nuevo){
+  if (t.pintarBarra($('tren'), nivel, nuevo)) return;
+  HypeTemas.soltarBarras();
+  const max = MAX_REGALOS, n = Math.min(nivel, max);
+  const regalos = Array.from({ length: n }, (_, i) => { const k = nivel > max ? nivel - max + i + 1 : i + 1;
+    return `<div class="modulo${nuevo && i === n - 1 ? ' entra' : ''}" style="--vc:${colorNivel(k)}${k === NIVEL_DORADO ? ';--cinta:#fff' : ''}">${k}</div>`; }).join('');
+  $('tren').innerHTML = `<svg class="loco" viewBox="0 0 600 140">${t.dibujo(true)}</svg>${regalos}${nivel > max ? `<span class="mas-mod">+${nivel - max}</span>` : ''}`;
 }
 
 // destello blanco de pantalla completa
@@ -366,7 +438,7 @@ const sonido = (() => {
 
 // ---------- Pulso al ritmo (cada golpe ilumina la barra, el título y los bordes) ----------
 let ultimoGolpe = -1, ultimoDrop = -1;
-// Dormido: sin tren ni efectos en pantalla, la escena se oculta y se pausan todas sus animaciones (no gasta nada)
+// Dormido: sin camión ni efectos en pantalla, la escena se oculta y se pausan todas sus animaciones (no gasta nada)
 const ACTIVOS = ['intro', 'hud', 'final', 'nivel', 'flash', 'od'];
 const hayAlgo = () => ACTIVOS.some((id) => $(id) && $(id).classList.contains('on')) || sonido.activa() || corriendo;
 let pulsoCorriendo = false;
@@ -429,29 +501,35 @@ setInterval(() => { if (est && est.fase !== 'fin') relojTick(); actualizarDormid
 function mostrarHud(e){ pintarCamion(e.nivel, false); pintarHud(e); $('hud').classList.add('on'); }
 
 // ---------- Momentos ----------
+let temaPendiente = false; // el tema cambió en plena entrada: se aplica al terminarla
 async function inicio(e){
   clearTimeout(timerFin); $('final').classList.remove('on'); $('hud').classList.remove('on');
-  const intro = $('intro'), tg = $('camionGrande'), c = cfg.cancion || {};
-  $('subIntro').textContent = e.tipo === 'golden_kappa' ? '¡GOLDEN KAPPA! · ¡A CARGAR!' : e.tipo === 'treasure' ? '¡CARGA DEL TESORO! · ¡A CARGAR!' : '¡A CARGAR! · NIVEL ' + e.nivel;
+  const intro = $('intro'), tg = $('camionGrande'), c = cfg.cancion || {}, v = vehiculo();
+  const normal = e.tipo === 'golden_kappa' ? '¡GOLDEN KAPPA! · ¡A CARGAR!' : e.tipo === 'treasure' ? '¡CARGA DEL TESORO! · ¡A CARGAR!' : '¡A CARGAR! · NIVEL ' + e.nivel;
+  $('subIntro').textContent = v.subtitulo(e, normal);
+  pintarTextos();
   $('escena').className = 'n1' + (cfg.posicion === 'abajo' ? ' abajo' : '');
   const conCancion = cfg.musica !== false && sonido.usaCancion() && await sonido.empezarCancion();
   if (!conCancion) sonido.bocina();
-  // tiempos: con canción se pegan a sus golpes fuertes; sin canción, una versión corta
-  const T = conCancion ? { entrada: c.entrada, frena: c.entrada + 1.0, barra: c.barra } : { entrada: 1.0, frena: 2.0, barra: 4.4 };
+  // tiempos: con canción se pegan a sus golpes fuertes; sin canción, una versión corta (la vuelta del trineo, un poco más larga)
+  const T = conCancion ? { entrada: c.entrada, frena: c.entrada + 1.0, barra: c.barra } : { entrada: 1.0, frena: 2.0, barra: v.barraSinCancion };
   const desde = performance.now(), hasta = (s) => Math.max(0, s * 1000 - (performance.now() - desde));
   intro.className = 'on abre arranca';
-  tg.getAnimations().forEach((a) => a.cancel()); tg.style.left = '2100px'; tg.classList.remove('flota');
-  await espera(hasta(T.entrada));
-  // ¡golpe fuerte! entra el camión a toda velocidad y aparece el título
-  destello(); replay($('escena'), 'tiembla'); intro.classList.add('titulo'); confeti(90);
-  tg.animate([{ left: '2100px' }, { left: '410px' }], { duration: (T.frena - T.entrada) * 1000, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
-  await espera(hasta(T.frena)); tg.classList.add('flota');
-  await espera(hasta(T.barra - 0.45));
-  // el camión arranca y se va; queda la barra
-  tg.animate([{ left: '410px' }, { left: '-1300px' }], { duration: 450, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'forwards' });
-  await espera(hasta(T.barra));
-  destello(); chispas(960, 300, 80, '#ff2a36'); intro.className = '';
+  tg.getAnimations().forEach((a) => a.cancel()); tg.style.left = '2100px'; tg.style.transform = ''; tg.classList.remove('flota', 'en3d');
+  $('svgCamion').innerHTML = v.dibujo(false);
+  try {
+    if (v !== CAMION) {
+      await HypeTemas.cargar3d();  // casi siempre ya está cargado (se carga al abrir la fuente o al elegir el tema)
+      pintarCamion(e.nivel, false); // la barra ya armada, para saber dónde se estaciona el trineo
+    }
+    await v.entrada({ nivel: e.nivel, T, hasta, tg, intro, hud: $('hud'), escala: eh(), destello, confeti, chispas });
+  } catch (err) { console.error('[Hype] entrada:', err); } // pase lo que pase, la barra aparece y la entrada se guarda
+  // el trineo estacionado queda a la vista hasta que la barra termina de abrirse (si no, desaparece de golpe)
+  const estacionado = v !== CAMION;
+  intro.className = estacionado ? 'on' : '';
   mostrarHud(est && est.id === e.id ? est : e);
+  if (estacionado) setTimeout(() => { if (intro.className === 'on') { intro.className = ''; v.guardar(tg); } if (temaPendiente) cambioDeTema(); }, 500);
+  else if (temaPendiente) cambioDeTema();
   if (!conCancion) sonido.musica(e.nivel);
 }
 async function subirNivel(e){
@@ -468,6 +546,7 @@ async function subirNivel(e){
   if (n >= 5){ replay($('escena'), 'tiembla'); setTimeout(() => hexagonos(40 + n * 10), 300); }
 }
 async function terminar(e){
+  $('intro').className = ''; vehiculo().guardar($('camionGrande')); // por si la entrada quedó a medias
   const conCancion = sonido.finCancion();
   if (!conCancion){ sonido.parar(); sonido.final(); }
   else await espera(30);
@@ -517,6 +596,17 @@ fetch('/api/hype', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   const e = j.estado;
   if (e && e.fase !== 'fin' && e.expira > Date.now() + desfase){ est = e; mostrarHud(e); if (sonido.usaCancion() && cfg.musica !== false) sonido.empezarCancion().then(() => {}); else sonido.musica(e.nivel); }
 }).catch(() => {});
+// prender o apagar el tema cambia el trineo/camión en vivo
+async function cambioDeTema() {
+  if ($('intro').classList.contains('on')) { temaPendiente = true; return; } // en plena entrada no se cambia el vehículo
+  temaPendiente = false;
+  if (tema()) await HypeTemas.cargar3d(); else if (window.HypeTemas) HypeTemas.soltarBarras();
+  $('svgCamion').innerHTML = dibujoGrande();
+  if (est && $('hud').classList.contains('on')) pintarCamion(est.nivel, false);
+}
+window.addEventListener('tema', cambioDeTema);
+// el aviso del tema pudo llegar antes de que esta página terminara de cargar (OBS recargó la fuente)
+if (tema()) cambioDeTema();
 const es = new EventoVivo('/events?overlay=1');
 es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'hype') recibir(m.payload); } catch (e) {} };
 // Por si el Hype Train vence sin aviso de "fin" (se cortó la conexión): se esconde solo

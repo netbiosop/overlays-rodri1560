@@ -32,7 +32,31 @@
 ajustarAlTamano(document.body, 0);
 const vista = new URLSearchParams(location.search).has('vista');
 const rollo = document.getElementById('rollo'), fondo = document.getElementById('fondo');
-let anim = null;
+let anim = null, musica = null, bajando = null, esperas = [];
+const MENSAJE_FINAL_MS = 6000;               // cuánto queda el mensaje final antes de desaparecer
+const BAJA_AL_FINAL_MS = MENSAJE_FINAL_MS / 2; // la canción baja en la segunda mitad y se apaga cuando desaparecen
+const BAJA_AL_DETENER_MS = 1500;
+// La canción (si elegiste una): empieza con los créditos y baja de a poco al final. En la vista previa no suena.
+function tocar(c) {
+  parar();
+  if (!c || vista) return;
+  musica = new Audio(c.url);
+  musica.volume = Math.max(0, Math.min(1, (c.volumen ?? 70) / 100));
+  musica.play().catch(() => {});
+}
+function bajar(ms) {
+  const a = musica; if (!a || bajando) return;
+  const desde = a.volume, t0 = performance.now();
+  bajando = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    a.volume = desde * (1 - k);
+    if (k >= 1) parar();
+  }, 50);
+}
+function parar() {
+  clearInterval(bajando); bajando = null;
+  if (musica) { musica.pause(); musica.src = ''; musica = null; }
+}
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function armar(d) {
   rollo.innerHTML = '';
@@ -61,11 +85,18 @@ function correr(d, enBucle) {
   // pasa de abajo de la pantalla hasta que el mensaje final queda en el centro
   const fin = -(alto - 540 - 60);
   anim = rollo.animate([{ transform: 'translateY(1080px)' }, { transform: `translateY(${fin}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
-  anim.onfinish = () => setTimeout(() => (enBucle ? correr(d, true) : detener()), enBucle ? 1500 : 6000);
+  tocar(d.cancion);
+  // al terminar, el mensaje final queda 6 s: la canción baja en los últimos 3
+  anim.onfinish = () => {
+    if (!enBucle) esperas.push(setTimeout(() => bajar(BAJA_AL_FINAL_MS), MENSAJE_FINAL_MS - BAJA_AL_FINAL_MS));
+    esperas.push(setTimeout(() => (enBucle ? correr(d, true) : detener()), enBucle ? 1500 : MENSAJE_FINAL_MS));
+  };
 }
 function detener(rapido) {
+  esperas.forEach(clearTimeout); esperas = [];
   if (anim) { anim.onfinish = null; anim.cancel(); anim = null; }
-  if (rapido) return;
+  if (rapido) return parar();
+  if (musica && !bajando) bajar(BAJA_AL_DETENER_MS); // si los detienes a mitad, también baja (más rápido)
   fondo.classList.remove('on'); rollo.style.visibility = 'hidden';
 }
 if (vista) fetch('/api/creditos', { cache: 'no-store' }).then((r) => r.json()).then((d) => correr({ ...d, duracionSeg: Math.min(d.duracionSeg, 30) }, true)).catch(() => {});

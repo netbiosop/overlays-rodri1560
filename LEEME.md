@@ -39,6 +39,12 @@ Medidas tomadas de tu stream: la columna izquierda pegada al borde (metas arriba
 | Meta de la lata | `http://127.0.0.1:3560/metacola` | 1920 × 1080 | 0, 0 |
 | Lluvia de latas y botellas | `http://127.0.0.1:3560/lluvia` | 1920 × 1080 | 0, 0 |
 
+**🎄🎆 Temas de temporada (desde la 1.5.0)** — en el inicio, *🎨 Estilo de los overlays*: elige **Ninguno**, **🎄 Navidad** o **🎆 Año Nuevo** (uno a la vez; cambia en vivo, sin tocar OBS). En una fuente se puede forzar con `?tema=navidad`, `?tema=anionuevo` o `?tema=ninguno`.
+  - 🎄 Navidad: nieve suave, guirnalda de luces de colores y gorrito de Santa en todos los overlays. El camión del hype pasa a ser el trineo de Papá Noel en 3D (con sus renos), que suma una bolsa de regalos por nivel en la barra.
+  - 🎆 Año Nuevo: fuegos artificiales chiquitos, guirnalda dorada y plateada y gorrito de fiesta. El camión del hype pasa a ser una botella de champán en 3D: da la vuelta, descorcha en el centro y se estaciona en la barra, donde suma una copa por nivel.
+  - Las latas y botellas de la lluvia llevan el gorrito del tema. Si la fuente de OBS no tiene aceleración por hardware (WebGL), el camión usa un dibujo en vez del 3D.
+  - **Cuenta regresiva a Año Nuevo**: fuente `/cuenta-regresiva` (1920 × 1080). Muestra cuánto falta para la medianoche (hora de la PC); los últimos 10 segundos salen enormes y a las 12 aparece "¡FELIZ 2027!" con fuegos artificiales. `?pos=arriba-der` (o `abajo`, `arriba-izq`, `abajo-izq`, `abajo-der`) cambia dónde va la tarjeta; `?prueba=20` hace de cuenta que faltan 20 segundos.
+
 **🎵 Pedidos de música (desde la 1.4.0)** — apagado; se prende en su panel:
 - En el chat: `!sr` canción o link (Spotify o YouTube) · `!cancion` · `!cola` · `!quitar` · `!skip` (mods o quien la pidió).
 - Búsqueda exacta: mejor `!sr artista - canción`. Solo pone esa canción (no otra del mismo artista, ni remix/en vivo si no lo piden); si no la encuentra, avisa en el chat y no pone nada.
@@ -54,6 +60,7 @@ Medidas tomadas de tu stream: la columna izquierda pegada al borde (metas arriba
 - 🎡 **Sorteos** (`/ruleta`, 800 × 800): se abre desde el panel, se entra con `!sorteo` y la ruleta elige al ganador. Chances: sin sub 1 · nivel 1 1 · nivel 2 2 · nivel 3 3 (editables).
 - 🛡️ **Moderación automática**: diccionario de palabras prohibidas editable. Borra el mensaje y avisa; si reincide, timeout corto. Links y mayúsculas opcionales.
 - 🎬 **Créditos del final** (`/creditos`, 1920 × 1080): se arman solos con el stream de hoy; tú pones título, mensaje final, redes y agradecimientos. Se lanzan desde el panel o con `!creditos` (solo tú).
+  - Canción (desde la 1.5.0): elige o sube un archivo en el panel de Créditos; suena con los créditos (queda en el VOD) y baja de a poco al final.
 - Para los puntos del canal, la moderación y los seguidores de los créditos hay que dar permisos nuevos: Configuración → Twitch → Desconectar y volver a Conectar.
 - Pruebas automáticas (para quien toque el código): `npm test` (módulos y una prueba de punta a punta en el puerto 3990).
 - Para sumar un módulo nuevo: se declara en `src/modulos.js` (menú, overlays, archivo de datos, avisos en vivo y rutas sin login salen de ahí).
