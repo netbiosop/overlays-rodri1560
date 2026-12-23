@@ -1,8 +1,11 @@
 // Convierte cada donación / bits / sub en tiempo, aplicando tarifas y multiplicadores
 const crypto = require('crypto');
 
+// fuentes de aporte: llevan multiplicador y cuentan para el podio y las metas
 const SOURCES = ['paypal', 'mercadopago', 'bits', 'subs'];
-const LABELS = { paypal: 'PayPal', mercadopago: 'Mercado Pago', bits: 'Bits', subs: 'Subs', manual: 'Manual' };
+// solo suman tiempo al reloj (sin multiplicador, podio ni metas)
+const SOLO_TIEMPO = ['raids', 'follows'];
+const LABELS = { paypal: 'PayPal', mercadopago: 'Mercado Pago', bits: 'Bits', subs: 'Subs', raids: 'Raid', follows: 'Follow', manual: 'Manual' };
 
 function fmtDuration(totalSeconds) {
   const s = Math.max(0, Math.round(Math.abs(totalSeconds)));
@@ -78,6 +81,7 @@ function createEngine({ store, timer, broadcast }) {
       const per = Number(r['tier' + (ev.tier || 1)] ?? r.tier1) || 0;
       return { secs: per * (ev.count || 1) };
     }
+    if (ev.source === 'follows') return { secs: Number(r.seconds) || 0 }; // cada follow suma lo mismo
 
     const amount = Number(ev.amount) || 0;
     const block = Number(r.amount) || 0;
@@ -102,6 +106,10 @@ function createEngine({ store, timer, broadcast }) {
         if (e.kind === 'gift') return `${who} regaló ${e.count} sub${e.count > 1 ? 's' : ''} (Tier ${e.tier})`;
         if (e.kind === 'resub') return `${who} renovó su sub${e.months ? ` (${e.months} meses)` : ''} (Tier ${e.tier})`;
         return `${who} se suscribió (Tier ${e.tier})`;
+      case 'raids':
+        return `${who} llegó con un raid de ${e.amount} persona${e.amount === 1 ? '' : 's'}`;
+      case 'follows':
+        return `${who} empezó a seguir el canal`;
       default:
         return e.text || 'Ajuste manual';
     }
@@ -129,7 +137,7 @@ function createEngine({ store, timer, broadcast }) {
 
     if (wanted > 0) {
       if (d().settings.descanso && !d().settings.descansoSumaTiempo) {
-        note = 'En descanso: cuenta para el podio y las metas, no suma tiempo';
+        note = SOLO_TIEMPO.includes(ev.source) ? 'En descanso: no suma tiempo' : 'En descanso: cuenta para el podio y las metas, no suma tiempo';
       } else if (timer.ended && !d().settings.addAfterEnd) {
         note = 'El subatón ya terminó (no se sumó)';
       } else {
@@ -202,4 +210,4 @@ function createEngine({ store, timer, broadcast }) {
   return { contribute, manualAdjust, logNote, multiplierFor, multiplierStatus, activeMultipliers, SOURCES, LABELS };
 }
 
-module.exports = { createEngine, fmtDuration, LABELS, SOURCES };
+module.exports = { createEngine, fmtDuration, LABELS, SOURCES, SOLO_TIEMPO };

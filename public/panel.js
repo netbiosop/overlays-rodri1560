@@ -1,7 +1,8 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const SOURCES = ['paypal', 'mercadopago', 'bits', 'subs'];
-const LABELS = { paypal: 'PayPal', mercadopago: 'Mercado Pago', bits: 'Bits', subs: 'Subs', manual: 'Manual' };
+const TARIFAS = [...SOURCES, 'raids', 'follows']; // raids y follows tienen tarifa pero no multiplicador
+const LABELS = { paypal: 'PayPal', mercadopago: 'Mercado Pago', bits: 'Bits', subs: 'Subs', raids: 'Raid', follows: 'Follow', manual: 'Manual' };
 
 let data = null;
 let state = null;
@@ -185,7 +186,7 @@ setInterval(() => data && renderSchedules(), 15000);
 
 // ---------- tarifas ----------
 function fillRates() {
-  for (const src of SOURCES) {
+  for (const src of TARIFAS) {
     const box = $(`.rate[data-src="${src}"]`);
     const r = data.rates[src];
     $$('[data-f]', box).forEach((inp) => {
@@ -227,7 +228,7 @@ $('#btnDailyNow').onclick = async () => {
 
 function readRates() {
   const rates = {};
-  for (const src of SOURCES) {
+  for (const src of TARIFAS) {
     const box = $(`.rate[data-src="${src}"]`);
     const r = {};
     $$('[data-f]', box).forEach((inp) => {
@@ -242,6 +243,8 @@ function readRates() {
   return rates;
 }
 
+// segundos que suma un aporte de "a" con una tarifa "por cada X suma Y" (como lo calcula el reloj)
+const calcTarifa = (r, a) => (a < r.minAmount ? 0 : (r.proportional ? a / r.amount : Math.floor(a / r.amount)) * r.seconds);
 function renderExamples() {
   if (!data) return;
   const rates = readRatesSafe();
@@ -251,13 +254,16 @@ function renderExamples() {
     const unit = src === 'bits' ? 'bits' : r.currency;
     const sample = r.amount * (src === 'bits' ? 10 : 5) || 0;
     const half = r.amount * 2.5;
-    const calc = (a) => (a < r.minAmount ? 0 : (r.proportional ? a / r.amount : Math.floor(a / r.amount)) * r.seconds);
     const mult = state?.multiplier?.bySource?.[src] || 1;
-    const multTxt = mult > 1 ? ` → con x${mult}: <b>+${fmtDur(calc(sample) * mult)}</b>` : '';
+    const multTxt = mult > 1 ? ` → con x${mult}: <b>+${fmtDur(calcTarifa(r, sample) * mult)}</b>` : '';
     ex.innerHTML = r.amount > 0
-      ? `${sample} ${unit} = <b>+${fmtDur(calc(sample))}</b>${multTxt} · ${half} ${unit} = <b>+${fmtDur(calc(half))}</b>`
+      ? `${sample} ${unit} = <b>+${fmtDur(calcTarifa(r, sample))}</b>${multTxt} · ${half} ${unit} = <b>+${fmtDur(calcTarifa(r, half))}</b>`
       : 'Pon un monto mayor a 0';
   }
+  const r = rates.raids;
+  $('.rate[data-src="raids"] [data-ex]').innerHTML = r.amount > 0
+    ? `Raid de 25 personas = <b>+${fmtDur(calcTarifa(r, 25))}</b> · de 100 = <b>+${fmtDur(calcTarifa(r, 100))}</b>`
+    : 'Pon una cantidad de personas mayor a 0';
 }
 function readRatesSafe() {
   try { return readRates(); } catch { return data.rates; }
@@ -267,7 +273,7 @@ let saveTimer;
 function scheduleSave() {
   $('#saveState').textContent = 'Guardando…';
   renderExamples();
-  SOURCES.forEach((s) => $(`.rate[data-src="${s}"]`).classList.toggle('off', !$(`.rate[data-src="${s}"] [data-f="enabled"]`).checked));
+  TARIFAS.forEach((s) => $(`.rate[data-src="${s}"]`).classList.toggle('off', !$(`.rate[data-src="${s}"] [data-f="enabled"]`).checked));
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     const settings = {
@@ -709,10 +715,10 @@ $('#btnRestart').onclick = async () => {
 
 // ---------- simulador ----------
 $('#simSource').onchange = () => {
-  const subs = $('#simSource').value === 'subs';
+  const src = $('#simSource').value, subs = src === 'subs';
   $$('.sim-subs').forEach((e) => e.classList.toggle('hidden', !subs));
-  $$('.sim-money').forEach((e) => e.classList.toggle('hidden', subs));
-  $('#simAmount').value = $('#simSource').value === 'bits' ? 500 : $('#simSource').value === 'mercadopago' ? 5000 : 5;
+  $$('.sim-money').forEach((e) => e.classList.toggle('hidden', subs || src === 'follows'));
+  $('#simAmount').value = ({ bits: 500, mercadopago: 5000, raids: 25 })[src] ?? 5;
 };
 $('#btnSim').onclick = async () => {
   const source = $('#simSource').value;
@@ -764,9 +770,10 @@ function renderLog() {
 function renderStats() {
   const st = data.stats || {};
   const total = Object.values(st).reduce((a, s) => a + (s.seconds || 0), 0);
-  const cells = SOURCES.map((s) => {
+  const cantidad = { subs: (x) => `${x.count} subs`, bits: (x) => `${x.amount} bits`, raids: (x) => `${x.count} raids`, follows: (x) => `${x.count} follows` };
+  const cells = TARIFAS.map((s) => {
     const x = st[s] || { count: 0, amount: 0, seconds: 0 };
-    const main = s === 'subs' ? `${x.count} subs` : s === 'bits' ? `${x.amount} bits` : `${x.amount} ${data.rates[s].currency}`;
+    const main = cantidad[s] ? cantidad[s](x) : `${x.amount} ${data.rates[s].currency}`;
     return `<div class="stat"><div class="k">${LABELS[s]}</div><div class="v">${main}</div><div class="s">+${fmtDur(x.seconds)}</div></div>`;
   });
   cells.push(`<div class="stat"><div class="k">Total sumado</div><div class="v">${fmtDur(total)}</div><div class="s">sin contar pruebas</div></div>`);

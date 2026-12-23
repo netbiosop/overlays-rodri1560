@@ -2,7 +2,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const SOURCES = ['paypal', 'mercadopago', 'bits', 'subs'];
-const LABELS = { paypal: 'PayPal', mercadopago: 'Mercado Pago', bits: 'Bits', subs: 'Subs', manual: 'Manual' };
+const LABELS = { paypal: 'PayPal', mercadopago: 'Mercado Pago', bits: 'Bits', subs: 'Subs', raids: 'Raid', follows: 'Follow', manual: 'Manual' };
 
 let data = null;
 let state = null;
@@ -185,13 +185,14 @@ function renderLog() {
 }
 
 // ---------- tarifas (permiso "rates") ----------
-const RATE_SRC = [['paypal', 'PayPal'], ['mercadopago', 'Mercado Pago'], ['bits', 'Bits']];
+// [fuente, nombre, unidad fija]; sin unidad se elige la moneda
+const RATE_SRC = [['paypal', 'PayPal'], ['mercadopago', 'Mercado Pago'], ['bits', 'Bits', 'bits'], ['raids', 'Raids', 'personas']];
 function renderRates() {
   if (!data.rates) return;
   const r = data.rates;
-  const money = ([k, name]) => `<div class="rate" data-src="${k}">
+  const money = ([k, name, unidad]) => `<div class="rate" data-src="${k}">
       <div class="rate-head"><span class="tag ${k}">${name}</span><label class="switch"><input type="checkbox" data-f="enabled" ${r[k].enabled ? 'checked' : ''}><span></span></label></div>
-      <div class="rate-line">Por cada <input type="number" step="any" min="0" data-f="amount" value="${r[k].amount}"> ${k === 'bits' ? 'bits' : `<input class="cur" data-f="currency" maxlength="3" value="${r[k].currency || ''}">`} suma <input class="dur" data-f="seconds" data-dur value="${fmtDur(r[k].seconds)}"></div>
+      <div class="rate-line">Por cada <input type="number" step="any" min="0" data-f="amount" value="${r[k].amount}"> ${unidad || `<input class="cur" data-f="currency" maxlength="3" value="${r[k].currency || ''}">`} suma <input class="dur" data-f="seconds" data-dur value="${fmtDur(r[k].seconds)}"></div>
       <div class="rate-line small">Mínimo <input type="number" step="any" min="0" data-f="minAmount" value="${r[k].minAmount}"> <label class="check"><input type="checkbox" data-f="proportional" ${r[k].proportional ? 'checked' : ''}> Proporcional</label></div>
     </div>`;
   const s = r.subs;
@@ -199,6 +200,10 @@ function renderRates() {
       <div class="rate-head"><span class="tag subs">Subs</span><label class="switch"><input type="checkbox" data-f="enabled" ${s.enabled ? 'checked' : ''}><span></span></label></div>
       <div class="tiers"><label>Tier 1 / Prime<input class="dur" data-f="tier1" data-dur value="${fmtDur(s.tier1)}"></label><label>Tier 2<input class="dur" data-f="tier2" data-dur value="${fmtDur(s.tier2)}"></label><label>Tier 3<input class="dur" data-f="tier3" data-dur value="${fmtDur(s.tier3)}"></label></div>
       <div class="rate-line small"><label class="check"><input type="checkbox" data-f="countResubs" ${s.countResubs ? 'checked' : ''}> Contar resubs</label><label class="check"><input type="checkbox" data-f="countGifts" ${s.countGifts ? 'checked' : ''}> Contar regaladas</label></div>
+    </div><div class="rate" data-src="follows">
+      <div class="rate-head"><span class="tag follows">Follows</span><label class="switch"><input type="checkbox" data-f="enabled" ${r.follows.enabled ? 'checked' : ''}><span></span></label></div>
+      <div class="rate-line">Cada follow nuevo suma <input class="dur" data-f="seconds" data-dur value="${fmtDur(r.follows.seconds)}"></div>
+      <div class="rate-line small">Como mucho <input type="number" step="1" min="0" data-f="maxPerHour" value="${r.follows.maxPerHour}"> follows por hora (0 = sin tope, no recomendado)</div>
     </div>`;
 }
 $('#btnSaveRates').onclick = () => {
@@ -221,9 +226,10 @@ $('#btnSaveRates').onclick = () => {
 // ---------- montos (permiso "money") ----------
 function renderStats() {
   if (!data.stats) return;
-  const cells = SOURCES.map((s) => {
+  const cantidad = { subs: (x) => `${x.count} subs`, bits: (x) => `${x.amount} bits`, raids: (x) => `${x.count} raids`, follows: (x) => `${x.count} follows` };
+  const cells = [...SOURCES, 'raids', 'follows'].map((s) => {
     const x = data.stats[s] || { count: 0, amount: 0, seconds: 0 };
-    const main = s === 'subs' ? `${x.count} subs` : s === 'bits' ? `${x.amount} bits` : `${x.amount} ${data.currencies?.[s] || ''}`;
+    const main = cantidad[s] ? cantidad[s](x) : `${x.amount} ${data.currencies?.[s] || ''}`;
     return `<div class="stat"><div class="k">${LABELS[s]}</div><div class="v">${main}</div><div class="s">+${fmtDur(x.seconds)}</div></div>`;
   });
   $('#modStats').innerHTML = cells.join('');

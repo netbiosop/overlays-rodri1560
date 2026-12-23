@@ -216,6 +216,18 @@
           <label class="check"><input type="checkbox" data-f="countGifts"> Contar subs regaladas (cada una)</label>
         </div>
       </div>
+      <div class="rate" data-src="raids">
+        <div class="rate-head"><span class="tag raids">Raids</span><label class="switch"><input type="checkbox" data-f="enabled"><span></span></label></div>
+        <div class="rate-line">Por cada <input type="number" step="1" min="1" data-f="amount"> personas suma <input class="dur" data-f="seconds" data-dur></div>
+        <div class="rate-line small">Mínimo <input type="number" step="1" min="0" data-f="minAmount"> personas <label class="check"><input type="checkbox" data-f="proportional"> Proporcional</label></div>
+        <div class="example" data-ex></div>
+      </div>
+      <div class="rate" data-src="follows">
+        <div class="rate-head"><span class="tag follows">Follows</span><label class="switch"><input type="checkbox" data-f="enabled"><span></span></label></div>
+        <div class="rate-line">Cada follow nuevo suma <input class="dur" data-f="seconds" data-dur></div>
+        <div class="rate-line small">Como mucho <input type="number" step="1" min="0" data-f="maxPerHour"> follows por hora (0 = sin tope, no recomendado)</div>
+        <div class="example">Cada persona suma una sola vez (si deja de seguir y vuelve, no suma). El tope frena a los bots de follows. Un mismo canal suma un raid cada 30 minutos como mucho.</div>
+      </div>
     </div>
     <div class="settings-row">
       <label>Tiempo inicial<input class="dur" id="setInitial" data-dur></label>
@@ -379,6 +391,8 @@
           <option value="mercadopago">Donación Mercado Pago</option>
           <option value="bits">Bits</option>
           <option value="subs">Subs</option>
+          <option value="raids">Raid (monto = personas)</option>
+          <option value="follows">Follow</option>
         </select>
       </label>
       <label>Nombre<input id="simUser" value="Viewer de prueba"></label>

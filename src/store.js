@@ -42,6 +42,8 @@ const DEFAULTS = {
     mercadopago: { enabled: true, amount: 1000, seconds: 60, currency: 'ARS', proportional: true, minAmount: 500 },
     bits:        { enabled: true, amount: 100,  seconds: 60, proportional: true, minAmount: 100 },
     subs:        { enabled: true, tier1: 300, tier2: 600, tier3: 1500, countResubs: true, countGifts: true },
+    raids:       { enabled: false, amount: 10, seconds: 60, proportional: false, minAmount: 5 }, // por cada 10 personas del raid
+    follows:     { enabled: false, seconds: 30, maxPerHour: 20 }, // tope por hora: un bot de follows no suma horas
   },
   multiplier: {
     manual: { active: false, value: 2, until: null, appliesTo: { ...ALL_SOURCES } },
@@ -62,6 +64,7 @@ const DEFAULTS = {
   stats: {},
   log: [],
   processed: [],
+  followsVistos: [], // quién ya sumó tiempo con su follow (una vez por persona)
   mpSince: 0,
   secrets: {
     twitch: { clientId: '', clientSecret: '', accessToken: '', refreshToken: '', userId: '', login: '' },

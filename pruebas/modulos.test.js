@@ -548,3 +548,36 @@ test('copia en GitHub: sube créditos y sorteos; nunca discord, multichat ni mú
   for (const f of ['subaton.json', 'podio.json', 'metacola.json', 'creditos.json', 'sorteos.json']) assert.ok(github.includes(f), f);
   for (const f of ['discord.json', 'multichat.json', 'musica.json']) assert.ok(!github.includes(f), f);
 });
+
+test('reloj: los raids suman por cada X personas y los follows una vez por persona, con tope por hora', () => {
+  const { createEngine } = require('../src/engine');
+  const { crearTiempoExtra } = require('../src/tiempo-extra');
+  const data = { settings: {}, rates: {
+    raids: { enabled: true, amount: 10, seconds: 60, minAmount: 5, proportional: false },
+    follows: { enabled: true, seconds: 30, maxPerHour: 2 },
+  }, multiplier: { manual: { active: false }, schedules: [] }, stats: {}, log: [], processed: [], followsVistos: [] };
+  let sumado = 0;
+  const timer = { ended: false, add: (ms) => { sumado += ms; return ms; } };
+  const engine = createEngine({ store: { data, save() {} }, timer, broadcast() {} });
+  let reloj = 0;
+  const x = crearTiempoExtra({ store: { data }, engine, ahora: () => reloj });
+  assert.strictEqual(x.alExtra('channel.raid', { from_broadcaster_user_id: '1', from_broadcaster_user_name: 'Raider', viewers: 25 }).seconds, 120, '25 personas = 2 bloques de 10');
+  assert.match(data.log[0].text, /Raider llegó con un raid de 25 personas/);
+  assert.strictEqual(x.alExtra('channel.raid', { from_broadcaster_user_id: '2', from_broadcaster_user_name: 'Chico', viewers: 3 }).seconds, 0, 'por debajo del mínimo');
+  assert.strictEqual(x.alExtra('channel.raid', { from_broadcaster_user_id: '1', from_broadcaster_user_name: 'Raider', viewers: 25 }), null, 'el mismo canal no suma dos raids seguidos');
+  assert.deepStrictEqual(data.processed, [], 'raids y follows no gastan la lista de ids de las donaciones');
+  assert.strictEqual(x.alExtra('channel.follow', { user_id: 'a', user_name: 'Ana' }).seconds, 30);
+  assert.ok(x.alExtra('channel.follow', { user_id: 'a', user_name: 'Ana' }).duplicate, 'dejar de seguir y volver a seguir no suma de nuevo');
+  assert.strictEqual(x.alExtra('channel.follow', { user_id: 'b', user_name: 'Beto' }).seconds, 30);
+  assert.strictEqual(x.alExtra('channel.follow', { user_id: 'c', user_name: 'Caro' }), null, 'tope de 2 por hora (protege de bots de follows)');
+  reloj += 3600001;
+  assert.strictEqual(x.alExtra('channel.follow', { user_id: 'c', user_name: 'Caro' }).seconds, 30, 'pasada la hora vuelve a sumar');
+  data.settings.descanso = true; // en descanso no suman, pero igual cuentan para el tope (si no, un bot llenaría el historial)
+  assert.strictEqual(x.alExtra('channel.follow', { user_id: 'e', user_name: 'Eva' }).seconds, 0);
+  assert.strictEqual(x.alExtra('channel.follow', { user_id: 'f', user_name: 'Fede' }), null);
+  data.settings.descanso = false;
+  data.rates.follows.enabled = false;
+  assert.strictEqual(x.alExtra('channel.follow', { user_id: 'd', user_name: 'Dani' }), null);
+  assert.strictEqual(sumado, (120 + 30 * 3) * 1000);
+  assert.deepStrictEqual(data.followsVistos, ['a', 'b', 'c', 'e']);
+});

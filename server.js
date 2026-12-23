@@ -15,7 +15,7 @@ const { exec, spawn } = require('child_process');
 
 const store = require('./src/store');
 const { Timer } = require('./src/timer');
-const { createEngine, SOURCES } = require('./src/engine');
+const { createEngine, SOURCES, SOLO_TIEMPO } = require('./src/engine');
 const { TwitchClient } = require('./src/twitch');
 const { MercadoPagoClient } = require('./src/mercadopago');
 const { StreamElementsClient } = require('./src/streamelements');
@@ -86,11 +86,12 @@ function trackSession(e) {
     s.seconds += e.seconds || 0;
   }
 }
+const RESUMEN = { subs: (s) => `${s.count} subs`, bits: (s) => `${s.amount} bits`, raids: (s) => `${s.count} raids · ${s.amount} personas`, follows: (s) => `${s.count} follows` };
 function sessionSummary() {
   if (!session) newSession();
   const lines = [`Duración: ${fmtDuration((Date.now() - session.start) / 1000)}`];
   for (const [src, s] of Object.entries(session.bySource)) {
-    const what = src === 'subs' ? `${s.count} subs` : src === 'bits' ? `${s.amount} bits` : `${s.count} donaciones · ${s.amount} ${d.rates[src]?.currency || ''}`;
+    const what = RESUMEN[src] ? RESUMEN[src](s) : `${s.count} donaciones · ${s.amount} ${d.rates[src]?.currency || ''}`;
     lines.push(`${LABELS[src]}: ${what} → +${fmtDuration(s.seconds)}`);
   }
   if (session.manual) lines.push(`Ajustes manuales/mods: ${session.manual >= 0 ? '+' : '-'}${fmtDuration(session.manual)}`);
@@ -182,6 +183,8 @@ const discord = require('./src/discord').crearDiscord({ store, podio });
 // las rutas del podio también la usan, para descontar una donación que sale del podio
 const metacola = require('./src/metacola').crearMetaCola({ broadcast, toUsd: podio.toUsd });
 modulosVivos.push(metacola);
+// raids y follows suman tiempo al reloj según sus tarifas (apagadas hasta que las prendas)
+modulosVivos.push(require('./src/tiempo-extra').crearTiempoExtra({ store, engine }));
 podio.onCambio((v) => { broadcast('podio', { v }); discord.pedirSync(15000); });
 // Cada aporte real (no las pruebas) también entra al podio del mes
 const onContribution = (ev) => {
@@ -626,7 +629,8 @@ app.post('/api/config', (req, res) => {
     if (typeof settings.publicUrl === 'string') d.settings.publicUrl = settings.publicUrl.trim().replace(/\/+$/, '');
   }
   if (rates) {
-    for (const src of ['paypal', 'mercadopago', 'bits']) {
+    // "por cada X suma Y": dinero, bits y raids (X = personas)
+    for (const src of ['paypal', 'mercadopago', 'bits', 'raids']) {
       const r = rates[src];
       if (!r) continue;
       Object.assign(d.rates[src], {
@@ -634,9 +638,9 @@ app.post('/api/config', (req, res) => {
         amount: Math.max(0, num(r.amount, d.rates[src].amount)),
         seconds: Math.max(0, num(r.seconds, d.rates[src].seconds)),
         proportional: !!r.proportional,
-        minAmount: Math.max(0, num(r.minAmount, 0)),
+        minAmount: Math.max(0, num(r.minAmount, d.rates[src].minAmount)),
       });
-      if (src !== 'bits' && typeof r.currency === 'string') d.rates[src].currency = r.currency.trim().toUpperCase();
+      if ('currency' in d.rates[src] && typeof r.currency === 'string') d.rates[src].currency = r.currency.trim().toUpperCase();
     }
     if (rates.subs) {
       const r = rates.subs;
@@ -647,6 +651,14 @@ app.post('/api/config', (req, res) => {
         tier3: Math.max(0, num(r.tier3, d.rates.subs.tier3)),
         countResubs: !!r.countResubs,
         countGifts: !!r.countGifts,
+      });
+    }
+    if (rates.follows) {
+      const r = rates.follows;
+      Object.assign(d.rates.follows, {
+        enabled: !!r.enabled,
+        seconds: Math.max(0, num(r.seconds, d.rates.follows.seconds)),
+        maxPerHour: Math.max(0, Math.round(num(r.maxPerHour, d.rates.follows.maxPerHour))),
       });
     }
   }
@@ -796,6 +808,11 @@ app.post('/api/twitch/reconnect', (req, res) => {
 // Simulador de eventos (suma tiempo de verdad, pero no cuenta en las estadísticas)
 app.post('/api/simulate', (req, res) => {
   const b = req.body;
+  // raids y follows solo suman tiempo (no van al podio, a las metas ni a la voz); el tope por hora de follows no aplica a las pruebas
+  if (SOLO_TIEMPO.includes(b.source)) {
+    const entry = engine.contribute({ source: b.source, user: b.user || 'Prueba', amount: Math.max(0, Math.round(num(b.amount))), test: true });
+    return ok(res, { entry });
+  }
   if (!SOURCES.includes(b.source)) return res.json({ error: 'Fuente inválida' }, 400);
   const ev = { source: b.source, user: b.user || 'Prueba', test: true };
   if (b.message) ev.message = String(b.message).slice(0, 300); // para probar el texto a voz

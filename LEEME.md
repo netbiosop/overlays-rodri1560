@@ -376,6 +376,9 @@ En el panel, sección **"Tiempo que suma cada cosa"**:
 - **Proporcional:** 2.5 USD suman 2:30. Si lo apagas, solo cuentan bloques completos (2:00).
 - **Mínimo:** donaciones por debajo no suman.
 - **Subs:** tiempo distinto para Tier 1 (incluye Prime), Tier 2 y Tier 3. Las subs regaladas suman por cada sub.
+- **Raids (desde la 1.6.0):** por cada X personas del raid suma Y tiempo (ej. por cada `10` personas, `1:00`), con un mínimo de personas para que cuente. Apagado hasta que lo prendas.
+- **Follows (desde la 1.6.0):** cada follow nuevo suma Y tiempo. Cada persona suma una sola vez (dejar de seguir y volver no suma de nuevo) y hay un tope de follows por hora para que un bot de follows no sume horas. Un mismo canal suma un raid cada 30 minutos como mucho. Apagado hasta que lo prendas.
+- Raids y follows se pueden cambiar también desde el panel de mods (con el permiso de tarifas), se prueban en 🧪 Probar y no llevan multiplicador. Necesitan Twitch conectado con los permisos de la 1.3.0 (seguidores y raids).
 - Los tiempos se escriben como `5` (5 minutos), `1:30` (1 min 30 s) o `1:00:00` (1 hora).
 
 **Multiplicador:** elige x2, x3, x4, x5 u otro valor, marca a qué aplica (PayPal, Mercado Pago, Bits, Subs) y:
