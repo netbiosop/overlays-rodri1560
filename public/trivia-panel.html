@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trivia · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#4dd2ff}
+  .estado{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1px}
+  .estado.on{color:var(--ok)} .estado.off{color:var(--muted)}
+  .botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .botones button{padding:10px 16px}
+  .actual{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(77,210,255,.08);border:1px solid rgba(77,210,255,.35)}
+  .actual b{display:block;font-size:16px;margin-top:2px}
+  .actual .resp{margin-top:8px;color:var(--ok);font-weight:700}
+  .pasos{margin:0;padding-left:20px} .pasos li{margin:6px 0}
+  .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px}
+  .grilla .check{margin:4px 0}
+  .grilla small{color:var(--muted)}
+  .vista{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;position:relative}
+  .vista iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:top left}
+  .pts{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+  .premio{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>🧠 Trivia</h1><span class="sp"></span><span class="estado off" id="estado">Apagada</span></header>
+<main>
+  <section class="card">
+    <h2>Prender y apagar</h2>
+    <div class="botones">
+      <span id="botonesModo"></span>
+      <button id="saltar">⏭ Saltar pregunta</button>
+      <button class="peligro" id="detener">⏹ Apagar</button>
+    </div>
+    <div class="nota" id="notaEstado"></div>
+    <div class="actual" id="actual" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>Cómo se activa</h2>
+    <ol class="pasos">
+      <li>En OBS agrega una <b>fuente de navegador</b> de 1920 × 1080 en tu escena de inicio con
+        <div class="url"><code>/trivia?modo=empezando</code><button class="sm" data-copiar="/trivia?modo=empezando">Copiar</button></div>
+        y otra en tu escena de "vuelvo enseguida" con
+        <div class="url"><code>/trivia?modo=brb</code><button class="sm" data-copiar="/trivia?modo=brb">Copiar</button></div></li>
+      <li>Con <b>"Seguir la escena de OBS"</b> prendido, la trivia arranca sola cuando pasas a esa escena y se apaga cuando vuelves al juego.</li>
+      <li>También puedes usar los botones de acá, o que arranque sola al empezar el stream. Si la prendes con un botón, cambiar de escena no la apaga.</li>
+    </ol>
+    <div class="nota">En las propiedades de esas fuentes de OBS deja <b>desmarcado</b> "Apagar la fuente cuando no es visible" y "Actualizar el navegador cuando la escena se activa": con esas opciones OBS no avisa bien cuándo está al aire. Si abres OBS directamente en esa escena, cambia de escena una vez o usa el botón.</div>
+    <div class="nota">Agrega <code>&amp;fondo=0</code> a la dirección si quieres poner tu propia imagen o la cámara detrás. Los colores y letras salen de 🎨 Paleta.</div>
+    <label class="check"><input type="checkbox" data-c="seguirEscena"> Seguir la escena de OBS (prender al entrar, apagar al salir)</label>
+    <label class="check"><input type="checkbox" data-c="alIniciarStream"> Prender sola (modo Empezando) cuando empieza el stream</label>
+    <div class="fila"><div><label>Cuenta regresiva de "Empezando" (minutos, 0 = sin cuenta)</label><input type="number" data-c="minutosEmpezando"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Premios por acertar</h2>
+    <div class="nota" style="margin-top:0">Cada acierto siempre suma puntos al ranking (1 a 3 según la dificultad). Además puedes prender:</div>
+    <div class="premio">
+      <label class="check" style="margin:0"><input type="checkbox" data-c="premioTiempo"> ⏱️ Sumar tiempo al reloj por cada acierto</label>
+      <div class="fila">
+        <div><label>Segundos por acierto</label><input type="number" data-c="segPremio"></div>
+        <div><label>Tope por partida (minutos)</label><input type="number" data-c="topePremioMin"></div>
+      </div>
+      <div class="nota">Las respuestas de 1 o 2 caracteres (como "3" o "Fe") dan puntos pero no tiempo, porque se pueden adivinar probando. Si el reloj está en descanso o el subatón terminó, no suma.</div>
+    </div>
+    <div class="nota">Los puntos del canal de Twitch no se pueden regalar desde otra aplicación (Twitch no lo permite), por eso no están en la lista.</div>
+    <label class="check"><input type="checkbox" data-c="anunciar"> Avisar en el chat quién acertó y el podio al final</label>
+  </section>
+
+  <section class="card">
+    <h2>Ritmo</h2>
+    <div class="fila">
+      <div><label>Segundos para responder</label><input type="number" data-c="segPregunta"></div>
+      <div><label>Segundos mostrando la respuesta</label><input type="number" data-c="segRespuesta"></div>
+    </div>
+    <div class="fila">
+      <div><label>Preguntas por ronda</label><input type="number" data-c="porRonda"></div>
+      <div><label>Segundos entre rondas</label><input type="number" data-c="segEntreRondas"></div>
+    </div>
+    <label class="check"><input type="checkbox" data-c="pistas"> Pistas: muestra las letras ocultas (_ _ _) con la primera de cada palabra, y más adelante destapa algunas más</label>
+  </section>
+
+  <section class="card ancho">
+    <h2>Preguntas <span class="r nota" id="disponibles" style="margin:0"></span></h2>
+    <label>Bancos</label><div class="grilla" id="bancos"></div>
+    <label>Dificultad</label><div class="grilla" id="dificultades"></div>
+    <label>Categorías (desmarca las que no quieras)</label><div class="grilla" id="categorias"></div>
+    <div class="nota" id="notaConfig"></div>
+  </section>
+
+  <section class="card">
+    <h2>Ranking histórico <button class="sm peligro r" id="reiniciar">Reiniciar</button></h2>
+    <div class="lista" id="ranking"></div>
+  </section>
+
+  <section class="card">
+    <h2>Preguntas reportadas</h2>
+    <div class="nota" style="margin-top:0">El chat reporta con <code>!reportar</code> la pregunta que está en pantalla (o la última de la partida).</div>
+    <div class="lista" id="reportadas"></div>
+    <label>Desactivadas</label>
+    <div class="lista" id="desactivadas"></div>
+  </section>
+
+  <section class="card ancho">
+    <h2>Vista previa</h2>
+    <div class="vista" id="vista"><iframe src="/trivia?modo=brb" title="Vista previa de la trivia"></iframe></div>
+  </section>
+</main>
+<script src="/vivo.js"></script>
+<script src="/modulo.js"></script>
+<script>
+let P = null;
+const NIVELES = { 1: '★ Fácil', 2: '★★ Media', 3: '★★★ Difícil' };
+const FASE_TXT = { intro: 'Arrancando…', entreRondas: 'Entre rondas', sinPreguntas: 'No hay preguntas con estos filtros: cambia los bancos, categorías o dificultad' };
+const vacio = (t) => `<div class="nota">${t}</div>`;
+
+// Lo que cambia mientras se juega (llega con cada aviso en vivo)
+function pintarEstado(p) {
+  const e = p.estado, act = $('actual');
+  $('estado').textContent = e.activo ? `● ${p.modos[e.modo]}` : 'Apagada';
+  $('estado').className = 'estado ' + (e.activo ? 'on' : 'off');
+  act.hidden = !e.activo;
+  if (e.activo && e.pregunta) {
+    act.innerHTML = `<small>Pregunta ${e.numero}/${e.porRonda} · ronda ${e.ronda} · ${esc(e.pregunta.categoria)}</small><b>${esc(e.pregunta.texto)}</b>
+      <div class="resp">Respuesta: ${esc(p.respuestaActual || '')}</div>`;
+  } else if (e.activo) act.innerHTML = `<small>${esc(FASE_TXT[e.fase] || '')}</small>`;
+  $('disponibles').textContent = `${p.disponibles} preguntas disponibles`;
+  $('ranking').innerHTML = p.ranking.length ? p.ranking.map((r, i) => `<div class="item"><b>${i + 1}</b><span class="sp">${esc(r.nombre)} <small>${r.aciertos} aciertos</small></span><span class="pts">${r.puntos} pts</span></div>`).join('')
+    : vacio('Todavía nadie acertó.');
+  $('reportadas').innerHTML = p.reportadas.length ? p.reportadas.map((r) => `<div class="item"><span class="sp">${esc(r.pregunta || r.id)}<br><small>Respuesta: ${esc(r.respuesta || '')} · ${r.veces} ${r.veces === 1 ? 'reporte' : 'reportes'}</small></span>
+      ${r.desactivada ? '<small>desactivada</small>' : `<button class="sm peligro" data-desactivar="${esc(r.id)}">Desactivar</button>`}<button class="sm" data-descartar="${esc(r.id)}">Quitar</button></div>`).join('')
+    : vacio('Sin reportes.');
+  $('desactivadas').innerHTML = p.desactivadas.length ? p.desactivadas.map((r) => `<div class="item"><span class="sp">${esc(r.pregunta || r.id)}<br><small>Respuesta: ${esc(r.respuesta || '')}</small></span><button class="sm" data-reactivar="${esc(r.id)}">Reactivar</button></div>`).join('')
+    : vacio('Ninguna.');
+}
+// Los ajustes: solo al abrir y al guardar (así no se pierde la casilla que estás tocando)
+function pintarConfig(p) {
+  const c = p.config;
+  $('botonesModo').innerHTML = Object.entries(p.modos).map(([m, n]) => `<button class="prim" data-modo="${m}">▶ ${esc(n)}</button> `).join('');
+  for (const el of document.querySelectorAll('[data-c]')) {
+    const k = el.dataset.c;
+    if (p.rangos[k]) [el.min, el.max] = p.rangos[k];
+    if (el === document.activeElement) continue;
+    if (el.type === 'checkbox') el.checked = !!c[k]; else el.value = c[k];
+  }
+  $('bancos').innerHTML = Object.entries(p.bancos).map(([id, n]) => `<label class="check"><input type="checkbox" data-banco="${id}" ${c.bancos.includes(id) ? 'checked' : ''}> ${esc(n)}</label>`).join('');
+  $('dificultades').innerHTML = [1, 2, 3].map((d) => `<label class="check"><input type="checkbox" data-dif="${d}" ${c.dificultades.includes(d) ? 'checked' : ''}> ${NIVELES[d]}</label>`).join('');
+  $('categorias').innerHTML = Object.entries(p.categorias).sort((a, b) => a[1].banco.localeCompare(b[1].banco) || a[0].localeCompare(b[0]))
+    .map(([cat, i]) => `<label class="check"><input type="checkbox" data-cat="${esc(cat)}" ${c.apagadas.includes(cat) ? '' : 'checked'} ${c.bancos.includes(i.banco) ? '' : 'disabled'}> ${esc(cat)} <small>${i.total}</small></label>`).join('');
+}
+const pintarTodo = (p) => { P = p; pintarConfig(p); pintarEstado(p); };
+const traer = () => api('/api/trivia/panel');
+const cargar = () => traer().then(pintarTodo).catch((e) => nota('notaEstado', 'No se pudo leer la trivia: ' + e.message, 'mal'));
+const accion = (ruta, cuerpo) => api(ruta, 'POST', cuerpo || {}).then(() => traer()).then((p) => { P = p; pintarEstado(p); }).catch((e) => nota('notaEstado', e.message, 'mal'));
+const guardar = (cambio) => api('/api/trivia/config', 'POST', cambio).then((r) => { pintarTodo(r.result); nota('notaConfig', '✔ Guardado', 'ok'); }).catch((e) => { nota('notaConfig', e.message, 'mal'); cargar(); });
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.modo) accion('/api/trivia/iniciar', { modo: b.dataset.modo });
+  else if (b.id === 'detener') accion('/api/trivia/detener');
+  else if (b.id === 'saltar') accion('/api/trivia/saltar');
+  else if (b.id === 'reiniciar') { if (confirm('¿Borrar el ranking histórico de la trivia?')) accion('/api/trivia/reiniciar-ranking'); }
+  else if (b.dataset.desactivar) accion('/api/trivia/desactivar', { id: b.dataset.desactivar, si: true });
+  else if (b.dataset.reactivar) accion('/api/trivia/desactivar', { id: b.dataset.reactivar, si: false });
+  else if (b.dataset.descartar) accion('/api/trivia/descartar', { id: b.dataset.descartar });
+});
+document.addEventListener('change', (e) => {
+  const t = e.target, marcadas = (sel, f) => [...document.querySelectorAll(sel)].filter(f).map((x) => x.dataset);
+  if (t.dataset.c) guardar({ [t.dataset.c]: t.type === 'checkbox' ? t.checked : Number(t.value) });
+  else if (t.dataset.banco) guardar({ bancos: marcadas('[data-banco]', (x) => x.checked).map((x) => x.banco) });
+  else if (t.dataset.dif) guardar({ dificultades: marcadas('[data-dif]', (x) => x.checked).map((x) => Number(x.dif)) });
+  else if (t.dataset.cat) guardar({ apagadas: marcadas('[data-cat]', (x) => !x.checked).map((x) => x.cat) });
+});
+// vista previa: la escena de 1920 × 1080 achicada al ancho del panel
+const ajustarVista = () => { const v = $('vista'); v.querySelector('iframe').style.transform = `scale(${v.clientWidth / 1920})`; };
+addEventListener('resize', ajustarVista); ajustarVista();
+cargar();
+escucharVivo((tipo) => { if (tipo === 'trivia' && P) traer().then((p) => { P = p; pintarEstado(p); }).catch(() => {}); });
+</script>
+</body>
+</html>

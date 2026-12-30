@@ -159,6 +159,19 @@ const MODULOS = [
     overlays: [{ nombre: 'Ruleta del sorteo', url: '/ruleta', tam: '800 × 800' }],
   },
   {
+    id: 'trivia',
+    archivo: 'trivia.json', eventos: ['trivia'], abiertas: ['/api/trivia'], // /api/trivia/escena solo desde esta PC (OBS) o con sesión
+    nombre: 'Trivia',
+    icono: '🧠',
+    color: '#4dd2ff',
+    desc: 'Trivia en el chat para el inicio del stream o cuando vas al baño: videojuegos (los más vistos en Twitch) y cultura general.',
+    panel: '/trivia-panel',
+    overlays: [
+      { nombre: 'Trivia · Empezando (pantalla completa, con cuenta regresiva)', url: '/trivia?modo=empezando', tam: '1920 × 1080' },
+      { nombre: 'Trivia · Vuelvo enseguida (pantalla completa)', url: '/trivia?modo=brb', tam: '1920 × 1080' },
+    ],
+  },
+  {
     id: 'moderacion',
     archivo: 'moderacion.json',
     nombre: 'Moderación automática',
@@ -177,6 +190,16 @@ const MODULOS = [
     desc: 'Créditos al terminar el stream, armados solos con los subs, bits, donaciones, seguidores, raids y chat de hoy.',
     panel: '/creditos-panel',
     overlays: [{ nombre: 'Créditos (pantalla completa)', url: '/creditos', tam: '1920 × 1080' }],
+  },
+  {
+    id: 'paleta',
+    archivo: 'paleta.json', eventos: ['paleta'], abiertas: ['/api/paleta'],
+    nombre: 'Paleta de colores',
+    icono: '🎨',
+    color: '#ff9f43',
+    desc: 'Colores, letras y tamaño de letra de los overlays: en general o para cada uno por separado.',
+    panel: '/paleta-panel',
+    overlays: [],
   },
   {
     id: 'respaldo',

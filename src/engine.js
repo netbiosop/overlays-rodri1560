@@ -180,6 +180,13 @@ function createEngine({ store, timer, broadcast }) {
     return entry;
   }
 
+  // Para premios automáticos (🧠 Trivia): mismas reglas que las donaciones. '' = se puede sumar
+  function porQueNoSuma() {
+    if (d().settings.descanso && !d().settings.descansoSumaTiempo) return 'en descanso';
+    if (timer.ended && !d().settings.addAfterEnd) return 'el subatón ya terminó';
+    return '';
+  }
+
   function manualAdjust(seconds, text) {
     const addedMs = timer.add(seconds * 1000, seconds > 0 ? (Number(d().settings.maxSeconds) || 0) * 1000 : 0);
     const secs = Math.round(addedMs / 1000);
@@ -207,7 +214,7 @@ function createEngine({ store, timer, broadcast }) {
     return entry;
   }
 
-  return { contribute, manualAdjust, logNote, multiplierFor, multiplierStatus, activeMultipliers, SOURCES, LABELS };
+  return { contribute, manualAdjust, porQueNoSuma, logNote, multiplierFor, multiplierStatus, activeMultipliers, SOURCES, LABELS };
 }
 
 module.exports = { createEngine, fmtDuration, LABELS, SOURCES, SOLO_TIEMPO };

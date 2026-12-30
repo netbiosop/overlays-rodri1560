@@ -176,11 +176,7 @@
 
   <section class="card">
     <h2>🎨 Estilo de los overlays</h2>
-    <div class="temas" id="estTema" role="radiogroup" aria-label="Tema de los overlays">
-      <label><input type="radio" name="tema" value="ninguno"><span>Ninguno</span></label>
-      <label><input type="radio" name="tema" value="navidad"><span>🎄 Navidad</span></label>
-      <label><input type="radio" name="tema" value="anionuevo"><span>🎆 Año Nuevo</span></label>
-    </div>
+    <div class="temas" id="estTema" role="radiogroup" aria-label="Tema de los overlays"></div>
     <div class="nota" id="estTemaNota" style="margin:0 0 10px"></div>
     <label class="opcion" style="margin:0"><input type="checkbox" id="estAnimado"> <span>✨ Animaciones de fondo en Metas, Top general, Podio y Reyes. Apagadas = modo liviano (gasta menos en OBS; en esos cuatro la nieve y los fuegos quedan quietos).</span></label>
   </section>
@@ -312,6 +308,7 @@ try{
     if(m.type==='state'){ base = { at: Date.now(), ...m.payload }; if(M && m.payload.descanso!==M.descanso) cargar(); }
     if(m.type==='log' || m.type==='connections' || m.type==='reset') cargar();
     if(m.type==='metacola') pintarLata(m.payload);
+    if(m.type==='estilo' && window.traerEstilo) traerEstilo(); // en Automático, a la medianoche puede cambiar el tema
   };
 }catch(e){}
 cargar();
@@ -358,23 +355,33 @@ $('actInstalar').onclick = async ()=>{
 cargarAct();
 </script>
 <script>
-// 🎨 Estilo de los overlays
-const TEMA_TXT = {
-  ninguno: 'Los overlays con su diseño de siempre.',
-  navidad: 'Nieve suave, guirnalda de luces de colores y gorrito de Santa en todos los overlays. El camión del hype pasa a ser el trineo de Papá Noel y las latas y botellas de la lluvia llevan gorro.',
-  anionuevo: 'Fuegos artificiales chiquitos, guirnalda dorada y plateada y gorrito de fiesta en todos los overlays. El camión del hype pasa a ser una botella de champán y las latas y botellas llevan gorrito de fiesta. Para la cuenta regresiva a las 12, agrega en OBS la fuente /cuenta-regresiva (está en la lista de overlays).',
-};
+// 🎨 Estilo de los overlays (la lista de temas y su calendario vienen del servidor: src/temas.js)
 let estilo = {};
+const fechaCorta = (ms) => new Date(ms).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
 const pedirEstilo = (cambio) => fetch('/api/estilo/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cambio) })
   .then((r) => { if (!r.ok) throw new Error('Error ' + r.status); return r.json(); }).then((j) => pintarEstilo(j.result || estilo));
+let botonesTema = false;
 function pintarEstilo(j) {
   estilo = j;
-  for (const r of document.querySelectorAll('#estTema input')) r.checked = r.value === (j.tema || 'ninguno');
-  document.getElementById('estTemaNota').textContent = TEMA_TXT[j.tema || 'ninguno'] + ' Cambia en vivo, sin tocar OBS.';
+  const T = j.temas, caja = document.getElementById('estTema');
+  if (!botonesTema) { // los botones se arman una vez, con la lista del servidor
+    botonesTema = true;
+    const opciones = [['ninguno', 'Ninguno'], ['auto', '🗓️ Automático'], ...Object.entries(T).map(([id, t]) => [id, `${t.emoji} ${t.nombre}`])];
+    caja.innerHTML = opciones.map(([id, n]) => `<label><input type="radio" name="tema" value="${id}"><span>${n}</span></label>`).join('');
+    for (const r of caja.querySelectorAll('input')) r.onchange = () => pedirEstilo({ tema: r.value }).catch((e) => { pintarEstilo(estilo); alert('No se pudo guardar: ' + e.message); });
+  }
+  for (const r of caja.querySelectorAll('input')) r.checked = r.value === j.elegido;
+  const hoy = T[j.tema], prox = j.proximos.map((p) => `${T[p.tema].emoji} ${T[p.tema].nombre} (${fechaCorta(p.desde)})`).join(' · ');
+  let txt;
+  if (j.elegido === 'auto') txt = `Cambia solo según la fecha (feriados y fiestas de Argentina, con la hora de esta PC). Hoy: ${hoy ? `${hoy.emoji} ${hoy.nombre}. ${hoy.desc}` : 'ninguno.'}${prox ? ` Próximos: ${prox}.` : ''}`;
+  else txt = hoy ? hoy.desc : 'Los overlays con su diseño de siempre.';
+  document.getElementById('estTemaNota').textContent = txt + ' Cambia en vivo, sin tocar OBS.';
   document.getElementById('estAnimado').checked = !!j.animado;
 }
-fetch('/api/estilo', { cache: 'no-store' }).then((r) => r.json()).then(pintarEstilo).catch(() => {});
-for (const r of document.querySelectorAll('#estTema input')) r.onchange = () => pedirEstilo({ tema: r.value }).catch((e) => { pintarEstilo(estilo); alert('No se pudo guardar: ' + e.message); });
+const traerEstilo = () => fetch('/api/estilo?panel=1', { cache: 'no-store' }).then((r) => r.json()).then(pintarEstilo)
+  .catch(() => { document.getElementById('estTemaNota').textContent = 'No se pudo leer el estilo de los overlays. Recarga la página.'; });
+window.traerEstilo = traerEstilo; // lo usa el aviso en vivo 'estilo' (más arriba)
+traerEstilo();
 document.getElementById('estAnimado').onchange = (ev) => pedirEstilo({ animado: ev.target.checked }).catch((e) => { pintarEstilo(estilo); alert('No se pudo guardar: ' + e.message); });
 </script>
 <script src="/pendientes.js"></script>

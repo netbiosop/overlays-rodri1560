@@ -13,21 +13,21 @@
   .cab{display:flex;align-items:center;justify-content:center;gap:10px}
   .cab .raya{flex:1;height:7px;border-radius:999px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
   .cab .raya.d{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
-  .m-titulo{font-size:30px}
-  .cab .m-corona{font-size:22px}
+  .m-titulo{font-size:calc(30px * var(--pal-escala, 1))}
+  .cab .m-corona{font-size:calc(22px * var(--pal-escala, 1))}
   .entra .cab .m-corona{animation:caer .9s .1s cubic-bezier(.3,1.5,.5,1) both}
   .entra .cab .m-titulo{animation:m-bajar .7s .3s both}
   .entra .cab .raya{animation:m-abrir .8s .45s both}
   .tronos{display:flex;align-items:stretch;justify-content:center;margin-top:0}
   .trono{position:relative;flex:1;min-width:0;padding:15px 8px 0}
-  .trono + .trono::before{content:"";position:absolute;left:0;top:20px;bottom:4px;width:3px;border-radius:3px;background:linear-gradient(180deg,#fff,var(--rojo));box-shadow:0 0 6px rgba(227,27,35,.6)}
+  .trono + .trono::before{content:"";position:absolute;left:0;top:20px;bottom:4px;width:3px;border-radius:3px;background:linear-gradient(180deg,#fff,var(--rojo));box-shadow:0 0 6px color-mix(in srgb, var(--pal-principal, #e31b23) 60%, transparent)}
   .trono.entra{animation:levantar .8s cubic-bezier(.2,.9,.3,1.15) both}
-  .corona{position:absolute;top:-4px;left:50%;font-size:17px;line-height:1;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 0 5px rgba(255,200,58,.8)) drop-shadow(0 1px 1px #000)}
+  .corona{position:absolute;top:-4px;left:50%;font-size:calc(17px * var(--pal-escala, 1));line-height:1;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 0 5px color-mix(in srgb, var(--pal-oro, #ffc83a) 80%, transparent)) drop-shadow(0 1px 1px #000)}
   .trono.entra .corona{animation:coronar 1s cubic-bezier(.3,1.6,.5,1) both}
   .trono.listo .corona{opacity:1;animation:brillar 3s ease-in-out infinite}
-  .cat{font-size:16px;letter-spacing:1.4px}
-  .rey{font-family:var(--f-titulo);font-size:33px;line-height:1;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:var(--contorno-duro)}
-  .monto{font-weight:800;font-size:17px;line-height:1.1;color:#e4e7ec;text-shadow:var(--contorno-duro)}
+  .cat{font-size:calc(16px * var(--pal-escala, 1));letter-spacing:1.4px}
+  .rey{font-family:var(--f-titulo);font-size:calc(33px * var(--pal-escala, 1));line-height:1;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:var(--contorno-duro)}
+  .monto{font-weight:800;font-size:calc(17px * var(--pal-escala, 1));line-height:1.1;color:var(--pal-plata, #e4e7ec);text-shadow:var(--contorno-duro)}
   .vacio .rey{opacity:.4} .vacio .monto{visibility:hidden} .vacio .corona{filter:grayscale(1);opacity:.3!important}
   @keyframes caer{from{opacity:0;transform:translateY(-30px) rotate(-25deg) scale(1.6)}to{opacity:1;transform:none}}
   @keyframes levantar{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
@@ -74,7 +74,10 @@ ORDEN.forEach(cat=>{
   tronosEl.appendChild(t); tronos[cat] = t;
 });
 // Achica el nombre solo si no entra en su columna (así se ve completo y lo más grande posible)
-function encajar(el, max, min){
+function encajar(el, max, min){ // con el tamaño de letra de la 🎨 Paleta
+  if(!el) return;
+  const e = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pal-escala')) || 1;
+  max = Math.round(max*e); min = Math.round(min*e);
   let t = max; el.style.fontSize = t+'px';
   while(t>min && el.scrollWidth > el.clientWidth + 1){ t -= 1; el.style.fontSize = t+'px'; }
 }
@@ -133,6 +136,7 @@ async function cargar(){
 }
 cargar(); setInterval(cargar, 15000); // respaldo: los cambios llegan al instante por /events
 document.fonts.ready.then(encajarTodos);
+addEventListener('paleta', encajarTodos);
 // Cuando pasa la cinta de noticias del código de creador (que va abajo), los reyes se esconden y vuelven después
 let timerCinta = null, cintaActiva = false;
 wrapEl.style.transition = 'opacity .5s, transform .5s';

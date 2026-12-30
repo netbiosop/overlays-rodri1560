@@ -12,7 +12,7 @@
      En OBS marca "Controlar audio a través de OBS" para que la canción salga en el stream. */
   html,body{width:1920px;height:1080px}
   html{overflow:hidden} body{transform-origin:0 0}
-  #escena{position:absolute;inset:0;overflow:hidden;--c:#ff2a36;--c2:#7a0a10;--p:0}
+  #escena{position:absolute;inset:0;overflow:hidden;--c:var(--pal-principal, #ff2a36);--c2:var(--pal-oscuro, #7a0a10);--p:0}
   #escena.tiembla{animation:tiembla .45s linear}
   canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:20}
   .n1{--c:#ff2a36;--c2:#7a0a10} .n2{--c:#ff7a1a;--c2:#8a3300} .n3{--c:#ffd23a;--c2:#8a6a00}
@@ -28,27 +28,27 @@
           clip-path:inset(50% 0 50% 0);transition:clip-path .5s cubic-bezier(.2,.9,.3,1)}
   #intro.abre .franja{clip-path:inset(0 0 0 0)}
   .piso{position:absolute;left:-50%;right:-50%;top:250px;height:500px;transform-origin:50% 0;transform:perspective(420px) rotateX(68deg);
-        background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,42,54,.75) 78px 81px),repeating-linear-gradient(0deg,transparent 0 58px,rgba(255,42,54,.6) 58px 61px);
+        background:repeating-linear-gradient(90deg,transparent 0 78px,color-mix(in srgb, var(--pal-principal, #ff2a36) 75%, transparent) 78px 81px),repeating-linear-gradient(0deg,transparent 0 58px,color-mix(in srgb, var(--pal-principal, #ff2a36) 60%, transparent) 58px 61px);
         animation:piso .35s linear infinite;-webkit-mask:linear-gradient(180deg,transparent,#000 40%)}
-  .horizonte{position:absolute;left:0;right:0;top:246px;height:6px;background:var(--c);box-shadow:0 0 30px 8px var(--c),0 0 90px 20px rgba(255,42,54,.5)}
+  .horizonte{position:absolute;left:0;right:0;top:246px;height:6px;background:var(--c);box-shadow:0 0 30px 8px var(--c),0 0 90px 20px color-mix(in srgb, var(--pal-principal, #ff2a36) 50%, transparent)}
   .lineas i{position:absolute;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.7;animation:veloz linear infinite}
   .escaneo{position:absolute;left:0;right:0;height:3px;background:#fff;box-shadow:0 0 18px 4px var(--c);opacity:0}
   #intro.abre .escaneo{animation:escanea 1.2s ease-out}
-  .letrero{position:absolute;left:0;right:0;top:430px;text-align:center;font-family:var(--f-titulo);font-size:40px;letter-spacing:12px;color:#fff;text-shadow:0 0 14px var(--c);opacity:0}
+  .letrero{position:absolute;left:0;right:0;top:430px;text-align:center;font-family:var(--f-titulo);font-size:calc(40px * var(--pal-escala, 1));letter-spacing:12px;color: var(--pal-texto, #fff);text-shadow:0 0 14px var(--c);opacity:0}
   #intro.arranca .letrero{animation:letrero 2s steps(14) both}
-  .camion-grande{position:absolute;top:470px;left:2100px;width:1100px;height:260px;filter:drop-shadow(0 0 22px rgba(255,42,54,.45))}
+  .camion-grande{position:absolute;top:470px;left:2100px;width:1100px;height:260px;filter:drop-shadow(0 0 22px color-mix(in srgb, var(--pal-principal, #ff2a36) 45%, transparent))}
   /* polvo y velocidad detrás del camión */
   .camion-grande .estela{position:absolute;left:96%;top:170px;width:1400px;height:50px;background:linear-gradient(90deg,rgba(243,230,204,.55),rgba(243,230,204,0));filter:blur(8px);opacity:.7}
   .camion-grande.flota svg{animation:flota 1.2s ease-in-out infinite alternate}
   .rueda{transform-box:fill-box;transform-origin:center;animation:girar .35s linear infinite}
   .titulo-intro{position:absolute;left:0;right:0;top:150px;text-align:center;z-index:3;opacity:0}
-  .titulo-intro .t{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:180px;line-height:.9;letter-spacing:8px;color:#fff;
+  .titulo-intro .t{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:calc(180px * var(--pal-escala, 1));line-height:.9;letter-spacing:8px;color: var(--pal-texto, #fff);
                    text-shadow:0 0 calc(30px + 40px * var(--p)) var(--c),0 6px 0 var(--c2),var(--contorno)}
   .titulo-intro .t em{font-style:normal;color:var(--c);text-shadow:0 0 calc(30px + 40px * var(--p)) var(--c),0 6px 0 #000}
   .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;mix-blend-mode:screen;opacity:0}
-  .glitch::before{color:#ff2a36;animation:gR 2.2s infinite steps(1)} .glitch::after{color:#22e3ff;animation:gC 2.2s infinite steps(1)}
-  .titulo-intro .s{display:inline-block;margin-top:16px;font-family:var(--f-titulo);font-size:48px;letter-spacing:8px;color:#fff;padding:4px 34px 0;
-                   border:2px solid var(--c);background:rgba(5,5,8,.75);box-shadow:0 0 calc(10px + 24px * var(--p)) var(--c),inset 0 0 18px rgba(255,42,54,.35);
+  .glitch::before{color:var(--pal-principal, #ff2a36);animation:gR 2.2s infinite steps(1)} .glitch::after{color:#22e3ff;animation:gC 2.2s infinite steps(1)}
+  .titulo-intro .s{display:inline-block;margin-top:16px;font-family:var(--f-titulo);font-size:calc(48px * var(--pal-escala, 1));letter-spacing:8px;color: var(--pal-texto, #fff);padding:4px 34px 0;
+                   border:2px solid var(--c);background:rgba(5,5,8,.75);box-shadow:0 0 calc(10px + 24px * var(--p)) var(--c),inset 0 0 18px color-mix(in srgb, var(--pal-principal, #ff2a36) 35%, transparent);
                    clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
   #intro.titulo .titulo-intro{animation:aparece .25s ease-out both}
 
@@ -58,30 +58,30 @@
   #hud.on{opacity:1;transform:none}
   #hud.sacude{animation:sacude .45s ease}
   .marco{position:absolute;inset:0;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px);
-         background:linear-gradient(180deg,rgba(14,4,8,.9),rgba(5,5,8,.93));box-shadow:inset 0 0 0 2px var(--c),inset 0 0 calc(20px + 30px * var(--p)) rgba(255,42,54,.35)}
+         background:linear-gradient(180deg,rgba(14,4,8,.9),rgba(5,5,8,.93));box-shadow:inset 0 0 0 2px var(--c),inset 0 0 calc(20px + 30px * var(--p)) color-mix(in srgb, var(--pal-principal, #ff2a36) 35%, transparent)}
   .marco::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px);pointer-events:none}
   .marco::before{content:"";position:absolute;top:0;bottom:0;width:120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:barrido 3.2s linear infinite}
   .esq{position:absolute;width:20px;height:20px;border:3px solid #fff;filter:drop-shadow(0 0 6px var(--c));opacity:calc(.55 + .45 * var(--p))}
   .esq.a{left:-6px;top:-6px;border-right:0;border-bottom:0} .esq.b{right:-6px;top:-6px;border-left:0;border-bottom:0}
   .esq.c{left:-6px;bottom:-6px;border-right:0;border-top:0} .esq.d{right:-6px;bottom:-6px;border-left:0;border-top:0}
   .contenido{position:absolute;inset:0;display:flex}
-  .pista{position:relative;width:400px;overflow:hidden;border-right:1px solid rgba(255,42,54,.35)}
+  .pista{position:relative;width:400px;overflow:hidden;border-right:1px solid color-mix(in srgb, var(--pal-principal, #ff2a36) 35%, transparent)}
   /* la ruta: asfalto con la línea del medio que corre */
   .ruta{position:absolute;left:0;right:0;bottom:14px;height:12px;background:#24242a;box-shadow:0 -2px 0 var(--c),0 0 calc(8px + 14px * var(--p)) var(--c)}
-  .ruta::after{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:repeating-linear-gradient(90deg,#f3e6cc 0 18px,transparent 18px 60px);opacity:.85;animation:ruta .3s linear infinite}
+  .ruta::after{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:repeating-linear-gradient(90deg,var(--pal-plata, #f3e6cc) 0 18px,transparent 18px 60px);opacity:.85;animation:ruta .3s linear infinite}
   .camion{position:absolute;left:8px;bottom:18px;width:330px;height:116px;animation:flota 1s ease-in-out infinite alternate}
   /* cada nivel del hype carga una caja más en la plataforma: cae desde arriba */
   .caja-nueva{transform-box:fill-box;transform-origin:center;animation:cargar .7s cubic-bezier(.2,1.4,.4,1)}
   .datos{flex:1;min-width:0;padding:12px 22px 12px 22px;display:flex;flex-direction:column;justify-content:center;gap:7px}
   .fila1{display:flex;align-items:center;gap:10px;white-space:nowrap}
-  .fila1 .m-titulo{font-size:34px}
+  .fila1 .m-titulo{font-size:calc(34px * var(--pal-escala, 1))}
   .fila1 .m-titulo em{color:var(--c);text-shadow:0 0 12px var(--c),0 2px 0 #000}
-  .tag{display:inline-block;font-family:var(--f-titulo);font-size:24px;letter-spacing:2px;color:#fff;padding:1px 12px 0;border:2px solid var(--c);background:rgba(255,42,54,.12);
+  .tag{display:inline-block;font-family:var(--f-titulo);font-size:calc(24px * var(--pal-escala, 1));letter-spacing:2px;color: var(--pal-texto, #fff);padding:1px 12px 0;border:2px solid var(--c);background:color-mix(in srgb, var(--pal-principal, #ff2a36) 12%, transparent);
        box-shadow:0 0 calc(6px + 12px * var(--p)) var(--c);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
   .tag[hidden]{display:none}
-  .tag.tipo{border-color:#ffd54a;color:#ffd54a;font-size:18px} .tag.record{border-color:#fff;background:#fff;color:var(--rojo-oscuro);font-size:18px;animation:latir 1s ease-in-out infinite}
-  .reloj{margin-left:auto;font-family:var(--f-titulo);font-size:34px;letter-spacing:2px;text-shadow:0 0 10px var(--c),var(--contorno-duro)}
-  .reloj small{font-size:18px;color:var(--c);margin-right:4px}
+  .tag.tipo{border-color:var(--pal-oro, #ffd54a);color:var(--pal-oro, #ffd54a);font-size:calc(18px * var(--pal-escala, 1))} .tag.record{border-color:#fff;background:#fff;color:var(--rojo-oscuro);font-size:calc(18px * var(--pal-escala, 1));animation:latir 1s ease-in-out infinite}
+  .reloj{margin-left:auto;font-family:var(--f-titulo);font-size:calc(34px * var(--pal-escala, 1));letter-spacing:2px;text-shadow:0 0 10px var(--c),var(--contorno-duro)}
+  .reloj small{font-size:calc(18px * var(--pal-escala, 1));color:var(--c);margin-right:4px}
   .reloj.apurado{color:#ff6a72;animation:latir .6s ease-in-out infinite}
   .energia{display:flex;align-items:center;gap:10px}
   .celdas{flex:1;display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:20px}
@@ -89,52 +89,52 @@
   .celdas i.on{background:linear-gradient(180deg,#fff,var(--c));box-shadow:0 0 calc(6px + 10px * var(--p)) var(--c)}
   .celdas i.punta{animation:punta .47s ease-in-out infinite alternate}
   .celdas i:not(.on)::after{content:none}
-  .pct{width:52px;text-align:right;font-family:var(--f-titulo);font-size:26px;text-shadow:0 0 8px var(--c)}
+  .pct{width:52px;text-align:right;font-family:var(--f-titulo);font-size:calc(26px * var(--pal-escala, 1));text-shadow:0 0 8px var(--c)}
   .fila3{display:flex;align-items:center;gap:12px;min-height:26px}
   .top{display:flex;gap:10px;flex:1;min-width:0;overflow:hidden}
-  .chip{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;white-space:nowrap;text-shadow:var(--contorno-duro);max-width:190px}
-  .chip b{overflow:hidden;text-overflow:ellipsis} .chip small{font-weight:700;font-size:14px;color:#cfd3da}
-  .chip:first-child b{color:#ffd54a}
+  .chip{display:flex;align-items:center;gap:6px;font-weight:800;font-size:calc(17px * var(--pal-escala, 1));white-space:nowrap;text-shadow:var(--contorno-duro);max-width:190px}
+  .chip b{overflow:hidden;text-overflow:ellipsis} .chip small{font-weight:700;font-size:calc(14px * var(--pal-escala, 1));color:var(--pal-plata, #cfd3da)}
+  .chip:first-child b{color:var(--pal-oro, #ffd54a)}
   .eq{display:flex;align-items:flex-end;gap:3px;height:24px}
   .eq i{width:5px;background:linear-gradient(0deg,var(--c),#fff);box-shadow:0 0 6px var(--c);height:10%}
-  .mas{position:absolute;right:40px;top:-14px;font-family:var(--f-titulo);font-size:36px;color:#fff;text-shadow:0 0 14px var(--c),var(--contorno);animation:subeMas 1.6s ease-out forwards;pointer-events:none;z-index:6}
-  .overdrive{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-family:var(--f-titulo);font-size:30px;letter-spacing:10px;color:#fff;padding:0 18px;
+  .mas{position:absolute;right:40px;top:-14px;font-family:var(--f-titulo);font-size:calc(36px * var(--pal-escala, 1));color: var(--pal-texto, #fff);text-shadow:0 0 14px var(--c),var(--contorno);animation:subeMas 1.6s ease-out forwards;pointer-events:none;z-index:6}
+  .overdrive{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-family:var(--f-titulo);font-size:calc(30px * var(--pal-escala, 1));letter-spacing:10px;color: var(--pal-texto, #fff);padding:0 18px;
              background:var(--c);box-shadow:0 0 30px var(--c);opacity:0;white-space:nowrap}
   .overdrive.on{animation:od 2.4s ease both}
 
   /* ---------- Subió de nivel ---------- */
   #nivel{position:absolute;left:0;right:0;top:320px;text-align:center;z-index:12;pointer-events:none;opacity:0}
   #nivel.on{animation:golpe 3s cubic-bezier(.2,1.5,.4,1) both}
-  #nivel .num{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:220px;line-height:.85;letter-spacing:6px;color:#fff;text-shadow:0 0 50px var(--c),0 8px 0 var(--c2),var(--contorno)}
-  #nivel .num small{font-size:96px;letter-spacing:8px;vertical-align:.5em;margin-right:16px;color:var(--c)}
-  #nivel .frase{display:block;width:max-content;margin:8px auto 0;font-family:var(--f-titulo);font-size:56px;letter-spacing:8px;color:#fff;padding:4px 32px 0;
+  #nivel .num{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:calc(220px * var(--pal-escala, 1));line-height:.85;letter-spacing:6px;color: var(--pal-texto, #fff);text-shadow:0 0 50px var(--c),0 8px 0 var(--c2),var(--contorno)}
+  #nivel .num small{font-size:calc(96px * var(--pal-escala, 1));letter-spacing:8px;vertical-align:.5em;margin-right:16px;color:var(--c)}
+  #nivel .frase{display:block;width:max-content;margin:8px auto 0;font-family:var(--f-titulo);font-size:calc(56px * var(--pal-escala, 1));letter-spacing:8px;color: var(--pal-texto, #fff);padding:4px 32px 0;
                 border:2px solid var(--c);background:rgba(5,5,8,.8);box-shadow:0 0 30px var(--c);clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
   #nivel .onda{position:absolute;left:50%;top:110px;width:40px;height:40px;margin:-20px;border:6px solid var(--c);opacity:0;transform:rotate(45deg)}
   #nivel.on .onda{animation:onda 1s ease-out .1s both} #nivel.on .onda.b{animation-delay:.35s}
   #nivel .scan{position:absolute;left:30%;right:30%;top:0;height:4px;background:#fff;box-shadow:0 0 20px var(--c);opacity:0}
   #nivel.on .scan{animation:scanN .6s ease-out}
-  .arcoiris #nivel .num{background:linear-gradient(90deg,#ff2a36,#ffd23a,#3fff8a,#22e3ff,#b45cff,#ff3fa4);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:arco 1s linear infinite}
+  .arcoiris #nivel .num{background:linear-gradient(90deg,var(--pal-principal, #ff2a36),var(--pal-oro, #ffd23a),#3fff8a,#22e3ff,#b45cff,#ff3fa4);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:arco 1s linear infinite}
   #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
 
   /* ---------- Fin ---------- */
   #final{position:absolute;left:50%;top:240px;width:1000px;margin-left:-500px;text-align:center;z-index:12;opacity:0;pointer-events:none}
   #final.on{animation:finalIn 10s ease both}
-  #final .t{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:120px;line-height:.9;letter-spacing:6px;text-shadow:0 0 40px var(--c),0 6px 0 var(--c2),var(--contorno)}
-  #final .s{display:block;width:max-content;margin:12px auto 20px;font-family:var(--f-titulo);font-size:42px;letter-spacing:6px;padding:3px 28px 0;border:2px solid var(--c);background:rgba(5,5,8,.8);box-shadow:0 0 24px var(--c)}
+  #final .t{position:relative;display:inline-block;font-family:var(--f-titulo);font-size:calc(120px * var(--pal-escala, 1));line-height:.9;letter-spacing:6px;text-shadow:0 0 40px var(--c),0 6px 0 var(--c2),var(--contorno)}
+  #final .s{display:block;width:max-content;margin:12px auto 20px;font-family:var(--f-titulo);font-size:calc(42px * var(--pal-escala, 1));letter-spacing:6px;padding:3px 28px 0;border:2px solid var(--c);background:rgba(5,5,8,.8);box-shadow:0 0 24px var(--c)}
   #final .podio{display:flex;justify-content:center;align-items:flex-end;gap:16px}
-  #final .p{min-width:220px;padding:14px 18px;background:rgba(5,5,8,.9);box-shadow:inset 0 0 0 2px var(--c),0 0 20px rgba(255,42,54,.4);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
-  #final .p .pos{font-family:var(--f-titulo);font-size:40px;color:var(--c);line-height:1;text-shadow:0 0 12px var(--c)}
-  #final .p .nom{font-weight:800;font-size:28px;text-shadow:var(--contorno-duro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
-  #final .p .cant{font-weight:700;font-size:18px;color:#cfd3da}
-  #final .p.uno{padding:24px 18px} #final .p.uno .pos{color:#ffd54a}
+  #final .p{min-width:220px;padding:14px 18px;background:rgba(5,5,8,.9);box-shadow:inset 0 0 0 2px var(--c),0 0 20px color-mix(in srgb, var(--pal-principal, #ff2a36) 40%, transparent);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+  #final .p .pos{font-family:var(--f-titulo);font-size:calc(40px * var(--pal-escala, 1));color:var(--c);line-height:1;text-shadow:0 0 12px var(--c)}
+  #final .p .nom{font-weight:800;font-size:calc(28px * var(--pal-escala, 1));text-shadow:var(--contorno-duro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+  #final .p .cant{font-weight:700;font-size:calc(18px * var(--pal-escala, 1));color:var(--pal-plata, #cfd3da)}
+  #final .p.uno{padding:24px 18px} #final .p.uno .pos{color:var(--pal-oro, #ffd54a)}
 
   /* 🎄 Tema navideño: trineo de Papá Noel en vez del camión, regalos en vez de cajas */
   html.navidad .camion-grande .estela{background:linear-gradient(90deg,rgba(255,214,90,.9),rgba(255,255,255,.35) 30%,rgba(255,214,90,0));height:40px;top:120px}
   html.navidad .camion-grande{filter:drop-shadow(0 0 18px rgba(255,214,90,.55))}
-  html.navidad .modulo{border-radius:4px;background:linear-gradient(90deg,transparent 42%,var(--cinta,#ffd23a) 42% 58%,transparent 58%),linear-gradient(180deg,transparent 40%,var(--cinta,#ffd23a) 40% 56%,transparent 56%),var(--vc);
+  html.navidad .modulo{border-radius:4px;background:linear-gradient(90deg,transparent 42%,var(--cinta,var(--pal-oro, #ffd23a)) 42% 58%,transparent 58%),linear-gradient(180deg,transparent 40%,var(--cinta,var(--pal-oro, #ffd23a)) 40% 56%,transparent 56%),var(--vc);
     box-shadow:0 0 10px var(--vc);text-shadow:0 1px 0 #000,0 0 6px #000}
   html.navidad .modulo::before{left:-8px;width:8px;background:#7a4a20;box-shadow:none}
-  html.navidad .modulo::after{content:"";position:absolute;top:-7px;left:50%;width:14px;height:8px;margin-left:-7px;border:3px solid var(--cinta,#ffd23a);border-bottom:0;border-radius:8px 8px 0 0}
+  html.navidad .modulo::after{content:"";position:absolute;top:-7px;left:50%;width:14px;height:8px;margin-left:-7px;border:3px solid var(--cinta,var(--pal-oro, #ffd23a));border-bottom:0;border-radius:8px 8px 0 0}
   .nariz{animation:nariz .9s ease-in-out infinite alternate} @keyframes nariz{to{opacity:.55}}
   /* trineo o botella en 3D (hype-temas.js + temas-3d.js): el lienzo grande es más alto que la caja para que entren bolsas y copas */
   .camion-grande .tema3d{position:absolute;left:0;top:-84px;width:1100px;height:344px}

@@ -6,19 +6,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;800&display=swap">
 <style>
   html{overflow:hidden;background:transparent}
-  body{margin:0;width:1920px;height:1080px;transform-origin:0 0;font-family:Inter,system-ui,sans-serif;color:#fff;background:transparent}
+  body{margin:0;width:1920px;height:1080px;transform-origin:0 0;font-family:var(--pal-f-texto, Inter),system-ui,sans-serif;color:var(--pal-texto, #fff);background:transparent}
   #fondo{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(27,20,17,.82),rgba(18,13,11,.94));opacity:0;transition:opacity 1.2s}
   #fondo.on{opacity:1}
   #rollo{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform;visibility:hidden}
-  .titulo{font:400 120px/1 'Bebas Neue',sans-serif;letter-spacing:4px;background:linear-gradient(90deg,#ff4d55,#f3e6cc,#ff4d55);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 80px}
-  .subtitulo{font-weight:700;font-size:34px;color:#f3e6cc;margin-top:10px}
+  .titulo{font:400 calc(120px * var(--pal-escala, 1))/1 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:4px;background:linear-gradient(90deg,var(--pal-claro, #ff4d55),var(--pal-plata, #f3e6cc),var(--pal-claro, #ff4d55));-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 80px}
+  .subtitulo{font-weight:700;font-size:calc(34px * var(--pal-escala, 1));color:var(--pal-plata, #f3e6cc);margin-top:10px}
   .sec{margin-top:110px}
-  .sec h2{font:400 64px/1 'Bebas Neue',sans-serif;letter-spacing:3px;color:#f3e6cc;margin:0 0 26px}
-  .nombres{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 60px;max-width:1500px;margin:0 auto;font-size:36px;font-weight:700}
-  .nombres.muchos{font-size:28px;gap:10px 44px}
-  .redes{display:flex;flex-direction:column;gap:12px;font-size:36px;font-weight:700}
-  .redes span{color:#ff4d55;margin-right:12px}
-  .final{font:400 90px/1.05 'Bebas Neue',sans-serif;letter-spacing:3px;margin-top:140px;padding:0 120px}
+  .sec h2{font:400 calc(64px * var(--pal-escala, 1))/1 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:3px;color:var(--pal-plata, #f3e6cc);margin:0 0 26px}
+  .nombres{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 60px;max-width:1500px;margin:0 auto;font-size:calc(36px * var(--pal-escala, 1));font-weight:700}
+  .nombres.muchos{font-size:calc(28px * var(--pal-escala, 1));gap:10px 44px}
+  .redes{display:flex;flex-direction:column;gap:12px;font-size:calc(36px * var(--pal-escala, 1));font-weight:700}
+  .redes span{color:var(--pal-claro, #ff4d55);margin-right:12px}
+  .final{font:400 calc(90px * var(--pal-escala, 1))/1.05 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:3px;margin-top:140px;padding:0 120px}
 </style>
 </head>
 <body>

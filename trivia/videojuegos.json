@@ -1,0 +1,4421 @@
+{
+ "banco": "videojuegos",
+ "verificado": "2026-12-29",
+ "preguntas": [
+  {
+   "id": "V001",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Qué estudio desarrolló ARC Raiders?",
+   "respuesta": "Embark Studios",
+   "tambien_vale": [
+    "Embark"
+   ],
+   "incorrectas": [
+    "Bungie",
+    "Arrowhead",
+    "DICE"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V002",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la ciudad subterránea donde viven los Raiders?",
+   "respuesta": "Speranza",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Stella Montis",
+    "Exodus",
+    "Pendola"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V003",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió ARC Raiders?",
+   "respuesta": "2025",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2023",
+    "2024",
+    "2026"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V004",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué empresa es dueña de Embark Studios, el estudio de ARC Raiders?",
+   "respuesta": "Nexon",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Tencent",
+    "Krafton",
+    "Epic Games"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V005",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿En qué ciudad tiene su sede Embark Studios?",
+   "respuesta": "Estocolmo",
+   "tambien_vale": [
+    "Stockholm"
+   ],
+   "incorrectas": [
+    "Oslo",
+    "Helsinki",
+    "Copenhague"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V006",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué otro shooter lanzó Embark Studios en 2023, antes de ARC Raiders?",
+   "respuesta": "The Finals",
+   "tambien_vale": [
+    "Finals"
+   ],
+   "incorrectas": [
+    "Battlefield 2042",
+    "Splitgate",
+    "XDefiant"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V007",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos dólares costaba ARC Raiders en su lanzamiento?",
+   "respuesta": "40",
+   "tambien_vale": [
+    "cuarenta"
+   ],
+   "incorrectas": [
+    "30",
+    "60",
+    "70"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V008",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿En cuál de estas plataformas NO salió ARC Raiders?",
+   "respuesta": "Nintendo Switch",
+   "tambien_vale": [
+    "Switch"
+   ],
+   "incorrectas": [
+    "PC",
+    "PlayStation 5",
+    "Xbox Series X/S"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V009",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos millones de copias vendió ARC Raiders en sus primeras dos semanas?",
+   "respuesta": "4",
+   "tambien_vale": [
+    "cuatro"
+   ],
+   "incorrectas": [
+    "1",
+    "2",
+    "8"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V010",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "En mayo de 2026, ¿cuántos millones de copias había superado ARC Raiders?",
+   "respuesta": "16",
+   "tambien_vale": [
+    "dieciséis"
+   ],
+   "incorrectas": [
+    "6",
+    "10",
+    "25"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V011",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿Quién es el CEO de Embark Studios?",
+   "respuesta": "Patrick Söderlund",
+   "tambien_vale": [
+    "Soderlund"
+   ],
+   "incorrectas": [
+    "Hideo Kojima",
+    "Tim Sweeney",
+    "Todd Howard"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V012",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "Los fundadores de Embark venían del estudio que hace Battlefield. ¿Cuál es?",
+   "respuesta": "DICE",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Infinity Ward",
+    "Bungie",
+    "Respawn"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V013",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la región de la superficie donde ocurre ARC Raiders?",
+   "respuesta": "Rust Belt",
+   "tambien_vale": [
+    "cinturón de óxido"
+   ],
+   "incorrectas": [
+    "Wasteland",
+    "Dust Bowl",
+    "Dead Zone"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V014",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el gallo que junta materiales en tu Raider Den?",
+   "respuesta": "Scrappy",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Rusty",
+    "Pollo",
+    "Chicky"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V015",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿Cómo se llamaba el gallo real en el que se basó Scrappy?",
+   "respuesta": "Håkan",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Gustav",
+    "Olaf",
+    "Sven"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V016",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos comerciantes principales hay en Speranza?",
+   "respuesta": "5",
+   "tambien_vale": [
+    "cinco"
+   ],
+   "incorrectas": [
+    "3",
+    "4",
+    "7"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V017",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué comerciante es la líder de los Raiders en Speranza?",
+   "respuesta": "Celeste",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Shani",
+    "Lance",
+    "Tian Wen"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V018",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué comerciante es el armero de Speranza y vende armas y munición?",
+   "respuesta": "Tian Wen",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Apollo",
+    "Lance",
+    "Celeste"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V019",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué comerciante es un androide médico que vende curación y escudos?",
+   "respuesta": "Lance",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Apollo",
+    "Shani",
+    "Tian Wen"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V020",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué comerciante es la jefa de seguridad y experta en ARC?",
+   "respuesta": "Shani",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Celeste",
+    "Tian Wen",
+    "Lance"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V021",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué comerciante es el mecánico viajero que vende granadas, minas y gadgets?",
+   "respuesta": "Apollo",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Lance",
+    "Celeste",
+    "Shani"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V022",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿Con qué le pagas a Celeste, la única comerciante que no acepta monedas?",
+   "respuesta": "Semillas",
+   "tambien_vale": [
+    "seeds",
+    "assorted seeds",
+    "semilla"
+   ],
+   "incorrectas": [
+    "Créditos",
+    "Chatarra",
+    "Baterías"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V023",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos mapas tenía ARC Raiders el día de su lanzamiento?",
+   "respuesta": "4",
+   "tambien_vale": [
+    "cuatro"
+   ],
+   "incorrectas": [
+    "3",
+    "5",
+    "6"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V024",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué mapa del lanzamiento tiene una torre de lanzamiento de cohetes?",
+   "respuesta": "Spaceport",
+   "tambien_vale": [
+    "puerto espacial"
+   ],
+   "incorrectas": [
+    "Buried City",
+    "Blue Gate",
+    "Dam Battlegrounds"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V025",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿En qué mapa está la planta eléctrica Alcantara Power Plant?",
+   "respuesta": "Dam Battlegrounds",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Spaceport",
+    "Buried City",
+    "Blue Gate"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V026",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Cuál fue el quinto mapa, que llegó con la actualización North Line?",
+   "respuesta": "Stella Montis",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Riven Tides",
+    "Pendola Pass",
+    "Blue Gate"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V027",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llamó la actualización de noviembre de 2025 que trajo Stella Montis?",
+   "respuesta": "North Line",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Cold Snap",
+    "Flashpoint",
+    "Frozen Trail"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V028",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿Cómo se llamó el evento en que toda la comunidad trabajó junta para abrir el túnel a Stella Montis?",
+   "respuesta": "Breaking New Ground",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Flickering Flames",
+    "Last Resort",
+    "Out of Time"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V029",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el mapa de playa que llegó en abril de 2026?",
+   "respuesta": "Riven Tides",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Pendola Pass",
+    "Stella Montis",
+    "Spaceport"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V030",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿Cómo se llama el resort en ruinas que domina el mapa Riven Tides?",
+   "respuesta": "Panorama Azzurro",
+   "tambien_vale": [
+    "Panorama Azzuro"
+   ],
+   "incorrectas": [
+    "Hotel Speranza",
+    "Villa Montis",
+    "Costa Azul"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V031",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el mapa nevado que llegó con Frozen Trail?",
+   "respuesta": "Pendola Pass",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Stella Montis",
+    "Riven Tides",
+    "Blue Gate"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V032",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "El mapa Pendola Pass es un viejo pueblo de ¿qué país?",
+   "respuesta": "Italia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Suiza",
+    "Austria",
+    "Francia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V033",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué actualización de octubre de 2026 llevó ARC Raiders a la versión 2.0?",
+   "respuesta": "Frozen Trail",
+   "tambien_vale": [],
+   "incorrectas": [
+    "North Line",
+    "Riven Tides",
+    "Cold Snap"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V034",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llamó la actualización de diciembre de 2025 que trajo la nieve y el congelamiento?",
+   "respuesta": "Cold Snap",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Frozen Trail",
+    "North Line",
+    "Flashpoint"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V035",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿Cómo se llaman los espacios personales que puedes decorar desde Frozen Trail?",
+   "respuesta": "Outposts",
+   "tambien_vale": [
+    "puestos avanzados",
+    "outpost"
+   ],
+   "incorrectas": [
+    "Bunkers",
+    "Garajes",
+    "Refugios"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V036",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué herramienta para moverte rápido llegó con Frozen Trail?",
+   "respuesta": "Gancho",
+   "tambien_vale": [
+    "grappling hook"
+   ],
+   "incorrectas": [
+    "Jetpack",
+    "Paracaídas",
+    "Planeador"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V037",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el sistema opcional para retirar a tu Raider y empezar de cero con bonificaciones?",
+   "respuesta": "Expediciones",
+   "tambien_vale": [
+    "expeditions",
+    "expedición",
+    "expedition"
+   ],
+   "incorrectas": [
+    "Prestigio",
+    "Renacer",
+    "Temporadas"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V038",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "¿Hasta qué año pausó Embark las Expediciones para rehacerlas?",
+   "respuesta": "2027",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2026",
+    "2028",
+    "2030"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V039",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Qué jefe gigante solo aparece durante la condición de mapa Harvester?",
+   "respuesta": "Queen",
+   "tambien_vale": [
+    "reina"
+   ],
+   "incorrectas": [
+    "Matriarch",
+    "Bastion",
+    "Bombardier"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V040",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué jefe gigante llegó con North Line y \"hace que la Queen parezca amigable\"?",
+   "respuesta": "Matriarch",
+   "tambien_vale": [
+    "matriarca"
+   ],
+   "incorrectas": [
+    "Bastion",
+    "Leaper",
+    "Hydra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V041",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "Entre la Queen y la Matriarch, ¿cuál invoca otros ARC durante la pelea?",
+   "respuesta": "Matriarch",
+   "tambien_vale": [
+    "matriarca"
+   ],
+   "incorrectas": [
+    "Queen",
+    "Las dos",
+    "Ninguna"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V042",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "Además de la Matriarch, ¿qué dron llegó con North Line para los combates cercanos?",
+   "respuesta": "Shredder",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Hornet",
+    "Wasp",
+    "Snitch"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V043",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Qué ARC pequeño de seis patas se te pega al cuerpo?",
+   "respuesta": "Tick",
+   "tambien_vale": [
+    "garrapata"
+   ],
+   "incorrectas": [
+    "Pop",
+    "Wasp",
+    "Snitch"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V044",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Qué ARC con forma de bola explota cuando te alcanza?",
+   "respuesta": "Pop",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Tick",
+    "Fireball",
+    "Leaper"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V045",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Qué dron no ataca, pero avisa a los otros ARC y pide refuerzos?",
+   "respuesta": "Snitch",
+   "tambien_vale": [
+    "soplón"
+   ],
+   "incorrectas": [
+    "Wasp",
+    "Hornet",
+    "Rocketeer"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V046",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué ARC pesado de seis patas tiene mucha armadura y suelta la \"Cell\" que sirve para mejoras?",
+   "respuesta": "Bastion",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Leaper",
+    "Bombardier",
+    "Bully"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V047",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Qué ARC de cuatro patas salta encima tuyo cuando estás en campo abierto?",
+   "respuesta": "Leaper",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Bastion",
+    "Tick",
+    "Sentinel"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V048",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué ARC de artillería te bombardea de lejos con ayuda de un Spotter?",
+   "respuesta": "Bombardier",
+   "tambien_vale": [
+    "bombardero"
+   ],
+   "incorrectas": [
+    "Rocketeer",
+    "Bastion",
+    "Hydra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V049",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué torreta ARC te dispara de lejos como un francotirador?",
+   "respuesta": "Sentinel",
+   "tambien_vale": [
+    "centinela"
+   ],
+   "incorrectas": [
+    "Hydra",
+    "Turret",
+    "Snitch"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V050",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué ARC gigante con forma de cono llegó con el mapa Riven Tides?",
+   "respuesta": "Turbine",
+   "tambien_vale": [
+    "turbina"
+   ],
+   "incorrectas": [
+    "Frigate",
+    "Matriarch",
+    "Hydra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V051",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama la enorme nave ARC que llegó con Frozen Trail?",
+   "respuesta": "Frigate",
+   "tambien_vale": [
+    "fragata"
+   ],
+   "incorrectas": [
+    "Turbine",
+    "Carrier",
+    "Mothership"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V052",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué ARC con tres armas encuentras a bordo de la Frigate?",
+   "respuesta": "Hydra",
+   "tambien_vale": [
+    "hidra"
+   ],
+   "incorrectas": [
+    "Bastion",
+    "Sentinel",
+    "Queen"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V053",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué ARC agresivo de Frozen Trail te embiste para atacarte de cerca?",
+   "respuesta": "Bully",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Skulker",
+    "Leaper",
+    "Tick"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V054",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué rifle común hay que recargar después de cada disparo?",
+   "respuesta": "Ferro",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Kettle",
+    "Rattler",
+    "Stitcher"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V055",
+   "categoria": "ARC Raiders",
+   "dificultad": 1,
+   "pregunta": "¿Qué escopeta tiene nombre italiano que significa \"el toro\"?",
+   "respuesta": "Il Toro",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Vulcano",
+    "Bettina",
+    "Torrente"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V056",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el francotirador legendario que usa Energy Clip?",
+   "respuesta": "Jupiter",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Osprey",
+    "Venator",
+    "Aphelion"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V057",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué arma legendaria llegó con la actualización North Line?",
+   "respuesta": "Aphelion",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Jupiter",
+    "Equalizer",
+    "Dolabra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V058",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué rifle legendario dispara un rayo de energía y es muy fuerte contra ARC pesados?",
+   "respuesta": "Equalizer",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Jupiter",
+    "Hullcracker",
+    "Anvil"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V059",
+   "categoria": "ARC Raiders",
+   "dificultad": 2,
+   "pregunta": "¿Qué lanzagranadas épico es de los mejores contra los ARC?",
+   "respuesta": "Hullcracker",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Rascal",
+    "Anvil",
+    "Torrente"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V060",
+   "categoria": "ARC Raiders",
+   "dificultad": 3,
+   "pregunta": "Con Frozen Trail llegaron dos armas nuevas: la Bantam y ¿cuál otra?",
+   "respuesta": "Stiletto",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Canto",
+    "Bobcat",
+    "Rascal"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V061",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa creó Fortnite?",
+   "respuesta": "Epic Games",
+   "tambien_vale": [
+    "Epic"
+   ],
+   "incorrectas": [
+    "Activision",
+    "EA",
+    "Ubisoft"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V062",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió el modo Battle Royale de Fortnite?",
+   "respuesta": "2017",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2015",
+    "2018",
+    "2019"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V063",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Qué día se celebra el cumpleaños de Fortnite Battle Royale?",
+   "respuesta": "26 de septiembre",
+   "tambien_vale": [
+    "26 septiembre",
+    "26/09"
+   ],
+   "incorrectas": [
+    "1 de enero",
+    "31 de octubre",
+    "25 de julio"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V064",
+   "categoria": "Fortnite",
+   "dificultad": 3,
+   "pregunta": "¿En qué año se anunció Fortnite por primera vez, en los Spike Video Game Awards?",
+   "respuesta": "2011",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2009",
+    "2013",
+    "2015"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V065",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el modo original de Fortnite, cooperativo contra monstruos?",
+   "respuesta": "Salva el Mundo",
+   "tambien_vale": [
+    "save the world"
+   ],
+   "incorrectas": [
+    "Creativo",
+    "Zona de guerra",
+    "Supervivencia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V066",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué juego de 2017 inspiró a Epic a crear el modo Battle Royale?",
+   "respuesta": "PUBG",
+   "tambien_vale": [
+    "PlayerUnknown's Battlegrounds",
+    "playerunknowns battlegrounds"
+   ],
+   "incorrectas": [
+    "H1Z1",
+    "Apex Legends",
+    "Warzone"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V067",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos jugadores hay en una partida clásica de Battle Royale?",
+   "respuesta": "100",
+   "tambien_vale": [
+    "cien"
+   ],
+   "incorrectas": [
+    "50",
+    "64",
+    "150"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V068",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué motor gráfico usa Fortnite?",
+   "respuesta": "Unreal Engine",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Unity",
+    "Frostbite",
+    "Source"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V069",
+   "categoria": "Fortnite",
+   "dificultad": 3,
+   "pregunta": "¿Quién fue por años el director creativo de Fortnite?",
+   "respuesta": "Donald Mustard",
+   "tambien_vale": [
+    "Mustard"
+   ],
+   "incorrectas": [
+    "Tim Sweeney",
+    "Cliff Bleszinski",
+    "Neil Druckmann"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V070",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Desde qué vehículo saltan todos al inicio de la partida?",
+   "respuesta": "Autobús de batalla",
+   "tambien_vale": [
+    "battle bus"
+   ],
+   "incorrectas": [
+    "Avión de carga",
+    "Helicóptero",
+    "Globo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V071",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el triunfo cuando quedas en primer lugar?",
+   "respuesta": "Victoria Magistral",
+   "tambien_vale": [
+    "victory royale"
+   ],
+   "incorrectas": [
+    "Top 1 Real",
+    "Corona Dorada",
+    "Gran Victoria"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V072",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la moneda que se compra con dinero real en Fortnite?",
+   "respuesta": "V-Bucks",
+   "tambien_vale": [
+    "pavos",
+    "vbucks"
+   ],
+   "incorrectas": [
+    "Créditos",
+    "Monedas Epic",
+    "Gemas"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V073",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la zona que se va cerrando durante la partida?",
+   "respuesta": "Tormenta",
+   "tambien_vale": [
+    "storm"
+   ],
+   "incorrectas": [
+    "Niebla",
+    "Gas",
+    "Fuego"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V074",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Con qué herramienta recolectas materiales?",
+   "respuesta": "Pico",
+   "tambien_vale": [
+    "pickaxe"
+   ],
+   "incorrectas": [
+    "Hacha",
+    "Martillo",
+    "Pala"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V075",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cuál de estos NO es un material de construcción en Fortnite?",
+   "respuesta": "Vidrio",
+   "tambien_vale": [
+    "cristal"
+   ],
+   "incorrectas": [
+    "Madera",
+    "Piedra",
+    "Metal"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V076",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Qué animal de piñata es la caja de suministros más famosa de Fortnite?",
+   "respuesta": "Llama",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Burro",
+    "Unicornio",
+    "Oveja"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V077",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el personaje \"default\" más conocido de Fortnite?",
+   "respuesta": "Jonesy",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Peely",
+    "Raven",
+    "Drift"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V078",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el personaje que es un plátano?",
+   "respuesta": "Peely",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Fishstick",
+    "Meowscles",
+    "Jonesy"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V079",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el gato musculoso de Fortnite?",
+   "respuesta": "Meowscles",
+   "tambien_vale": [
+    "miaumusculos"
+   ],
+   "incorrectas": [
+    "Peely",
+    "Midas",
+    "Kit"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V080",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el villano que convertía todo en oro en el Capítulo 2?",
+   "respuesta": "Midas",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Kevin",
+    "Jonesy",
+    "Galactus"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V081",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué zona del Capítulo 1, llena de edificios, era famosa por sus peleas?",
+   "respuesta": "Tilted Towers",
+   "tambien_vale": [
+    "pisos picados",
+    "torres torcidas"
+   ],
+   "incorrectas": [
+    "Retail Row",
+    "Pleasant Park",
+    "Salty Springs"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V082",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿En qué lago cayó el meteorito que formó el agujero negro de \"The End\"?",
+   "respuesta": "Loot Lake",
+   "tambien_vale": [
+    "lago botín",
+    "lago del botín"
+   ],
+   "incorrectas": [
+    "Lazy Lake",
+    "Paradise Palms",
+    "Tomato Town"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V083",
+   "categoria": "Fortnite",
+   "dificultad": 3,
+   "pregunta": "El meteorito de la Temporada 4 del Capítulo 1 convirtió Dusty Depot en ¿qué lugar?",
+   "respuesta": "Dusty Divot",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Dusty Desert",
+    "Lazy Links",
+    "Risky Reels"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V084",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Cuál de estos lugares es del mapa del Capítulo 1?",
+   "respuesta": "Pleasant Park",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Mega City",
+    "Brutal Boxcars",
+    "Masked Meadows"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V085",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Qué vehículo del Capítulo 1 era un carrito de supermercado?",
+   "respuesta": "Carrito",
+   "tambien_vale": [
+    "shopping cart"
+   ],
+   "incorrectas": [
+    "Quadcrasher",
+    "Golf cart",
+    "Baller"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V086",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué evento de octubre de 2019 hizo que el mapa desapareciera en un agujero negro?",
+   "respuesta": "The End",
+   "tambien_vale": [],
+   "incorrectas": [
+    "The Big Bang",
+    "Out of Time",
+    "Nexus War"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V087",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué DJ dio el primer gran concierto dentro de Fortnite en febrero de 2019?",
+   "respuesta": "Marshmello",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Deadmau5",
+    "Skrillex",
+    "David Guetta"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V088",
+   "categoria": "Fortnite",
+   "dificultad": 3,
+   "pregunta": "¿Cuántos millones de jugadores vieron en vivo el concierto de Marshmello?",
+   "respuesta": "10.7",
+   "tambien_vale": [
+    "casi 11"
+   ],
+   "incorrectas": [
+    "2.5",
+    "5",
+    "25"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V089",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué rapero dio el concierto \"Astronomical\" en abril de 2020?",
+   "respuesta": "Travis Scott",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Drake",
+    "Kanye West",
+    "Eminem"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V090",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos millones de jugadores simultáneos tuvo el primer show de Astronomical?",
+   "respuesta": "12.3",
+   "tambien_vale": [],
+   "incorrectas": [
+    "3.4",
+    "7.5",
+    "25"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V091",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Qué cantante pop protagonizó el Rift Tour de 2021?",
+   "respuesta": "Ariana Grande",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Taylor Swift",
+    "Billie Eilish",
+    "Dua Lipa"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V092",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Qué rapero cerró el Capítulo 4 en el evento The Big Bang (2023)?",
+   "respuesta": "Eminem",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Snoop Dogg",
+    "Travis Scott",
+    "Ice Spice"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V093",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llamó el evento que cerró el Capítulo 7 en diciembre de 2026?",
+   "respuesta": "Out of Time",
+   "tambien_vale": [],
+   "incorrectas": [
+    "The End",
+    "The Big Bang",
+    "Zero Point"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V094",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Qué villano de Marvel tuvo un modo especial con el Guantelete del Infinito en 2018?",
+   "respuesta": "Thanos",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Loki",
+    "Ultron",
+    "Galactus"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V095",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Quién era el gran villano de la temporada Marvel \"Nexus War\" del Capítulo 2?",
+   "respuesta": "Galactus",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Thanos",
+    "Doctor Doom",
+    "Loki"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V096",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Qué cazarrecompensas de Star Wars estuvo en el pase de la Temporada 5 del Capítulo 2?",
+   "respuesta": "The Mandalorian",
+   "tambien_vale": [
+    "mandalorian",
+    "mando"
+   ],
+   "incorrectas": [
+    "Boba Fett",
+    "Han Solo",
+    "Darth Vader"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V097",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Quién ganó el primer Mundial de Fortnite en solitario, en 2019?",
+   "respuesta": "Bugha",
+   "tambien_vale": [
+    "kyle giersdorf",
+    "giersdorf"
+   ],
+   "incorrectas": [
+    "Ninja",
+    "Tfue",
+    "Mongraal"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V098",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos millones de dólares ganó Bugha en el Mundial 2019?",
+   "respuesta": "3",
+   "tambien_vale": [
+    "tres"
+   ],
+   "incorrectas": [
+    "1",
+    "10",
+    "30"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V099",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos años tenía Bugha cuando ganó el Mundial?",
+   "respuesta": "16",
+   "tambien_vale": [
+    "dieciséis"
+   ],
+   "incorrectas": [
+    "14",
+    "18",
+    "21"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V100",
+   "categoria": "Fortnite",
+   "dificultad": 3,
+   "pregunta": "¿En qué estadio de Nueva York se jugó el Mundial de Fortnite 2019?",
+   "respuesta": "Arthur Ashe",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Madison Square Garden",
+    "Yankee Stadium",
+    "Barclays Center"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V101",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos millones de dólares repartió en premios el Mundial de Fortnite 2019?",
+   "respuesta": "30",
+   "tambien_vale": [
+    "treinta"
+   ],
+   "incorrectas": [
+    "3",
+    "10",
+    "100"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V102",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué streamer de pelo azul se hizo mundialmente famoso jugando Fortnite?",
+   "respuesta": "Ninja",
+   "tambien_vale": [
+    "tyler blevins"
+   ],
+   "incorrectas": [
+    "Shroud",
+    "Pokimane",
+    "xQc"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V103",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué modo sin construcción se volvió permanente en 2022?",
+   "respuesta": "Zero Build",
+   "tambien_vale": [
+    "cero construcción",
+    "sin construcción"
+   ],
+   "incorrectas": [
+    "Solo Armas",
+    "Arena",
+    "Pandemonio"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V104",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué marca de juguetes tiene su propio modo de supervivencia en Fortnite desde 2023?",
+   "respuesta": "LEGO",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Playmobil",
+    "Hot Wheels",
+    "Nerf"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V105",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el modo musical estilo Guitar Hero que llegó en 2023?",
+   "respuesta": "Fortnite Festival",
+   "tambien_vale": [
+    "festival"
+   ],
+   "incorrectas": [
+    "Fortnite Beats",
+    "Rock Band",
+    "Fortnite Party"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V106",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el modo de carreras de Fortnite hecho por los creadores de Rocket League?",
+   "respuesta": "Rocket Racing",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Fortnite Kart",
+    "Speed Royale",
+    "Turbo Build"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V107",
+   "categoria": "Fortnite",
+   "dificultad": 1,
+   "pregunta": "¿Qué modo de 2023 trajo de vuelta el mapa del Capítulo 1 y batió récords de jugadores?",
+   "respuesta": "Fortnite OG",
+   "tambien_vale": [
+    "og"
+   ],
+   "incorrectas": [
+    "Fortnite Classic",
+    "Fortnite Retro",
+    "Fortnite Legacy"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V108",
+   "categoria": "Fortnite",
+   "dificultad": 3,
+   "pregunta": "¿Cómo se llamó la Temporada 1 del Capítulo 7?",
+   "respuesta": "Pacific Break",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Treasure Hunters",
+    "Hunters",
+    "Lawless"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V109",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Con qué empresa tuvo Epic la batalla legal que en 2020 sacó a Fortnite del iPhone?",
+   "respuesta": "Apple",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Google",
+    "Microsoft",
+    "Sony"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V110",
+   "categoria": "Fortnite",
+   "dificultad": 3,
+   "pregunta": "¿En qué año volvió Fortnite a la App Store de Estados Unidos?",
+   "respuesta": "2025",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2021",
+    "2023",
+    "2024"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V111",
+   "categoria": "Fortnite",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos millones de jugadores registrados reconoció Guinness a Fortnite en marzo de 2019?",
+   "respuesta": "250",
+   "tambien_vale": [
+    "doscientos cincuenta"
+   ],
+   "incorrectas": [
+    "50",
+    "100",
+    "500"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V112",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió el primer Call of Duty?",
+   "respuesta": "2003",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2001",
+    "2005",
+    "2007"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V113",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Qué estudio creó la saga Call of Duty?",
+   "respuesta": "Infinity Ward",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Treyarch",
+    "Sledgehammer",
+    "DICE"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V114",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa publica Call of Duty?",
+   "respuesta": "Activision",
+   "tambien_vale": [],
+   "incorrectas": [
+    "EA",
+    "Ubisoft",
+    "Sony"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V115",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿En qué guerra se ambientaban los primeros Call of Duty?",
+   "respuesta": "Segunda Guerra Mundial",
+   "tambien_vale": [
+    "ww2",
+    "wwii",
+    "2da guerra mundial"
+   ],
+   "incorrectas": [
+    "Primera Guerra Mundial",
+    "Guerra de Vietnam",
+    "Guerra Fría"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V116",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se apellida el capitán británico con bigote de Modern Warfare?",
+   "respuesta": "Price",
+   "tambien_vale": [
+    "john price"
+   ],
+   "incorrectas": [
+    "MacTavish",
+    "Riley",
+    "Garrick"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V117",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Qué personaje de Modern Warfare usa una máscara de calavera?",
+   "respuesta": "Ghost",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Soap",
+    "Price",
+    "Roach"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V118",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el apodo de John MacTavish en Modern Warfare?",
+   "respuesta": "Soap",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ghost",
+    "Roach",
+    "Gaz"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V119",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Qué estudio hace los Call of Duty: Black Ops?",
+   "respuesta": "Treyarch",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Infinity Ward",
+    "Sledgehammer",
+    "DICE"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V120",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el battle royale gratuito de Call of Duty que salió en 2020?",
+   "respuesta": "Warzone",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Blackout",
+    "DMZ",
+    "Verdansk"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V121",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llamaba el mapa original de Warzone?",
+   "respuesta": "Verdansk",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Al Mazrah",
+    "Caldera",
+    "Urzikstan"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V122",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Qué mapa de Modern Warfare 2 (2009) está en un aeropuerto?",
+   "respuesta": "Terminal",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Highrise",
+    "Rust",
+    "Favela"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V123",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Qué mapa clásico de Black Ops es un pueblo de maniquíes en una zona de pruebas nucleares?",
+   "respuesta": "Nuketown",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Firing Range",
+    "Summit",
+    "Hijacked"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V124",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el modo cooperativo de Treyarch contra oleadas de no muertos?",
+   "respuesta": "Zombies",
+   "tambien_vale": [
+    "zombis"
+   ],
+   "incorrectas": [
+    "Spec Ops",
+    "Supervivencia",
+    "Horda"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V125",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿En qué Call of Duty debutó el modo Zombies?",
+   "respuesta": "World at War",
+   "tambien_vale": [
+    "waw"
+   ],
+   "incorrectas": [
+    "Black Ops",
+    "Modern Warfare 2",
+    "Ghosts"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V126",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Qué racha de bajas muestra a los enemigos en el minimapa?",
+   "respuesta": "UAV",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ataque aéreo",
+    "Helicóptero",
+    "Perros"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V127",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Qué Call of Duty de 2007 empezó la saga moderna?",
+   "respuesta": "Modern Warfare",
+   "tambien_vale": [
+    "cod 4",
+    "cod4",
+    "call of duty 4"
+   ],
+   "incorrectas": [
+    "Black Ops",
+    "Ghosts",
+    "World at War"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V128",
+   "categoria": "Call of Duty",
+   "dificultad": 1,
+   "pregunta": "¿Qué Call of Duty salió el 23 de octubre de 2026?",
+   "respuesta": "Modern Warfare 4",
+   "tambien_vale": [
+    "mw4"
+   ],
+   "incorrectas": [
+    "Black Ops 7",
+    "Modern Warfare III",
+    "Ghosts 2"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V129",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿En qué península se desarrolla la guerra de Modern Warfare 4?",
+   "respuesta": "Corea",
+   "tambien_vale": [
+    "península de corea"
+   ],
+   "incorrectas": [
+    "Arabia",
+    "Balcanes",
+    "Crimea"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V130",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Para qué consola de Nintendo salió Modern Warfare 4?",
+   "respuesta": "Nintendo Switch 2",
+   "tambien_vale": [
+    "switch 2"
+   ],
+   "incorrectas": [
+    "Wii U",
+    "Nintendo Switch",
+    "3DS"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V131",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el modo de extracción que vuelve en Modern Warfare 4?",
+   "respuesta": "DMZ",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Warzone",
+    "Gunfight",
+    "Ground War"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V132",
+   "categoria": "Call of Duty",
+   "dificultad": 2,
+   "pregunta": "¿Qué empresa compró Activision Blizzard en 2023?",
+   "respuesta": "Microsoft",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sony",
+    "Tencent",
+    "Amazon"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V133",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa creó League of Legends?",
+   "respuesta": "Riot Games",
+   "tambien_vale": [
+    "riot"
+   ],
+   "incorrectas": [
+    "Valve",
+    "Blizzard",
+    "Epic Games"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V134",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió League of Legends?",
+   "respuesta": "2009",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2007",
+    "2011",
+    "2013"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V135",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el mapa principal de League of Legends?",
+   "respuesta": "Grieta del Invocador",
+   "tambien_vale": [
+    "summoner's rift",
+    "summoners rift"
+   ],
+   "incorrectas": [
+    "Abismo de los Lamentos",
+    "Bosque Retorcido",
+    "Cicatriz de Cristal"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V136",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿En qué mapa de una sola línea se juega ARAM?",
+   "respuesta": "Abismo de los Lamentos",
+   "tambien_vale": [
+    "howling abyss"
+   ],
+   "incorrectas": [
+    "Grieta del Invocador",
+    "Bosque Retorcido",
+    "Cicatriz de Cristal"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V137",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Qué significa ARAM?",
+   "respuesta": "All Random All Mid",
+   "tambien_vale": [],
+   "incorrectas": [
+    "All Rank All Map",
+    "Always Ready And Moving",
+    "All Rounds At Mid"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V138",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Qué estructura hay que destruir para ganar en League of Legends?",
+   "respuesta": "Nexo",
+   "tambien_vale": [
+    "nexus"
+   ],
+   "incorrectas": [
+    "Inhibidor",
+    "Torreta",
+    "Altar"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V139",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el gran monstruo épico de la parte de arriba del mapa?",
+   "respuesta": "Barón Nashor",
+   "tambien_vale": [
+    "nashor",
+    "barón"
+   ],
+   "incorrectas": [
+    "Dragón Ancestral",
+    "Heraldo de la Grieta",
+    "Krug Ancestral"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V140",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Qué jugador surcoreano de T1 es el que más Mundiales ganó?",
+   "respuesta": "Faker",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Chovy",
+    "Uzi",
+    "Caps"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V141",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos Mundiales de League of Legends ganó Faker con T1?",
+   "respuesta": "6",
+   "tambien_vale": [
+    "seis"
+   ],
+   "incorrectas": [
+    "3",
+    "4",
+    "5"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V142",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Qué equipo ganó el Mundial de League of Legends 2026?",
+   "respuesta": "Bilibili Gaming",
+   "tambien_vale": [
+    "blg",
+    "bilibili"
+   ],
+   "incorrectas": [
+    "T1",
+    "Gen.G",
+    "Hanwha Life"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V143",
+   "categoria": "League of Legends",
+   "dificultad": 3,
+   "pregunta": "¿A qué equipo le ganó Bilibili Gaming la final del Mundial 2026?",
+   "respuesta": "Gen.G",
+   "tambien_vale": [
+    "geng"
+   ],
+   "incorrectas": [
+    "T1",
+    "Hanwha Life",
+    "G2 Esports"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V144",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el trofeo del Mundial de League of Legends?",
+   "respuesta": "Copa del Invocador",
+   "tambien_vale": [
+    "summoner's cup",
+    "summoners cup"
+   ],
+   "incorrectas": [
+    "Copa de la Grieta",
+    "Trofeo Nashor",
+    "Aegis"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V145",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Qué serie animada de Netflix (2021) está basada en League of Legends?",
+   "respuesta": "Arcane",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Castlevania",
+    "Cyberpunk: Edgerunners",
+    "Dragon's Blood"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V146",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la hermana de Vi en Arcane?",
+   "respuesta": "Jinx",
+   "tambien_vale": [
+    "powder"
+   ],
+   "incorrectas": [
+    "Caitlyn",
+    "Mel",
+    "Sevika"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V147",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama la ciudad rica y del progreso en Arcane?",
+   "respuesta": "Piltover",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Zaun",
+    "Noxus",
+    "Demacia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V148",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Qué yordle explorador pone hongos venenosos?",
+   "respuesta": "Teemo",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Tristana",
+    "Veigar",
+    "Lulu"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V149",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Qué campeón armadillo responde siempre \"Ok\"?",
+   "respuesta": "Rammus",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Skarner",
+    "Nasus",
+    "Malphite"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V150",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Qué campeón es un rey mono que pelea con un bastón?",
+   "respuesta": "Wukong",
+   "tambien_vale": [
+    "wu kong"
+   ],
+   "incorrectas": [
+    "Rammus",
+    "Nasus",
+    "Ivern"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V151",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Qué hechizo de invocador te teletransporta una distancia corta?",
+   "respuesta": "Destello",
+   "tambien_vale": [
+    "flash"
+   ],
+   "incorrectas": [
+    "Prender",
+    "Teleportar",
+    "Curar"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V152",
+   "categoria": "League of Legends",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos jugadores tiene cada equipo en una partida normal de League of Legends?",
+   "respuesta": "5",
+   "tambien_vale": [
+    "cinco"
+   ],
+   "incorrectas": [
+    "3",
+    "4",
+    "6"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V153",
+   "categoria": "League of Legends",
+   "dificultad": 2,
+   "pregunta": "¿Qué autobattler de Riot nació de League of Legends en 2019?",
+   "respuesta": "Teamfight Tactics",
+   "tambien_vale": [
+    "tft"
+   ],
+   "incorrectas": [
+    "Legends of Runeterra",
+    "Wild Rift",
+    "2XKO"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V154",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿En qué año salió el primer Counter-Strike, como mod?",
+   "respuesta": "1999",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1997",
+    "2001",
+    "2004"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V155",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿De qué juego era mod el Counter-Strike original?",
+   "respuesta": "Half-Life",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Quake",
+    "Doom",
+    "Unreal"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V156",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa es dueña de Counter-Strike?",
+   "respuesta": "Valve",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Blizzard",
+    "Epic Games",
+    "Riot Games"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V157",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió Counter-Strike 2?",
+   "respuesta": "2023",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2020",
+    "2021",
+    "2025"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V158",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Qué motor gráfico usa Counter-Strike 2?",
+   "respuesta": "Source 2",
+   "tambien_vale": [
+    "source2"
+   ],
+   "incorrectas": [
+    "Unreal Engine 5",
+    "Source",
+    "Unity"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V159",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Qué Counter-Strike salió en 2012?",
+   "respuesta": "Global Offensive",
+   "tambien_vale": [
+    "csgo",
+    "cs go",
+    "counter strike global offensive"
+   ],
+   "incorrectas": [
+    "Source",
+    "Condition Zero",
+    "Online"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V160",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el mapa más famoso de Counter-Strike, en un pueblo del desierto?",
+   "respuesta": "Dust 2",
+   "tambien_vale": [
+    "dust2",
+    "de_dust2",
+    "dust ii"
+   ],
+   "incorrectas": [
+    "Inferno",
+    "Mirage",
+    "Nuke"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V161",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Qué mapa de Counter-Strike está ambientado en un pueblo italiano?",
+   "respuesta": "Inferno",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Mirage",
+    "Overpass",
+    "Vertigo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V162",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Qué mapa de Counter-Strike está en una central nuclear?",
+   "respuesta": "Nuke",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Vertigo",
+    "Train",
+    "Ancient"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V163",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿Qué bando planta la bomba en Counter-Strike?",
+   "respuesta": "Terroristas",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Antiterroristas",
+    "SWAT",
+    "Rehenes"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V164",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos segundos tarda en explotar la bomba en el competitivo de Counter-Strike 2?",
+   "respuesta": "40",
+   "tambien_vale": [
+    "cuarenta"
+   ],
+   "incorrectas": [
+    "30",
+    "45",
+    "60"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V165",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Cuántas rondas hay que ganar para llevarse un partido competitivo de Counter-Strike 2?",
+   "respuesta": "13",
+   "tambien_vale": [
+    "trece"
+   ],
+   "incorrectas": [
+    "12",
+    "15",
+    "16"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V166",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el rifle de francotirador más famoso de Counter-Strike?",
+   "respuesta": "AWP",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Scout",
+    "AUG",
+    "G3SG1"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V167",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿Qué rifle de asalto icónico compran los terroristas?",
+   "respuesta": "AK-47",
+   "tambien_vale": [
+    "ak47"
+   ],
+   "incorrectas": [
+    "M4A4",
+    "FAMAS",
+    "AUG"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V168",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Qué jugador ucraniano de NAVI es considerado uno de los mejores de la historia?",
+   "respuesta": "s1mple",
+   "tambien_vale": [
+    "simple"
+   ],
+   "incorrectas": [
+    "ZywOo",
+    "NiKo",
+    "device"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V169",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Qué jugador francés de Vitality fue el mejor del mundo para HLTV en 2019 y 2020?",
+   "respuesta": "ZywOo",
+   "tambien_vale": [],
+   "incorrectas": [
+    "s1mple",
+    "NiKo",
+    "donk"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V170",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llaman los torneos más importantes de Counter-Strike?",
+   "respuesta": "Majors",
+   "tambien_vale": [
+    "major"
+   ],
+   "incorrectas": [
+    "Masters",
+    "Worlds",
+    "Champions"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V171",
+   "categoria": "Counter-Strike",
+   "dificultad": 2,
+   "pregunta": "¿Qué cuchillo de Counter-Strike tiene forma de garra?",
+   "respuesta": "Karambit",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Bayonet",
+    "Butterfly",
+    "Huntsman"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V172",
+   "categoria": "Counter-Strike",
+   "dificultad": 1,
+   "pregunta": "¿Qué granada deja ciego al enemigo?",
+   "respuesta": "Flash",
+   "tambien_vale": [
+    "flashbang",
+    "cegadora",
+    "granada cegadora"
+   ],
+   "incorrectas": [
+    "Humo",
+    "Molotov",
+    "HE"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V173",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa hace la saga GTA?",
+   "respuesta": "Rockstar Games",
+   "tambien_vale": [
+    "rockstar"
+   ],
+   "incorrectas": [
+    "Ubisoft",
+    "EA",
+    "Bethesda"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V174",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió GTA V?",
+   "respuesta": "2013",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2011",
+    "2014",
+    "2015"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V175",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿En qué año salió el primer GTA?",
+   "respuesta": "1997",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1995",
+    "1999",
+    "2001"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V176",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Qué significa GTA?",
+   "respuesta": "Grand Theft Auto",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Great Theft Auto",
+    "Grand Theft Action",
+    "Great Town Auto"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V177",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿En qué ciudad ficticia se ambienta GTA V?",
+   "respuesta": "Los Santos",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Liberty City",
+    "Vice City",
+    "San Fierro"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V178",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos protagonistas jugables tiene la historia de GTA V?",
+   "respuesta": "3",
+   "tambien_vale": [
+    "tres"
+   ],
+   "incorrectas": [
+    "1",
+    "2",
+    "4"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V179",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Qué protagonista de GTA V es un ladrón retirado con familia?",
+   "respuesta": "Michael",
+   "tambien_vale": [
+    "michael de santa"
+   ],
+   "incorrectas": [
+    "Franklin",
+    "Trevor",
+    "Lester"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V180",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Qué protagonista de GTA V es el más violento y vive en el desierto?",
+   "respuesta": "Trevor",
+   "tambien_vale": [
+    "trevor philips"
+   ],
+   "incorrectas": [
+    "Michael",
+    "Franklin",
+    "Lamar"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V181",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el protagonista más joven de GTA V?",
+   "respuesta": "Franklin",
+   "tambien_vale": [
+    "franklin clinton"
+   ],
+   "incorrectas": [
+    "Lamar",
+    "Michael",
+    "Trevor"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V182",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿Cuántas estrellas tiene el nivel de búsqueda policial más alto de GTA V?",
+   "respuesta": "5",
+   "tambien_vale": [
+    "cinco"
+   ],
+   "incorrectas": [
+    "3",
+    "6",
+    "10"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V183",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el modo multijugador en línea de GTA V?",
+   "respuesta": "GTA Online",
+   "tambien_vale": [],
+   "incorrectas": [
+    "GTA Royale",
+    "Los Santos Life",
+    "Freemode"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V184",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el estilo de juego de GTA V en servidores donde cada uno actúa un personaje?",
+   "respuesta": "Roleplay",
+   "tambien_vale": [
+    "rp",
+    "role play",
+    "rol"
+   ],
+   "incorrectas": [
+    "Speedrun",
+    "Free roam",
+    "Battle royale"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V185",
+   "categoria": "GTA",
+   "dificultad": 3,
+   "pregunta": "¿Cómo se llama la plataforma de servidores con mods más usada para el rol en GTA V?",
+   "respuesta": "FiveM",
+   "tambien_vale": [
+    "five m"
+   ],
+   "incorrectas": [
+    "RageMP",
+    "alt:V",
+    "SA-MP"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V186",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el protagonista de GTA San Andreas?",
+   "respuesta": "CJ",
+   "tambien_vale": [
+    "carl johnson"
+   ],
+   "incorrectas": [
+    "Tommy Vercetti",
+    "Niko Bellic",
+    "Claude"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V187",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el protagonista de GTA Vice City?",
+   "respuesta": "Tommy Vercetti",
+   "tambien_vale": [
+    "vercetti"
+   ],
+   "incorrectas": [
+    "CJ",
+    "Niko Bellic",
+    "Toni Cipriani"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V188",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el protagonista de GTA IV?",
+   "respuesta": "Niko Bellic",
+   "tambien_vale": [
+    "bellic"
+   ],
+   "incorrectas": [
+    "Tommy Vercetti",
+    "Claude",
+    "Johnny Klebitz"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V189",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿En qué ciudad ficticia, inspirada en Nueva York, se ambienta GTA IV?",
+   "respuesta": "Liberty City",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Vice City",
+    "Los Santos",
+    "San Fierro"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V190",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿En qué estado ficticio se ambienta GTA VI?",
+   "respuesta": "Leonida",
+   "tambien_vale": [],
+   "incorrectas": [
+    "San Andreas",
+    "Liberty",
+    "Floridia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V191",
+   "categoria": "GTA",
+   "dificultad": 1,
+   "pregunta": "¿Qué ciudad de la saga vuelve en GTA VI?",
+   "respuesta": "Vice City",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Liberty City",
+    "Los Santos",
+    "Carcer City"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V192",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama la protagonista de GTA VI?",
+   "respuesta": "Lucía",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Jessie",
+    "Amanda",
+    "Tracey"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V193",
+   "categoria": "GTA",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el protagonista de GTA VI que la acompaña?",
+   "respuesta": "Jason",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Johnny",
+    "Jimmy",
+    "Luis"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V194",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa creó VALORANT?",
+   "respuesta": "Riot Games",
+   "tambien_vale": [
+    "riot"
+   ],
+   "incorrectas": [
+    "Valve",
+    "Blizzard",
+    "Epic Games"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V195",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió VALORANT?",
+   "respuesta": "2020",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2018",
+    "2021",
+    "2022"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V196",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llaman los personajes jugables de VALORANT?",
+   "respuesta": "Agentes",
+   "tambien_vale": [
+    "agents",
+    "agente"
+   ],
+   "incorrectas": [
+    "Campeones",
+    "Héroes",
+    "Operadores"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V197",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la bomba en VALORANT?",
+   "respuesta": "Spike",
+   "tambien_vale": [],
+   "incorrectas": [
+    "C4",
+    "Núcleo",
+    "Radianita"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V198",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Cuántas rondas hay que ganar para llevarse un partido normal de VALORANT?",
+   "respuesta": "13",
+   "tambien_vale": [
+    "trece"
+   ],
+   "incorrectas": [
+    "12",
+    "15",
+    "16"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V199",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué agente es una química estadounidense que usa gases tóxicos?",
+   "respuesta": "Viper",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Brimstone",
+    "Astra",
+    "Killjoy"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V200",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué agente británico es un duelista que se cura con fuego?",
+   "respuesta": "Phoenix",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Jett",
+    "Reyna",
+    "Raze"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V201",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿Qué agente surcoreana es una duelista que se mueve con el viento?",
+   "respuesta": "Jett",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Neon",
+    "Sage",
+    "Reyna"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V202",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿Qué agente china puede revivir a un compañero?",
+   "respuesta": "Sage",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Skye",
+    "Killjoy",
+    "Astra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V203",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué agente mexicana absorbe almas para curarse?",
+   "respuesta": "Reyna",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Jett",
+    "Neon",
+    "Viper"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V204",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué agente brasileña usa explosivos y un lanzacohetes?",
+   "respuesta": "Raze",
+   "tambien_vale": [],
+   "incorrectas": [
+    "KAY/O",
+    "Killjoy",
+    "Brimstone"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V205",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué agente alemana usa torretas y gadgets?",
+   "respuesta": "Killjoy",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Cypher",
+    "Chamber",
+    "Deadlock"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V206",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué agente marroquí espía con cámaras?",
+   "respuesta": "Cypher",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sova",
+    "Fade",
+    "Killjoy"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V207",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué agente ruso dispara flechas de reconocimiento?",
+   "respuesta": "Sova",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Breach",
+    "Yoru",
+    "Chamber"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V208",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el rifle de francotirador más potente de VALORANT?",
+   "respuesta": "Operator",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Marshal",
+    "Outlaw",
+    "Guardian"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V209",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Qué rifle de VALORANT mata de un tiro a la cabeza a cualquier distancia y cuesta 2900?",
+   "respuesta": "Vandal",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Phantom",
+    "Bulldog",
+    "Guardian"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V210",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el mineral con poderes del universo de VALORANT?",
+   "respuesta": "Radianita",
+   "tambien_vale": [
+    "radianite"
+   ],
+   "incorrectas": [
+    "Kriptonita",
+    "Vibranio",
+    "Hextech"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V211",
+   "categoria": "VALORANT",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el torneo mundial anual de VALORANT?",
+   "respuesta": "Champions",
+   "tambien_vale": [
+    "valorant champions"
+   ],
+   "incorrectas": [
+    "Masters",
+    "Worlds",
+    "Major"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V212",
+   "categoria": "VALORANT",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el rango más alto del competitivo de VALORANT?",
+   "respuesta": "Radiante",
+   "tambien_vale": [
+    "radiant"
+   ],
+   "incorrectas": [
+    "Inmortal",
+    "Ascendente",
+    "Diamante"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V213",
+   "categoria": "VALORANT",
+   "dificultad": 3,
+   "pregunta": "¿Cuál fue el primer mapa de VALORANT con tres zonas para plantar la Spike?",
+   "respuesta": "Haven",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Bind",
+    "Ascent",
+    "Split"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V214",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa creó World of Warcraft?",
+   "respuesta": "Blizzard",
+   "tambien_vale": [
+    "blizzard entertainment"
+   ],
+   "incorrectas": [
+    "Riot Games",
+    "Bethesda",
+    "NCSoft"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V215",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió World of Warcraft?",
+   "respuesta": "2004",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2001",
+    "2006",
+    "2008"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V216",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Qué facción de World of Warcraft se enfrenta a la Alianza?",
+   "respuesta": "Horda",
+   "tambien_vale": [
+    "horde"
+   ],
+   "incorrectas": [
+    "Legión",
+    "Plaga",
+    "Vacío"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V217",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el mundo donde ocurre World of Warcraft?",
+   "respuesta": "Azeroth",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Draenor",
+    "Argus",
+    "Tyria"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V218",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Cuál fue la primera expansión de World of Warcraft, de 2007?",
+   "respuesta": "The Burning Crusade",
+   "tambien_vale": [
+    "burning crusade",
+    "tbc"
+   ],
+   "incorrectas": [
+    "Wrath of the Lich King",
+    "Cataclysm",
+    "Mists of Pandaria"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V219",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué expansión de 2008 llevó a los jugadores contra el Rey Exánime en Rasganorte?",
+   "respuesta": "Wrath of the Lich King",
+   "tambien_vale": [
+    "wotlk",
+    "lich king"
+   ],
+   "incorrectas": [
+    "The Burning Crusade",
+    "Cataclysm",
+    "Legion"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V220",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Qué príncipe de Lordaeron se convirtió en el Rey Exánime?",
+   "respuesta": "Arthas",
+   "tambien_vale": [
+    "arthas menethil"
+   ],
+   "incorrectas": [
+    "Thrall",
+    "Illidan",
+    "Varian"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V221",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Qué cazador de demonios dice \"¡No estáis preparados!\"?",
+   "respuesta": "Illidan",
+   "tambien_vale": [
+    "illidan stormrage",
+    "illidan tempestira"
+   ],
+   "incorrectas": [
+    "Arthas",
+    "Kael'thas",
+    "Malfurion"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V222",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué líder orco de la Horda es un chamán?",
+   "respuesta": "Thrall",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Garrosh",
+    "Vol'jin",
+    "Grommash"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V223",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué dragón negro destrozó el mundo en Cataclysm?",
+   "respuesta": "Alamuerte",
+   "tambien_vale": [
+    "deathwing"
+   ],
+   "incorrectas": [
+    "Onyxia",
+    "Nefarian",
+    "Malygos"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V224",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué expansión hizo jugables a los pandaren?",
+   "respuesta": "Mists of Pandaria",
+   "tambien_vale": [
+    "mop",
+    "pandaria"
+   ],
+   "incorrectas": [
+    "Cataclysm",
+    "Legion",
+    "Warlords of Draenor"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V225",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la capital de los humanos de la Alianza?",
+   "respuesta": "Ventormenta",
+   "tambien_vale": [
+    "stormwind"
+   ],
+   "incorrectas": [
+    "Orgrimmar",
+    "Forjaz",
+    "Darnassus"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V226",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la capital orca de la Horda?",
+   "respuesta": "Orgrimmar",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ventormenta",
+    "Entrañas",
+    "Cima del Trueno"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V227",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué raza de la Horda vive en Lunargenta, en Quel'Thalas?",
+   "respuesta": "Elfos de sangre",
+   "tambien_vale": [
+    "blood elves",
+    "sin'dorei"
+   ],
+   "incorrectas": [
+    "Elfos de la noche",
+    "Altonatos",
+    "Elfos del Vacío"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V228",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la versión que recrea el World of Warcraft original?",
+   "respuesta": "Classic",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Retail",
+    "Legacy",
+    "Remastered"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V229",
+   "categoria": "World of Warcraft",
+   "dificultad": 1,
+   "pregunta": "¿Qué expansión de World of Warcraft salió en marzo de 2026?",
+   "respuesta": "Midnight",
+   "tambien_vale": [],
+   "incorrectas": [
+    "The War Within",
+    "Dragonflight",
+    "The Last Titan"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V230",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿A qué reino élfico vuelven los jugadores en Midnight?",
+   "respuesta": "Quel'Thalas",
+   "tambien_vale": [
+    "quelthalas"
+   ],
+   "incorrectas": [
+    "Rasganorte",
+    "Pandaria",
+    "Kalimdor"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V231",
+   "categoria": "World of Warcraft",
+   "dificultad": 3,
+   "pregunta": "¿Qué heraldo del Vacío es la gran enemiga de Midnight?",
+   "respuesta": "Xal'atath",
+   "tambien_vale": [
+    "xalatath"
+   ],
+   "incorrectas": [
+    "Sylvanas",
+    "Azshara",
+    "Sargeras"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V232",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué número de expansión de World of Warcraft es Midnight?",
+   "respuesta": "11",
+   "tambien_vale": [
+    "once",
+    "undécima"
+   ],
+   "incorrectas": [
+    "9",
+    "10",
+    "12"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V233",
+   "categoria": "World of Warcraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué función muy pedida llegó con Midnight: tener casa propia?",
+   "respuesta": "Viviendas",
+   "tambien_vale": [
+    "housing",
+    "casas",
+    "vivienda"
+   ],
+   "incorrectas": [
+    "Monturas",
+    "Mascotas",
+    "Granjas"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V234",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Quién creó Minecraft?",
+   "respuesta": "Notch",
+   "tambien_vale": [
+    "markus persson",
+    "persson"
+   ],
+   "incorrectas": [
+    "Jeb",
+    "Dinnerbone",
+    "Herobrine"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V235",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa compró Mojang en 2014?",
+   "respuesta": "Microsoft",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sony",
+    "Google",
+    "Tencent"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V236",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿En qué año salió la versión completa (1.0) de Minecraft?",
+   "respuesta": "2011",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2009",
+    "2010",
+    "2013"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V237",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el videojuego individual más vendido de la historia?",
+   "respuesta": "Minecraft",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Mario Kart 8",
+    "GTA V",
+    "Wii Sports"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V238",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el monstruo verde que explota?",
+   "respuesta": "Creeper",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Zombi",
+    "Enderman",
+    "Slime"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V239",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Qué mob alto y negro se teletransporta y se enoja si lo miras?",
+   "respuesta": "Enderman",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Creeper",
+    "Wither",
+    "Phantom"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V240",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el jefe final de Minecraft, un dragón?",
+   "respuesta": "Dragón del End",
+   "tambien_vale": [
+    "ender dragon",
+    "dragón ender"
+   ],
+   "incorrectas": [
+    "Wither",
+    "Warden",
+    "Guardián anciano"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V241",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la dimensión infernal de Minecraft?",
+   "respuesta": "Nether",
+   "tambien_vale": [],
+   "incorrectas": [
+    "End",
+    "Aether",
+    "Overworld"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V242",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Con qué bloque se construye un portal al Nether?",
+   "respuesta": "Obsidiana",
+   "tambien_vale": [
+    "obsidian"
+   ],
+   "incorrectas": [
+    "Piedra",
+    "Netherrack",
+    "Basalto"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V243",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos bloques de obsidiana hacen falta como mínimo para un portal al Nether?",
+   "respuesta": "10",
+   "tambien_vale": [
+    "diez"
+   ],
+   "incorrectas": [
+    "8",
+    "12",
+    "14"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V244",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué material del Nether da el mejor equipo desde la versión 1.16?",
+   "respuesta": "Netherita",
+   "tambien_vale": [
+    "netherite"
+   ],
+   "incorrectas": [
+    "Diamante",
+    "Esmeralda",
+    "Obsidiana"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V245",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Con qué mineral comercian los aldeanos?",
+   "respuesta": "Esmeralda",
+   "tambien_vale": [
+    "esmeraldas",
+    "emerald",
+    "emeralds"
+   ],
+   "incorrectas": [
+    "Oro",
+    "Diamantes",
+    "Hierro"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V246",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el personaje por defecto original de Minecraft?",
+   "respuesta": "Steve",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Herobrine",
+    "Notch",
+    "Jeb"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V247",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué mob ciego y gigante de la Ciudad Antigua llegó en la 1.19?",
+   "respuesta": "Warden",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Wither",
+    "Ravager",
+    "Golem de hierro"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V248",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué mob del Nether camina sobre la lava y se puede montar?",
+   "respuesta": "Strider",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Hoglin",
+    "Ghast",
+    "Piglin"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V249",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué mob flotante del Nether llora y dispara bolas de fuego?",
+   "respuesta": "Ghast",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Blaze",
+    "Phantom",
+    "Vex"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V250",
+   "categoria": "Minecraft",
+   "dificultad": 1,
+   "pregunta": "¿En qué modo de Minecraft tienes bloques infinitos y puedes volar?",
+   "respuesta": "Creativo",
+   "tambien_vale": [
+    "creative"
+   ],
+   "incorrectas": [
+    "Supervivencia",
+    "Aventura",
+    "Espectador"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V251",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué pico necesitas como mínimo para minar diamante?",
+   "respuesta": "Pico de hierro",
+   "tambien_vale": [
+    "hierro",
+    "fierro",
+    "pico de fierro",
+    "iron pickaxe"
+   ],
+   "incorrectas": [
+    "Pico de piedra",
+    "Pico de oro",
+    "Pico de madera"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V252",
+   "categoria": "Minecraft",
+   "dificultad": 2,
+   "pregunta": "¿Qué actor interpretó a Steve en la película de Minecraft de 2025?",
+   "respuesta": "Jack Black",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Jason Momoa",
+    "Chris Pratt",
+    "Dwayne Johnson"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V253",
+   "categoria": "Dota 2",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa desarrolló Dota 2?",
+   "respuesta": "Valve",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Riot Games",
+    "Blizzard",
+    "S2 Games"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V254",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿En qué año salió Dota 2?",
+   "respuesta": "2013",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2009",
+    "2011",
+    "2015"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V255",
+   "categoria": "Dota 2",
+   "dificultad": 1,
+   "pregunta": "¿De qué juego era mod el DotA original?",
+   "respuesta": "Warcraft III",
+   "tambien_vale": [
+    "warcraft 3",
+    "wc3"
+   ],
+   "incorrectas": [
+    "StarCraft",
+    "Age of Empires",
+    "Half-Life"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V256",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué significa DotA?",
+   "respuesta": "Defense of the Ancients",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Defenders of the Arena",
+    "Domination of the Ancients",
+    "Duel of the Ages"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V257",
+   "categoria": "Dota 2",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el torneo mundial anual de Dota 2?",
+   "respuesta": "The International",
+   "tambien_vale": [
+    "international"
+   ],
+   "incorrectas": [
+    "Majors",
+    "Worlds",
+    "Champions"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V258",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el bando contrario al Radiant en Dota 2?",
+   "respuesta": "Dire",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sentinel",
+    "Scourge",
+    "Void"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V259",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué estructura hay que destruir para ganar en Dota 2?",
+   "respuesta": "Ancient",
+   "tambien_vale": [
+    "ancestro"
+   ],
+   "incorrectas": [
+    "Nexo",
+    "Barracas",
+    "Torre"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V260",
+   "categoria": "Dota 2",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el gran monstruo de Dota 2 que suelta el Aegis?",
+   "respuesta": "Roshan",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Tormentor",
+    "Barón",
+    "Golem Ancestral"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V261",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué objeto que suelta Roshan te da una vida extra?",
+   "respuesta": "Aegis",
+   "tambien_vale": [
+    "égida",
+    "aegis of the immortal"
+   ],
+   "incorrectas": [
+    "Cheese",
+    "Refresher",
+    "Rapier"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V262",
+   "categoria": "Dota 2",
+   "dificultad": 1,
+   "pregunta": "¿Qué héroe de Dota 2 atrapa enemigos con un gancho de carnicero?",
+   "respuesta": "Pudge",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Clockwerk",
+    "Axe",
+    "Tiny"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V263",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué héroe gira con su espada con la habilidad Blade Fury?",
+   "respuesta": "Juggernaut",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Axe",
+    "Sven",
+    "Phantom Assassin"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V264",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué héroe usa un hacha y obliga a los enemigos a atacarlo con Berserker's Call?",
+   "respuesta": "Axe",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Pudge",
+    "Sven",
+    "Juggernaut"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V265",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el mensajero que te lleva los objetos?",
+   "respuesta": "Courier",
+   "tambien_vale": [
+    "mensajero"
+   ],
+   "incorrectas": [
+    "Ward",
+    "Creep",
+    "Roshan"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V266",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué objeto se coloca para tener visión en el mapa?",
+   "respuesta": "Ward",
+   "tambien_vale": [
+    "guardián",
+    "wards"
+   ],
+   "incorrectas": [
+    "Courier",
+    "Smoke",
+    "Dust"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V267",
+   "categoria": "Dota 2",
+   "dificultad": 1,
+   "pregunta": "¿Cuántas líneas tiene el mapa de Dota 2?",
+   "respuesta": "3",
+   "tambien_vale": [
+    "tres"
+   ],
+   "incorrectas": [
+    "1",
+    "2",
+    "4"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V268",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué equipo europeo ganó The International dos años seguidos, en 2018 y 2019?",
+   "respuesta": "OG",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Team Liquid",
+    "Team Spirit",
+    "Tundra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V269",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Qué equipo ganó The International en 2021 y en 2023?",
+   "respuesta": "Team Spirit",
+   "tambien_vale": [
+    "spirit"
+   ],
+   "incorrectas": [
+    "OG",
+    "Tundra",
+    "Team Liquid"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V270",
+   "categoria": "Dota 2",
+   "dificultad": 3,
+   "pregunta": "¿De cuántos millones de dólares fue el pozo de premios récord de The International 2021?",
+   "respuesta": "40",
+   "tambien_vale": [],
+   "incorrectas": [
+    "10",
+    "25",
+    "60"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "V271",
+   "categoria": "Dota 2",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama la serie animada de Netflix (2021) basada en Dota?",
+   "respuesta": "Dragon's Blood",
+   "tambien_vale": [
+    "dragons blood",
+    "sangre de dragon",
+    "dota dragons blood"
+   ],
+   "incorrectas": [
+    "Arcane",
+    "Castlevania",
+    "Blood of Zeus"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V272",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Qué estudio desarrolla Escape from Tarkov?",
+   "respuesta": "Battlestate Games",
+   "tambien_vale": [
+    "bsg",
+    "battlestate"
+   ],
+   "incorrectas": [
+    "Embark Studios",
+    "Bohemia Interactive",
+    "Facepunch"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V273",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿De qué país es Battlestate Games?",
+   "respuesta": "Rusia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ucrania",
+    "Polonia",
+    "Bielorrusia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V274",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿En qué año empezó la beta de Escape from Tarkov?",
+   "respuesta": "2017",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2015",
+    "2019",
+    "2020"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V275",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿En qué año salió la versión 1.0 de Escape from Tarkov?",
+   "respuesta": "2025",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2023",
+    "2024",
+    "2026"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V276",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿En qué tienda de PC salió Escape from Tarkov con su versión 1.0?",
+   "respuesta": "Steam",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Epic Games Store",
+    "GOG",
+    "Microsoft Store"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V277",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿En qué región ficticia de Rusia está Tarkov?",
+   "respuesta": "Norvinsk",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Chernarus",
+    "Novorossiya",
+    "Zalesye"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V278",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿Qué facción de mercenarios es la rival de USEC?",
+   "respuesta": "BEAR",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Scav",
+    "Raider",
+    "Rogue"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V279",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llaman los saqueadores de Tarkov que también puedes jugar?",
+   "respuesta": "Scavs",
+   "tambien_vale": [
+    "scav"
+   ],
+   "incorrectas": [
+    "Raiders",
+    "PMC",
+    "Rogues"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V280",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Qué mapa de Tarkov es un centro comercial?",
+   "respuesta": "Interchange",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Customs",
+    "Reserve",
+    "Shoreline"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V281",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Qué mapa de Tarkov tiene los famosos dormitorios?",
+   "respuesta": "Customs",
+   "tambien_vale": [
+    "aduanas"
+   ],
+   "incorrectas": [
+    "Woods",
+    "Factory",
+    "Lighthouse"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V282",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el mapa más chico de Tarkov, una fábrica?",
+   "respuesta": "Factory",
+   "tambien_vale": [
+    "fábrica"
+   ],
+   "incorrectas": [
+    "Customs",
+    "Interchange",
+    "Labs"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V283",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el laboratorio subterráneo de Tarkov que pide una tarjeta para entrar?",
+   "respuesta": "Labs",
+   "tambien_vale": [
+    "laboratorio",
+    "lab"
+   ],
+   "incorrectas": [
+    "Reserve",
+    "Factory",
+    "Streets"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V284",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿Qué jefe de Customs anda con guardaespaldas y una pistola dorada?",
+   "respuesta": "Reshala",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Killa",
+    "Tagilla",
+    "Shturman"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V285",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿Qué jefe de Interchange usa casco y ametralladora?",
+   "respuesta": "Killa",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Reshala",
+    "Glukhar",
+    "Sanitar"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V286",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la base que mejoras para fabricar cosas?",
+   "respuesta": "Hideout",
+   "tambien_vale": [
+    "refugio",
+    "escondite"
+   ],
+   "incorrectas": [
+    "Garaje",
+    "Bunker",
+    "Cuartel"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V287",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el reinicio de todo el progreso cada cierto tiempo?",
+   "respuesta": "Wipe",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Reset",
+    "Prestigio",
+    "Temporada"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V288",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿Qué comerciante de Tarkov es la doctora?",
+   "respuesta": "Therapist",
+   "tambien_vale": [
+    "terapeuta"
+   ],
+   "incorrectas": [
+    "Prapor",
+    "Skier",
+    "Peacekeeper"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V289",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿Qué comerciante militar de Tarkov vende armas soviéticas?",
+   "respuesta": "Prapor",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Mechanic",
+    "Ragman",
+    "Jaeger"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V290",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 2,
+   "pregunta": "¿Qué contenedor guarda sus objetos aunque mueras en la incursión?",
+   "respuesta": "Contenedor seguro",
+   "tambien_vale": [
+    "secure container"
+   ],
+   "incorrectas": [
+    "Mochila",
+    "Chaleco",
+    "Bolsa de munición"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "V291",
+   "categoria": "Escape from Tarkov",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la moneda rusa de Tarkov?",
+   "respuesta": "Rublo",
+   "tambien_vale": [
+    "rublos",
+    "rubles",
+    "roubles",
+    "ruble",
+    "rouble"
+   ],
+   "incorrectas": [
+    "Dólares",
+    "Euros",
+    "Créditos"
+   ],
+   "modo": "ambos"
+  }
+ ]
+}

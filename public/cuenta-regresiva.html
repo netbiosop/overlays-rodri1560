@@ -9,33 +9,33 @@
      ?pos=arriba (por defecto) | abajo | arriba-izq | arriba-der | abajo-izq | abajo-der  → dónde va la tarjeta
      ?prueba=20  → hace de cuenta que faltan 20 segundos (para probar en OBS sin esperar a las 12) */
   html{overflow:hidden;background:transparent}
-  body{margin:0;width:1920px;height:1080px;transform-origin:0 0;font-family:Inter,system-ui,sans-serif;color:#fff;background:transparent}
+  body{margin:0;width:1920px;height:1080px;transform-origin:0 0;font-family:var(--pal-f-texto, Inter),system-ui,sans-serif;color: var(--pal-texto, #fff);background:transparent}
   #fuegos{position:absolute;inset:0;pointer-events:none}
   /* tarjeta chica con la cuenta */
   #tarjeta{position:absolute;display:flex;align-items:center;gap:22px;padding:16px 30px 16px 22px;border-radius:20px;
-    background:linear-gradient(135deg,rgba(27,20,17,.94),rgba(58,20,10,.9));border:2px solid #d9ad3a;
+    background:linear-gradient(135deg,rgba(27,20,17,.94),rgba(58,20,10,.9));border:2px solid var(--pal-principal, #d9ad3a);
     box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 10px 40px rgba(0,0,0,.55),0 0 26px rgba(255,200,60,.28);transition:opacity .6s,transform .6s}
   #tarjeta.oculta{opacity:0;transform:scale(.9)}
-  #tarjeta .ano{font:400 76px/0.9 'Bebas Neue',sans-serif;letter-spacing:2px;background:linear-gradient(180deg,#fff6c8,#ffd23f 45%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,210,63,.45))}
-  #tarjeta .txt small{display:block;font-weight:800;font-size:15px;letter-spacing:3px;color:#e9d9a6;text-transform:uppercase}
-  #tarjeta .cuenta{font:400 64px/1 'Bebas Neue',sans-serif;letter-spacing:3px;font-variant-numeric:tabular-nums;margin-top:2px}
-  #tarjeta .cuenta .dias{color:#ffd23f;margin-right:14px}
-  #tarjeta.ultimo .cuenta{color:#ffd23f;animation:late 1s ease-in-out infinite}
-  @keyframes late{50%{text-shadow:0 0 24px rgba(255,210,63,.9)}}
+  #tarjeta .ano{font:400 calc(76px * var(--pal-escala, 1))/0.9 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:2px;background:linear-gradient(180deg,#fff6c8,var(--pal-principal, #ffd23f) 45%,var(--pal-oscuro, #b8860b));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px color-mix(in srgb, var(--pal-principal, #ffd23f) 45%, transparent))}
+  #tarjeta .txt small{display:block;font-weight:800;font-size:calc(15px * var(--pal-escala, 1));letter-spacing:3px;color:var(--pal-plata, #e9d9a6);text-transform:uppercase}
+  #tarjeta .cuenta{font:400 calc(64px * var(--pal-escala, 1))/1 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:3px;font-variant-numeric:tabular-nums;margin-top:2px}
+  #tarjeta .cuenta .dias{color:var(--pal-principal, #ffd23f);margin-right:14px}
+  #tarjeta.ultimo .cuenta{color:var(--pal-principal, #ffd23f);animation:late 1s ease-in-out infinite}
+  @keyframes late{50%{text-shadow:0 0 24px color-mix(in srgb, var(--pal-principal, #ffd23f) 90%, transparent)}}
   .arriba{top:40px;left:50%;margin-left:var(--mitad)} .abajo{bottom:40px;left:50%;margin-left:var(--mitad)}
   .arriba-izq{top:40px;left:40px} .arriba-der{top:40px;right:40px} .abajo-izq{bottom:40px;left:40px} .abajo-der{bottom:40px;right:40px}
   /* los últimos 10 segundos, enormes en el centro */
   #grande{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-  #grande b{font:400 520px/1 'Bebas Neue',sans-serif;background:linear-gradient(180deg,#ffffff,#ffe27a 40%,#d99a0b);-webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 40px rgba(255,210,63,.65)) drop-shadow(0 12px 30px rgba(0,0,0,.6))}
+  #grande b{font:400 calc(520px * var(--pal-escala, 1))/1 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;background:linear-gradient(180deg,#ffffff,var(--pal-claro, #ffe27a) 40%,var(--pal-oscuro, #d99a0b));-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 40px color-mix(in srgb, var(--pal-principal, #ffd23f) 65%, transparent)) drop-shadow(0 12px 30px rgba(0,0,0,.6))}
   #grande b.late{animation:golpe 1s ease-out both}
   @keyframes golpe{0%{transform:scale(1.6);opacity:0}15%{opacity:1}30%{transform:scale(1)}85%{opacity:1}100%{transform:scale(.85);opacity:0}}
   /* ¡FELIZ 2027! */
   #feliz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 1s}
   #feliz.on{opacity:1}
-  #feliz h1{margin:0;font:400 250px/0.9 'Bebas Neue',sans-serif;letter-spacing:6px;text-align:center;background:linear-gradient(180deg,#fff,#ffe27a 45%,#d99a0b);-webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 40px rgba(255,210,63,.7)) drop-shadow(0 14px 34px rgba(0,0,0,.65));animation:latido 1.6s ease-in-out infinite}
-  #feliz p{margin:18px 0 0;font-weight:800;font-size:44px;letter-spacing:6px;color:#fff3c4;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+  #feliz h1{margin:0;font:400 calc(250px * var(--pal-escala, 1))/0.9 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:6px;text-align:center;background:linear-gradient(180deg,#fff,var(--pal-claro, #ffe27a) 45%,var(--pal-oscuro, #d99a0b));-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 40px color-mix(in srgb, var(--pal-principal, #ffd23f) 70%, transparent)) drop-shadow(0 14px 34px rgba(0,0,0,.65));animation:latido 1.6s ease-in-out infinite}
+  #feliz p{margin:18px 0 0;font-weight:800;font-size:calc(44px * var(--pal-escala, 1));letter-spacing:6px;color:var(--pal-plata, #fff3c4);text-shadow:0 4px 18px rgba(0,0,0,.7)}
   @keyframes latido{50%{transform:scale(1.04)}}
 </style>
 </head>

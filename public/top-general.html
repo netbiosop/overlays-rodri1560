@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="marca.css">
 <style>
   #wrap{width:306px;padding:4px 6px;transform-origin:top left;position:relative}
-  .m-titulo{font-size:27px}
-  .m-cab .m-corona{font-size:22px;animation:m-rebote 2.2s ease-in-out infinite}
+  .m-titulo{font-size:calc(27px * var(--pal-escala, 1))}
+  .m-cab .m-corona{font-size:calc(22px * var(--pal-escala, 1));animation:m-rebote 2.2s ease-in-out infinite}
   .sub{display:flex;align-items:center;gap:8px;margin-top:3px}
   .sub .m-linea{flex:1;margin:0}
   .entra .m-cab{animation:m-bajar .6s .1s both}
@@ -20,13 +20,13 @@
   .slot.flip{animation:flip .9s cubic-bezier(.2,.9,.3,1.15) both}
   .slot .m-chapa{animation:m-flotar 2.6s ease-in-out infinite}
   .slot:nth-child(2) .m-chapa{animation-delay:.4s} .slot:nth-child(3) .m-chapa{animation-delay:.8s}
-  .cat{margin-top:5px;font-size:14px;letter-spacing:.6px}
-  .nombre{font-weight:800;font-size:22px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:var(--contorno-duro);line-height:1.1;margin-top:1px;padding:0 2px}
-  .m-monto{margin-top:5px;font-size:16px}
+  .cat{margin-top:5px;font-size:calc(14px * var(--pal-escala, 1));letter-spacing:.6px}
+  .nombre{font-weight:800;font-size:calc(22px * var(--pal-escala, 1));max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:var(--contorno-duro);line-height:1.1;margin-top:1px;padding:0 2px}
+  .m-monto{margin-top:5px;font-size:calc(16px * var(--pal-escala, 1))}
   .m-monto.pop{animation:m-pop .6s ease}
   .vacio .nombre{opacity:.4} .vacio .m-monto{visibility:hidden}
   .badge{position:absolute;top:-8px;left:50%;z-index:3;transform:translateX(-50%) scale(0);white-space:nowrap;
-         font-weight:800;font-size:12px;letter-spacing:1px;color:#fff;background:var(--rojo);padding:1px 7px;box-shadow:0 0 12px var(--rojo)}
+         font-weight:800;font-size:calc(12px * var(--pal-escala, 1));letter-spacing:1px;color: var(--pal-texto, #fff);background:var(--rojo);padding:1px 7px;box-shadow:0 0 12px var(--rojo)}
   .nuevo .badge{animation:badge 4.5s ease both}
   .nuevo .nombre{animation:destello 1s ease 3}
   .confeti{position:absolute;top:40%;left:50%;width:6px;height:9px;pointer-events:none;z-index:2}
@@ -75,7 +75,10 @@ function confeti(slot){
   }
 }
 // Achica el nombre solo si no entra en su columna (así se ve completo y lo más grande posible)
-function encajar(el, max, min){
+function encajar(el, max, min){ // con el tamaño de letra de la 🎨 Paleta
+  if(!el) return;
+  const e = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pal-escala')) || 1;
+  max = Math.round(max*e); min = Math.round(min*e);
   let t = max; el.style.fontSize = t+'px';
   while(t>min && el.scrollWidth > el.clientWidth + 1){ t -= 1; el.style.fontSize = t+'px'; }
 }
@@ -133,6 +136,7 @@ async function cargar(){
 cargar(); setInterval(cargar, 10000); // respaldo: los cambios llegan al instante por /events
 try { new EventoVivo('/events?overlay=1').onmessage = (ev) => { try { if (JSON.parse(ev.data).type === 'podio') cargar(); } catch (e) {} }; } catch (e) {}
 document.fonts.ready.then(encajarTodos);
+addEventListener('paleta', encajarTodos);
 Iconos.auto(colsEl);
 const repetir = parseFloat(params.get('repetir'));
 if(repetir>=10) setInterval(entrada, repetir*1000);

@@ -5,21 +5,21 @@
 <title>Ruleta del sorteo · overlay</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@600;800&display=swap">
 <style>
-  html,body{margin:0;background:transparent;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+  html,body{margin:0;background:transparent;overflow:hidden;font-family:var(--pal-f-texto, Inter),system-ui,sans-serif}
   #wrap{position:relative;width:800px;height:800px;opacity:0;transform:scale(.9);transition:opacity .5s,transform .5s}
   #wrap.on{opacity:1;transform:none}
   #c{position:absolute;left:90px;top:150px;width:620px;height:620px}
-  .cab{position:absolute;top:0;left:0;right:0;text-align:center;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.7)}
-  .cab .t{font:400 54px/1 'Bebas Neue',sans-serif;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 20px}
-  .cab .s{display:inline-block;font-weight:800;font-size:20px;margin-top:8px;color:#f3e6cc;background:rgba(23,17,15,.85);border-radius:999px;padding:5px 16px}
+  .cab{position:absolute;top:0;left:0;right:0;text-align:center;color:var(--pal-texto, #fff);text-shadow:0 3px 10px rgba(0,0,0,.7)}
+  .cab .t{font:400 calc(54px * var(--pal-escala, 1))/1 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 20px}
+  .cab .s{display:inline-block;font-weight:800;font-size:calc(20px * var(--pal-escala, 1));margin-top:8px;color:var(--pal-plata, #f3e6cc);background:rgba(23,17,15,.85);border-radius:999px;padding:5px 16px}
   .cab .s:empty{display:none}
-  .flecha{position:absolute;left:50%;top:132px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid #fff;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));z-index:3}
+  .flecha{position:absolute;left:50%;top:132px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid var(--pal-texto, #fff);filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));z-index:3}
   .ganador{position:absolute;left:50%;top:460px;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:.5s cubic-bezier(.2,1.6,.4,1);z-index:4;
-    background:linear-gradient(135deg,#ff4d55,#a60f15);color:#fff;border:3px solid #f3e6cc;border-radius:22px;padding:18px 34px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);min-width:340px}
+    background:linear-gradient(135deg,var(--pal-claro, #ff4d55),var(--pal-oscuro, #a60f15));color:var(--pal-texto, #fff);border:3px solid var(--pal-plata, #f3e6cc);border-radius:22px;padding:18px 34px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);min-width:340px}
   .ganador.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  .ganador small{display:block;font-weight:800;font-size:18px;letter-spacing:1px}
-  .ganador b{display:block;font:400 64px/1.05 'Bebas Neue',sans-serif;letter-spacing:1px;word-break:break-word}
-  .ganador i{display:block;font-style:normal;font-weight:800;font-size:16px;margin-top:2px}
+  .ganador small{display:block;font-weight:800;font-size:calc(18px * var(--pal-escala, 1));letter-spacing:1px}
+  .ganador b{display:block;font:400 calc(64px * var(--pal-escala, 1))/1.05 var(--pal-f-titulo, 'Bebas Neue'),sans-serif;letter-spacing:1px;word-break:break-word}
+  .ganador i{display:block;font-style:normal;font-weight:800;font-size:calc(16px * var(--pal-escala, 1));margin-top:2px}
   #confeti{position:absolute;inset:0;width:800px;height:800px;pointer-events:none;z-index:5}
 </style>
 </head>

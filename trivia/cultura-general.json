@@ -1,0 +1,3441 @@
+{
+ "banco": "cultura-general",
+ "verificado": "2026-12-28",
+ "preguntas": [
+  {
+   "id": "C001",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la capital de Japón?",
+   "respuesta": "Tokio",
+   "tambien_vale": [
+    "tokyo"
+   ],
+   "incorrectas": [
+    "Kioto",
+    "Osaka",
+    "Seúl"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C002",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la capital de Australia?",
+   "respuesta": "Canberra",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sídney",
+    "Melbourne",
+    "Perth"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C003",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la capital de Canadá?",
+   "respuesta": "Ottawa",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Toronto",
+    "Montreal",
+    "Vancouver"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C004",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la capital de Turquía?",
+   "respuesta": "Ankara",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Estambul",
+    "Esmirna",
+    "Antalya"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C005",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la capital de Brasil?",
+   "respuesta": "Brasilia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Río de Janeiro",
+    "São Paulo",
+    "Salvador"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C006",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la capital de Perú?",
+   "respuesta": "Lima",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Cusco",
+    "Arequipa",
+    "Trujillo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C007",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la capital de Bolivia donde está el gobierno?",
+   "respuesta": "La Paz",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sucre",
+    "Santa Cruz",
+    "Cochabamba"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C008",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la capital de Colombia?",
+   "respuesta": "Bogotá",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Medellín",
+    "Cali",
+    "Cartagena"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C009",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la capital de Chile?",
+   "respuesta": "Santiago",
+   "tambien_vale": [
+    "santiago de chile"
+   ],
+   "incorrectas": [
+    "Valparaíso",
+    "Concepción",
+    "Antofagasta"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C010",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la capital de Nueva Zelanda?",
+   "respuesta": "Wellington",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Auckland",
+    "Christchurch",
+    "Queenstown"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C011",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la capital de Egipto?",
+   "respuesta": "El Cairo",
+   "tambien_vale": [
+    "cairo"
+   ],
+   "incorrectas": [
+    "Alejandría",
+    "Luxor",
+    "Giza"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C012",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la capital de Marruecos?",
+   "respuesta": "Rabat",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Casablanca",
+    "Marrakech",
+    "Fez"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C013",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la capital de Italia?",
+   "respuesta": "Roma",
+   "tambien_vale": [
+    "rome"
+   ],
+   "incorrectas": [
+    "Milán",
+    "Venecia",
+    "Florencia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C014",
+   "categoria": "Geografía",
+   "dificultad": 3,
+   "pregunta": "¿Cuál es la capital de Kazajistán?",
+   "respuesta": "Astaná",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Almaty",
+    "Taskent",
+    "Biskek"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C015",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el océano más grande del mundo?",
+   "respuesta": "Pacífico",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Atlántico",
+    "Índico",
+    "Ártico"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C016",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el continente más grande?",
+   "respuesta": "Asia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "África",
+    "América",
+    "Europa"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C017",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el país más grande del mundo por superficie?",
+   "respuesta": "Rusia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Canadá",
+    "China",
+    "Estados Unidos"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C018",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la montaña más alta del mundo?",
+   "respuesta": "Everest",
+   "tambien_vale": [],
+   "incorrectas": [
+    "K2",
+    "Aconcagua",
+    "Kilimanjaro"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C019",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la montaña más alta de América?",
+   "respuesta": "Aconcagua",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Chimborazo",
+    "Denali",
+    "Huascarán"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C020",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿En qué país está la Torre Eiffel?",
+   "respuesta": "Francia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Bélgica",
+    "Italia",
+    "Suiza"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C021",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿En qué país está Machu Picchu?",
+   "respuesta": "Perú",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Bolivia",
+    "Ecuador",
+    "México"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C022",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿En qué país están las pirámides de Giza?",
+   "respuesta": "Egipto",
+   "tambien_vale": [],
+   "incorrectas": [
+    "México",
+    "Sudán",
+    "Irak"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C023",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿En qué país está Chichén Itzá?",
+   "respuesta": "México",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Guatemala",
+    "Honduras",
+    "Perú"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C024",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el desierto cálido más grande del mundo?",
+   "respuesta": "Sahara",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Atacama",
+    "Gobi",
+    "Kalahari"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C025",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el desierto no polar más seco del mundo, en Chile?",
+   "respuesta": "Atacama",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sahara",
+    "Sonora",
+    "Namib"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C026",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Qué río pasa por Londres?",
+   "respuesta": "Támesis",
+   "tambien_vale": [
+    "thames"
+   ],
+   "incorrectas": [
+    "Sena",
+    "Danubio",
+    "Rin"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C027",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Qué río pasa por París?",
+   "respuesta": "Sena",
+   "tambien_vale": [
+    "seine"
+   ],
+   "incorrectas": [
+    "Loira",
+    "Támesis",
+    "Ródano"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C028",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos países forman Sudamérica?",
+   "respuesta": "12",
+   "tambien_vale": [
+    "doce"
+   ],
+   "incorrectas": [
+    "10",
+    "13",
+    "15"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C029",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el país más poblado de América Latina?",
+   "respuesta": "Brasil",
+   "tambien_vale": [
+    "brazil"
+   ],
+   "incorrectas": [
+    "México",
+    "Argentina",
+    "Colombia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C030",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Qué país tiene el canal que une el océano Atlántico con el Pacífico?",
+   "respuesta": "Panamá",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Costa Rica",
+    "Nicaragua",
+    "Colombia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C031",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Qué país tiene forma de bota?",
+   "respuesta": "Italia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Grecia",
+    "Chile",
+    "Portugal"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C032",
+   "categoria": "Geografía",
+   "dificultad": 3,
+   "pregunta": "¿Cuál es el lago navegable más alto del mundo, entre Perú y Bolivia?",
+   "respuesta": "Titicaca",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Poopó",
+    "Nicaragua",
+    "Maracaibo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C033",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el país más pequeño del mundo?",
+   "respuesta": "Vaticano",
+   "tambien_vale": [
+    "ciudad del vaticano"
+   ],
+   "incorrectas": [
+    "Mónaco",
+    "San Marino",
+    "Liechtenstein"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C034",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Qué isla es la más grande del mundo?",
+   "respuesta": "Groenlandia",
+   "tambien_vale": [
+    "greenland"
+   ],
+   "incorrectas": [
+    "Madagascar",
+    "Borneo",
+    "Nueva Guinea"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C035",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿Qué idioma se habla en Brasil?",
+   "respuesta": "Portugués",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Español",
+    "Brasileño",
+    "Inglés"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C036",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Qué país tiene más husos horarios?",
+   "respuesta": "Francia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Rusia",
+    "Estados Unidos",
+    "China"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C037",
+   "categoria": "Geografía",
+   "dificultad": 1,
+   "pregunta": "¿En qué continente está Kenia?",
+   "respuesta": "África",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Asia",
+    "Oceanía",
+    "Europa"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C038",
+   "categoria": "Geografía",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es la capital de Argentina?",
+   "respuesta": "Buenos Aires",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Córdoba",
+    "Rosario",
+    "Mendoza"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C039",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿En qué año llegó Cristóbal Colón a América?",
+   "respuesta": "1492",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1453",
+    "1500",
+    "1519"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C040",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿En qué año terminó la Segunda Guerra Mundial?",
+   "respuesta": "1945",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1918",
+    "1939",
+    "1950"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C041",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿En qué año empezó la Primera Guerra Mundial?",
+   "respuesta": "1914",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1905",
+    "1918",
+    "1939"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C042",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿En qué año llegó el ser humano a la Luna?",
+   "respuesta": "1969",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1961",
+    "1972",
+    "1975"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C043",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿Quién fue el primer ser humano en pisar la Luna?",
+   "respuesta": "Neil Armstrong",
+   "tambien_vale": [
+    "armstrong"
+   ],
+   "incorrectas": [
+    "Buzz Aldrin",
+    "Yuri Gagarin",
+    "Michael Collins"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C044",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Quién fue el primer ser humano en viajar al espacio?",
+   "respuesta": "Yuri Gagarin",
+   "tambien_vale": [
+    "gagarin"
+   ],
+   "incorrectas": [
+    "Neil Armstrong",
+    "Laika",
+    "John Glenn"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C045",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿En qué año cayó el Muro de Berlín?",
+   "respuesta": "1989",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1979",
+    "1991",
+    "1961"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C046",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿En qué año comenzó la Revolución francesa?",
+   "respuesta": "1789",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1776",
+    "1810",
+    "1848"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C047",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿En qué año se independizó Estados Unidos?",
+   "respuesta": "1776",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1789",
+    "1812",
+    "1492"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C048",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Qué barco se hundió en 1912 tras chocar con un iceberg?",
+   "respuesta": "Titanic",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Lusitania",
+    "Britannic",
+    "Queen Mary"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C049",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llamaba el emperador azteca cuando llegó Hernán Cortés?",
+   "respuesta": "Moctezuma",
+   "tambien_vale": [
+    "motecuhzoma",
+    "moctezuma ii"
+   ],
+   "incorrectas": [
+    "Cuauhtémoc",
+    "Atahualpa",
+    "Pachacútec"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C050",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Qué emperador inca fue capturado por Francisco Pizarro?",
+   "respuesta": "Atahualpa",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Huáscar",
+    "Pachacútec",
+    "Manco Cápac"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C051",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Qué civilización construyó Machu Picchu?",
+   "respuesta": "Inca",
+   "tambien_vale": [
+    "incas"
+   ],
+   "incorrectas": [
+    "Maya",
+    "Azteca",
+    "Olmeca"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C052",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿Quién es conocido como \"El Libertador\" de varios países sudamericanos?",
+   "respuesta": "Simón Bolívar",
+   "tambien_vale": [
+    "bolivar"
+   ],
+   "incorrectas": [
+    "José de San Martín",
+    "Bernardo O'Higgins",
+    "Antonio José de Sucre"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C053",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Qué general cruzó los Andes para liberar Chile y Perú?",
+   "respuesta": "José de San Martín",
+   "tambien_vale": [
+    "san martin"
+   ],
+   "incorrectas": [
+    "Simón Bolívar",
+    "Manuel Belgrano",
+    "Antonio José de Sucre"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C054",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Qué ciudad fue destruida por el volcán Vesubio en el año 79?",
+   "respuesta": "Pompeya",
+   "tambien_vale": [
+    "pompeii"
+   ],
+   "incorrectas": [
+    "Roma",
+    "Atenas",
+    "Cartago"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C055",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Quién fue el primer emperador de Roma?",
+   "respuesta": "Augusto",
+   "tambien_vale": [
+    "octavio",
+    "octavio augusto",
+    "césar augusto"
+   ],
+   "incorrectas": [
+    "Julio César",
+    "Nerón",
+    "Calígula"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C056",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿Qué líder indio encabezó la independencia de la India con la no violencia?",
+   "respuesta": "Gandhi",
+   "tambien_vale": [
+    "mahatma gandhi"
+   ],
+   "incorrectas": [
+    "Nehru",
+    "Mandela",
+    "Buda"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C057",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Quién fue el primer presidente negro de Sudáfrica?",
+   "respuesta": "Nelson Mandela",
+   "tambien_vale": [
+    "mandela"
+   ],
+   "incorrectas": [
+    "Desmond Tutu",
+    "Kofi Annan",
+    "Jacob Zuma"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C058",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿En qué año se disolvió la Unión Soviética?",
+   "respuesta": "1991",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1985",
+    "1989",
+    "1993"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C059",
+   "categoria": "Historia",
+   "dificultad": 3,
+   "pregunta": "¿Qué imperio tenía su capital en Constantinopla hasta 1453?",
+   "respuesta": "Bizantino",
+   "tambien_vale": [
+    "romano de oriente",
+    "imperio romano de oriente"
+   ],
+   "incorrectas": [
+    "Otomano",
+    "Persa",
+    "Carolingio"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C060",
+   "categoria": "Historia",
+   "dificultad": 3,
+   "pregunta": "¿Qué reina financió el primer viaje de Colón?",
+   "respuesta": "Isabel la Católica",
+   "tambien_vale": [
+    "isabel i",
+    "isabel de castilla"
+   ],
+   "incorrectas": [
+    "Juana la Loca",
+    "Isabel II",
+    "María Tudor"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C061",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Quién pintó la Capilla Sixtina?",
+   "respuesta": "Miguel Ángel",
+   "tambien_vale": [
+    "michelangelo"
+   ],
+   "incorrectas": [
+    "Leonardo da Vinci",
+    "Rafael",
+    "Botticelli"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C062",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿Qué científico propuso la teoría de la evolución por selección natural?",
+   "respuesta": "Charles Darwin",
+   "tambien_vale": [
+    "darwin"
+   ],
+   "incorrectas": [
+    "Gregor Mendel",
+    "Isaac Newton",
+    "Louis Pasteur"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C063",
+   "categoria": "Historia",
+   "dificultad": 1,
+   "pregunta": "¿Qué país regaló la Estatua de la Libertad a Estados Unidos?",
+   "respuesta": "Francia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Inglaterra",
+    "España",
+    "Italia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C064",
+   "categoria": "Historia",
+   "dificultad": 3,
+   "pregunta": "¿En qué año se fundó la ONU?",
+   "respuesta": "1945",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1919",
+    "1948",
+    "1950"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C065",
+   "categoria": "Historia",
+   "dificultad": 2,
+   "pregunta": "¿En qué país está la Gran Muralla?",
+   "respuesta": "China",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Japón",
+    "Mongolia",
+    "Corea"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C066",
+   "categoria": "Historia",
+   "dificultad": 3,
+   "pregunta": "¿Qué faraón tiene la tumba más famosa, descubierta casi intacta en 1922?",
+   "respuesta": "Tutankamón",
+   "tambien_vale": [
+    "tutankhamon",
+    "tutankamun"
+   ],
+   "incorrectas": [
+    "Ramsés II",
+    "Keops",
+    "Cleopatra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C067",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el planeta más grande del sistema solar?",
+   "respuesta": "Júpiter",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Saturno",
+    "Neptuno",
+    "Tierra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C068",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el planeta más cercano al Sol?",
+   "respuesta": "Mercurio",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Venus",
+    "Marte",
+    "Tierra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C069",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Qué planeta es conocido como el planeta rojo?",
+   "respuesta": "Marte",
+   "tambien_vale": [
+    "mars"
+   ],
+   "incorrectas": [
+    "Júpiter",
+    "Venus",
+    "Mercurio"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C070",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el planeta más caliente del sistema solar?",
+   "respuesta": "Venus",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Mercurio",
+    "Marte",
+    "Júpiter"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C071",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos planetas tiene el sistema solar?",
+   "respuesta": "8",
+   "tambien_vale": [
+    "ocho"
+   ],
+   "incorrectas": [
+    "7",
+    "9",
+    "10"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C072",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Qué planeta tiene los anillos más famosos?",
+   "respuesta": "Saturno",
+   "tambien_vale": [
+    "saturn"
+   ],
+   "incorrectas": [
+    "Júpiter",
+    "Urano",
+    "Neptuno"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C073",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el símbolo químico del oro?",
+   "respuesta": "Au",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ag",
+    "Or",
+    "Go"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C074",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el símbolo químico de la plata?",
+   "respuesta": "Ag",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Au",
+    "Pt",
+    "Pl"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C075",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el símbolo químico del hierro?",
+   "respuesta": "Fe",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Hi",
+    "Ir",
+    "F"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C076",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Qué gas necesitan las plantas para hacer la fotosíntesis?",
+   "respuesta": "Dióxido de carbono",
+   "tambien_vale": [
+    "co2",
+    "anhídrido carbónico"
+   ],
+   "incorrectas": [
+    "Oxígeno",
+    "Nitrógeno",
+    "Helio"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C077",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Qué gas respiramos para vivir?",
+   "respuesta": "Oxígeno",
+   "tambien_vale": [
+    "o2"
+   ],
+   "incorrectas": [
+    "Nitrógeno",
+    "Hidrógeno",
+    "Dióxido de carbono"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C078",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la fórmula química del agua?",
+   "respuesta": "H2O",
+   "tambien_vale": [],
+   "incorrectas": [
+    "CO2",
+    "O2",
+    "H2O2"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C079",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿A cuántos grados Celsius hierve el agua a nivel del mar?",
+   "respuesta": "100",
+   "tambien_vale": [
+    "cien"
+   ],
+   "incorrectas": [
+    "90",
+    "80",
+    "120"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C080",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos huesos tiene el cuerpo humano adulto?",
+   "respuesta": "206",
+   "tambien_vale": [],
+   "incorrectas": [
+    "186",
+    "212",
+    "300"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C081",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el órgano más grande del cuerpo humano?",
+   "respuesta": "Piel",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Hígado",
+    "Intestino",
+    "Cerebro"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C082",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el órgano interno más grande del cuerpo humano?",
+   "respuesta": "Hígado",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Corazón",
+    "Pulmón",
+    "Estómago"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C083",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cuántas cámaras tiene el corazón humano?",
+   "respuesta": "4",
+   "tambien_vale": [
+    "cuatro"
+   ],
+   "incorrectas": [
+    "2",
+    "3",
+    "6"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C084",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Qué tipo de sangre es el donante universal?",
+   "respuesta": "O negativo",
+   "tambien_vale": [
+    "0 negativo"
+   ],
+   "incorrectas": [
+    "AB positivo",
+    "A positivo",
+    "B negativo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C085",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Qué científico formuló la teoría de la relatividad?",
+   "respuesta": "Albert Einstein",
+   "tambien_vale": [
+    "einstein"
+   ],
+   "incorrectas": [
+    "Isaac Newton",
+    "Stephen Hawking",
+    "Nikola Tesla"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C086",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Qué científico describió la ley de la gravedad tras ver caer una manzana, según la historia?",
+   "respuesta": "Isaac Newton",
+   "tambien_vale": [
+    "newton"
+   ],
+   "incorrectas": [
+    "Galileo Galilei",
+    "Albert Einstein",
+    "Copérnico"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C087",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Quién descubrió la penicilina?",
+   "respuesta": "Alexander Fleming",
+   "tambien_vale": [
+    "fleming"
+   ],
+   "incorrectas": [
+    "Louis Pasteur",
+    "Marie Curie",
+    "Robert Koch"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C088",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Qué científica ganó dos premios Nobel en distintas ciencias?",
+   "respuesta": "Marie Curie",
+   "tambien_vale": [
+    "curie",
+    "madame curie"
+   ],
+   "incorrectas": [
+    "Rosalind Franklin",
+    "Ada Lovelace",
+    "Lise Meitner"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C089",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el elemento más abundante del universo?",
+   "respuesta": "Hidrógeno",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Helio",
+    "Oxígeno",
+    "Carbono"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C090",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el metal que es líquido a temperatura ambiente?",
+   "respuesta": "Mercurio",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Plomo",
+    "Estaño",
+    "Aluminio"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C091",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el material natural más duro?",
+   "respuesta": "Diamante",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Hierro",
+    "Cuarzo",
+    "Granito"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C092",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿A qué velocidad aproximada viaja la luz, en km por segundo?",
+   "respuesta": "300000",
+   "tambien_vale": [
+    "300.000",
+    "trescientos mil",
+    "300 mil"
+   ],
+   "incorrectas": [
+    "30000",
+    "150000",
+    "1000000"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C093",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama la estrella más cercana a la Tierra?",
+   "respuesta": "Sol",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Alfa Centauri",
+    "Sirio",
+    "Polaris"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C094",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama nuestra galaxia?",
+   "respuesta": "Vía Láctea",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Andrómeda",
+    "Orión",
+    "Sombrero"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C095",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos cromosomas tiene normalmente una célula humana?",
+   "respuesta": "46",
+   "tambien_vale": [
+    "cuarenta y seis"
+   ],
+   "incorrectas": [
+    "23",
+    "44",
+    "48"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C096",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Qué molécula guarda la información genética?",
+   "respuesta": "ADN",
+   "tambien_vale": [
+    "dna",
+    "ácido desoxirribonucleico"
+   ],
+   "incorrectas": [
+    "ARN",
+    "ATP",
+    "Proteína"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C097",
+   "categoria": "Ciencia",
+   "dificultad": 1,
+   "pregunta": "¿Qué parte de la planta hace la fotosíntesis principalmente?",
+   "respuesta": "Hojas",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Raíces",
+    "Tallo",
+    "Flores"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C098",
+   "categoria": "Ciencia",
+   "dificultad": 3,
+   "pregunta": "¿Cuál es el número atómico del carbono?",
+   "respuesta": "6",
+   "tambien_vale": [
+    "seis"
+   ],
+   "incorrectas": [
+    "8",
+    "12",
+    "14"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C099",
+   "categoria": "Ciencia",
+   "dificultad": 2,
+   "pregunta": "¿Qué unidad mide la corriente eléctrica?",
+   "respuesta": "Amperio",
+   "tambien_vale": [
+    "ampere",
+    "amperios"
+   ],
+   "incorrectas": [
+    "Voltio",
+    "Vatio",
+    "Ohmio"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C100",
+   "categoria": "Ciencia",
+   "dificultad": 3,
+   "pregunta": "¿Cuál es el planeta con más lunas conocidas?",
+   "respuesta": "Saturno",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Júpiter",
+    "Urano",
+    "Neptuno"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C101",
+   "categoria": "Arte y literatura",
+   "dificultad": 1,
+   "pregunta": "¿Quién pintó la Mona Lisa?",
+   "respuesta": "Leonardo da Vinci",
+   "tambien_vale": [
+    "da vinci"
+   ],
+   "incorrectas": [
+    "Miguel Ángel",
+    "Rafael",
+    "Van Gogh"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C102",
+   "categoria": "Arte y literatura",
+   "dificultad": 1,
+   "pregunta": "¿Quién escribió \"Don Quijote de la Mancha\"?",
+   "respuesta": "Miguel de Cervantes",
+   "tambien_vale": [
+    "cervantes"
+   ],
+   "incorrectas": [
+    "Lope de Vega",
+    "Quevedo",
+    "Garcilaso"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C103",
+   "categoria": "Arte y literatura",
+   "dificultad": 1,
+   "pregunta": "¿Quién escribió \"Cien años de soledad\"?",
+   "respuesta": "Gabriel García Márquez",
+   "tambien_vale": [
+    "garcía márquez"
+   ],
+   "incorrectas": [
+    "Mario Vargas Llosa",
+    "Julio Cortázar",
+    "Isabel Allende"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C104",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Quién escribió \"Romeo y Julieta\"?",
+   "respuesta": "William Shakespeare",
+   "tambien_vale": [
+    "shakespeare"
+   ],
+   "incorrectas": [
+    "Charles Dickens",
+    "Oscar Wilde",
+    "Lope de Vega"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C105",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Qué pintor holandés se cortó parte de la oreja?",
+   "respuesta": "Vincent van Gogh",
+   "tambien_vale": [
+    "van gogh",
+    "vangogh"
+   ],
+   "incorrectas": [
+    "Rembrandt",
+    "Vermeer",
+    "Monet"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C106",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Quién pintó \"Guernica\"?",
+   "respuesta": "Pablo Picasso",
+   "tambien_vale": [
+    "picasso"
+   ],
+   "incorrectas": [
+    "Salvador Dalí",
+    "Joan Miró",
+    "Goya"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C107",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Qué pintor surrealista es famoso por sus relojes derretidos?",
+   "respuesta": "Salvador Dalí",
+   "tambien_vale": [
+    "dali"
+   ],
+   "incorrectas": [
+    "Picasso",
+    "Magritte",
+    "Frida Kahlo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C108",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Qué pintora mexicana es famosa por sus autorretratos?",
+   "respuesta": "Frida Kahlo",
+   "tambien_vale": [],
+   "incorrectas": [
+    "María Izquierdo",
+    "Leonora Carrington",
+    "Remedios Varo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C109",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Qué poeta chileno ganó el Nobel de Literatura en 1971?",
+   "respuesta": "Pablo Neruda",
+   "tambien_vale": [
+    "neruda"
+   ],
+   "incorrectas": [
+    "Vicente Huidobro",
+    "Nicanor Parra",
+    "Gabriela Mistral"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C110",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Quién fue la primera persona latinoamericana en ganar el Nobel de Literatura?",
+   "respuesta": "Gabriela Mistral",
+   "tambien_vale": [
+    "mistral"
+   ],
+   "incorrectas": [
+    "Pablo Neruda",
+    "Octavio Paz",
+    "Jorge Luis Borges"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C111",
+   "categoria": "Arte y literatura",
+   "dificultad": 1,
+   "pregunta": "¿Quién escribió la saga de \"Harry Potter\"?",
+   "respuesta": "J. K. Rowling",
+   "tambien_vale": [
+    "rowling",
+    "jk rowling"
+   ],
+   "incorrectas": [
+    "Stephen King",
+    "Suzanne Collins",
+    "Tolkien"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C112",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Quién escribió \"El señor de los anillos\"?",
+   "respuesta": "J. R. R. Tolkien",
+   "tambien_vale": [
+    "tolkien",
+    "jrr tolkien"
+   ],
+   "incorrectas": [
+    "C. S. Lewis",
+    "George R. R. Martin",
+    "J. K. Rowling"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C113",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Quién escribió \"El Principito\"?",
+   "respuesta": "Antoine de Saint-Exupéry",
+   "tambien_vale": [
+    "saint-exupéry"
+   ],
+   "incorrectas": [
+    "Julio Verne",
+    "Victor Hugo",
+    "Albert Camus"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C114",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Qué autor escribió \"Veinte mil leguas de viaje submarino\"?",
+   "respuesta": "Julio Verne",
+   "tambien_vale": [
+    "verne",
+    "jules verne"
+   ],
+   "incorrectas": [
+    "H. G. Wells",
+    "Alejandro Dumas",
+    "Edgar Allan Poe"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C115",
+   "categoria": "Arte y literatura",
+   "dificultad": 3,
+   "pregunta": "¿En qué museo de París está la Mona Lisa?",
+   "respuesta": "Louvre",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Orsay",
+    "Prado",
+    "Pompidou"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C116",
+   "categoria": "Arte y literatura",
+   "dificultad": 3,
+   "pregunta": "¿Qué escritor argentino escribió \"El Aleph\"?",
+   "respuesta": "Jorge Luis Borges",
+   "tambien_vale": [
+    "borges"
+   ],
+   "incorrectas": [
+    "Julio Cortázar",
+    "Ernesto Sabato",
+    "Adolfo Bioy Casares"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C117",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Qué detective famoso vivía en Baker Street 221B?",
+   "respuesta": "Sherlock Holmes",
+   "tambien_vale": [
+    "holmes"
+   ],
+   "incorrectas": [
+    "Hércules Poirot",
+    "Miss Marple",
+    "Philip Marlowe"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C118",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el escudero de Don Quijote?",
+   "respuesta": "Sancho Panza",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Dulcinea",
+    "Rocinante",
+    "Lazarillo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C119",
+   "categoria": "Arte y literatura",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el caballo de Don Quijote?",
+   "respuesta": "Rocinante",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Babieca",
+    "Bucéfalo",
+    "Pegaso"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C120",
+   "categoria": "Arte y literatura",
+   "dificultad": 3,
+   "pregunta": "¿Qué escultor hizo \"El pensador\"?",
+   "respuesta": "Auguste Rodin",
+   "tambien_vale": [
+    "rodin"
+   ],
+   "incorrectas": [
+    "Miguel Ángel",
+    "Bernini",
+    "Donatello"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C121",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos jugadores tiene un equipo de fútbol en la cancha?",
+   "respuesta": "11",
+   "tambien_vale": [
+    "once"
+   ],
+   "incorrectas": [
+    "9",
+    "10",
+    "12"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C122",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Qué país ganó más Copas del Mundo de fútbol?",
+   "respuesta": "Brasil",
+   "tambien_vale": [
+    "brazil"
+   ],
+   "incorrectas": [
+    "Alemania",
+    "Italia",
+    "Argentina"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C123",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Cuántas Copas del Mundo ha ganado Brasil?",
+   "respuesta": "5",
+   "tambien_vale": [
+    "cinco"
+   ],
+   "incorrectas": [
+    "3",
+    "4",
+    "6"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C124",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Qué país ganó el Mundial de fútbol 2022?",
+   "respuesta": "Argentina",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Francia",
+    "Croacia",
+    "Marruecos"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C125",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Qué país ganó el Mundial de fútbol 2026?",
+   "respuesta": "España",
+   "tambien_vale": [
+    "spain"
+   ],
+   "incorrectas": [
+    "Argentina",
+    "Francia",
+    "Brasil"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C126",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿A qué selección le ganó España la final del Mundial 2026?",
+   "respuesta": "Argentina",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Francia",
+    "Brasil",
+    "Inglaterra"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C127",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Cuántas selecciones jugaron el Mundial 2026, el primero con ese formato?",
+   "respuesta": "48",
+   "tambien_vale": [
+    "cuarenta y ocho"
+   ],
+   "incorrectas": [
+    "32",
+    "40",
+    "64"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C128",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿En qué país se jugó el Mundial de fútbol 2022?",
+   "respuesta": "Catar",
+   "tambien_vale": [
+    "qatar"
+   ],
+   "incorrectas": [
+    "Rusia",
+    "Arabia Saudita",
+    "Emiratos Árabes"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C129",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Qué país ganó el primer Mundial de fútbol, en 1930?",
+   "respuesta": "Uruguay",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Argentina",
+    "Brasil",
+    "Italia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C130",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Cada cuántos años se juegan los Juegos Olímpicos de verano?",
+   "respuesta": "4",
+   "tambien_vale": [
+    "cuatro"
+   ],
+   "incorrectas": [
+    "2",
+    "3",
+    "5"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C131",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos anillos tiene el símbolo olímpico?",
+   "respuesta": "5",
+   "tambien_vale": [
+    "cinco"
+   ],
+   "incorrectas": [
+    "4",
+    "6",
+    "7"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C132",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Qué velocista jamaicano corrió los 100 metros en 9,58 segundos en 2009?",
+   "respuesta": "Usain Bolt",
+   "tambien_vale": [
+    "bolt"
+   ],
+   "incorrectas": [
+    "Carl Lewis",
+    "Yohan Blake",
+    "Asafa Powell"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C133",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos puntos vale un tiro de tres en el básquetbol?",
+   "respuesta": "3",
+   "tambien_vale": [
+    "tres"
+   ],
+   "incorrectas": [
+    "1",
+    "2",
+    "4"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C134",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos jugadores por equipo hay en la cancha en básquetbol?",
+   "respuesta": "5",
+   "tambien_vale": [
+    "cinco"
+   ],
+   "incorrectas": [
+    "4",
+    "6",
+    "7"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C135",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿En qué deporte se usa el término \"hole in one\"?",
+   "respuesta": "Golf",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Tenis",
+    "Billar",
+    "Bolos"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C136",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿En qué deporte se gana un \"Grand Slam\" al ganar Wimbledon, Roland Garros y los dos Abiertos?",
+   "respuesta": "Tenis",
+   "tambien_vale": [
+    "tennis"
+   ],
+   "incorrectas": [
+    "Golf",
+    "Béisbol",
+    "Pádel"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C137",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos sets hay que ganar en un partido de tenis masculino de Grand Slam?",
+   "respuesta": "3",
+   "tambien_vale": [
+    "tres"
+   ],
+   "incorrectas": [
+    "2",
+    "4",
+    "5"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C138",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Cuánto mide un maratón, en kilómetros (aproximado)?",
+   "respuesta": "42",
+   "tambien_vale": [
+    "cuarenta y dos"
+   ],
+   "incorrectas": [
+    "21",
+    "30",
+    "50"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C139",
+   "categoria": "Deportes",
+   "dificultad": 3,
+   "pregunta": "¿Qué piloto británico igualó en 2020 los 7 títulos de Fórmula 1 de Michael Schumacher?",
+   "respuesta": "Lewis Hamilton",
+   "tambien_vale": [
+    "hamilton"
+   ],
+   "incorrectas": [
+    "Max Verstappen",
+    "Ayrton Senna",
+    "Sebastian Vettel"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C140",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Qué piloto brasileño de F1 murió en Imola en 1994?",
+   "respuesta": "Ayrton Senna",
+   "tambien_vale": [
+    "senna"
+   ],
+   "incorrectas": [
+    "Nelson Piquet",
+    "Rubens Barrichello",
+    "Emerson Fittipaldi"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C141",
+   "categoria": "Deportes",
+   "dificultad": 1,
+   "pregunta": "¿Qué futbolista argentino es apodado \"La Pulga\"?",
+   "respuesta": "Lionel Messi",
+   "tambien_vale": [
+    "messi",
+    "leo messi"
+   ],
+   "incorrectas": [
+    "Diego Maradona",
+    "Sergio Agüero",
+    "Ángel Di María"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C142",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Qué futbolista hizo el famoso gol con \"la mano de Dios\" en 1986?",
+   "respuesta": "Diego Maradona",
+   "tambien_vale": [
+    "maradona"
+   ],
+   "incorrectas": [
+    "Pelé",
+    "Messi",
+    "Batistuta"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C143",
+   "categoria": "Deportes",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos minutos dura un partido de fútbol sin contar el tiempo añadido?",
+   "respuesta": "90",
+   "tambien_vale": [
+    "noventa"
+   ],
+   "incorrectas": [
+    "60",
+    "80",
+    "100"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C144",
+   "categoria": "Deportes",
+   "dificultad": 3,
+   "pregunta": "¿En qué ciudad se celebraron los primeros Juegos Olímpicos modernos, en 1896?",
+   "respuesta": "Atenas",
+   "tambien_vale": [
+    "athens"
+   ],
+   "incorrectas": [
+    "París",
+    "Londres",
+    "Roma"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C145",
+   "categoria": "Cine y TV",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el mago protagonista de la saga de Hogwarts?",
+   "respuesta": "Harry Potter",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ron Weasley",
+    "Draco Malfoy",
+    "Neville"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C146",
+   "categoria": "Cine y TV",
+   "dificultad": 1,
+   "pregunta": "¿Qué película animada tiene como protagonista a un pez payaso que busca a su hijo?",
+   "respuesta": "Buscando a Nemo",
+   "tambien_vale": [
+    "finding nemo"
+   ],
+   "incorrectas": [
+    "El rey león",
+    "Toy Story",
+    "Luca"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C147",
+   "categoria": "Cine y TV",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el vaquero de \"Toy Story\"?",
+   "respuesta": "Woody",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Buzz",
+    "Jessie",
+    "Andy"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C148",
+   "categoria": "Cine y TV",
+   "dificultad": 1,
+   "pregunta": "¿Cómo se llama el león protagonista de \"El rey león\"?",
+   "respuesta": "Simba",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Mufasa",
+    "Scar",
+    "Nala"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C149",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el padre de Luke Skywalker?",
+   "respuesta": "Darth Vader",
+   "tambien_vale": [
+    "anakin skywalker",
+    "vader"
+   ],
+   "incorrectas": [
+    "Obi-Wan Kenobi",
+    "Han Solo",
+    "Yoda"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C150",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Qué director dirigió \"Titanic\" y \"Avatar\"?",
+   "respuesta": "James Cameron",
+   "tambien_vale": [
+    "cameron"
+   ],
+   "incorrectas": [
+    "Steven Spielberg",
+    "Christopher Nolan",
+    "Ridley Scott"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C151",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Qué director dirigió \"Jurassic Park\"?",
+   "respuesta": "Steven Spielberg",
+   "tambien_vale": [
+    "spielberg"
+   ],
+   "incorrectas": [
+    "James Cameron",
+    "George Lucas",
+    "Peter Jackson"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C152",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el ogro verde de DreamWorks?",
+   "respuesta": "Shrek",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Fiona",
+    "Burro",
+    "Hulk"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C153",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Qué actor interpretó a Jack Sparrow?",
+   "respuesta": "Johnny Depp",
+   "tambien_vale": [
+    "depp"
+   ],
+   "incorrectas": [
+    "Orlando Bloom",
+    "Brad Pitt",
+    "Keanu Reeves"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C154",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Qué superhéroe es Tony Stark?",
+   "respuesta": "Iron Man",
+   "tambien_vale": [
+    "ironman",
+    "hombre de hierro"
+   ],
+   "incorrectas": [
+    "Capitán América",
+    "Thor",
+    "Hulk"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C155",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el nombre real de Spider-Man?",
+   "respuesta": "Peter Parker",
+   "tambien_vale": [
+    "parker"
+   ],
+   "incorrectas": [
+    "Bruce Wayne",
+    "Clark Kent",
+    "Miles Morales"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C156",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Qué apellido tiene la familia amarilla que vive en Springfield?",
+   "respuesta": "Simpson",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Griffin",
+    "Picapiedra",
+    "Smith"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C157",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama la serie de chicos de Hawkins que enfrentan al \"Upside Down\"?",
+   "respuesta": "Stranger Things",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Dark",
+    "The OA",
+    "Lost"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C158",
+   "categoria": "Cine y TV",
+   "dificultad": 3,
+   "pregunta": "¿Cuál fue la primera película en un idioma distinto del inglés en ganar el Óscar a Mejor Película (2020)?",
+   "respuesta": "Parásitos",
+   "tambien_vale": [
+    "parasite",
+    "parásito"
+   ],
+   "incorrectas": [
+    "Roma",
+    "Amélie",
+    "La vida es bella"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C159",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Qué serie trata de un profesor de química que fabrica drogas?",
+   "respuesta": "Breaking Bad",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Narcos",
+    "Ozark",
+    "The Wire"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C160",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el robot que limpia la Tierra en la película de Pixar de 2008?",
+   "respuesta": "WALL-E",
+   "tambien_vale": [
+    "walle"
+   ],
+   "incorrectas": [
+    "EVE",
+    "Baymax",
+    "R2-D2"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C161",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el muñeco de nieve de \"Frozen\"?",
+   "respuesta": "Olaf",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Sven",
+    "Kristoff",
+    "Hans"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C162",
+   "categoria": "Cine y TV",
+   "dificultad": 3,
+   "pregunta": "¿En qué año se estrenó la primera película de \"Star Wars\"?",
+   "respuesta": "1977",
+   "tambien_vale": [],
+   "incorrectas": [
+    "1980",
+    "1975",
+    "1983"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C163",
+   "categoria": "Cine y TV",
+   "dificultad": 1,
+   "pregunta": "¿Qué personaje de Nintendo es un fontanero con gorra roja?",
+   "respuesta": "Mario",
+   "tambien_vale": [
+    "super mario"
+   ],
+   "incorrectas": [
+    "Luigi",
+    "Wario",
+    "Link"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C164",
+   "categoria": "Cine y TV",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el mapache que acompaña a los Guardianes de la Galaxia?",
+   "respuesta": "Rocket",
+   "tambien_vale": [
+    "rocket raccoon"
+   ],
+   "incorrectas": [
+    "Groot",
+    "Drax",
+    "Yondu"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C165",
+   "categoria": "Música",
+   "dificultad": 1,
+   "pregunta": "¿Quién es conocido como el \"Rey del Pop\"?",
+   "respuesta": "Michael Jackson",
+   "tambien_vale": [
+    "jackson"
+   ],
+   "incorrectas": [
+    "Elvis Presley",
+    "Prince",
+    "Freddie Mercury"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C166",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿Quién es conocido como el \"Rey del Rock and Roll\"?",
+   "respuesta": "Elvis Presley",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Chuck Berry",
+    "Little Richard",
+    "Jerry Lee Lewis"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C167",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llamaba el cantante de Queen?",
+   "respuesta": "Freddie Mercury",
+   "tambien_vale": [
+    "mercury"
+   ],
+   "incorrectas": [
+    "Brian May",
+    "Roger Taylor",
+    "David Bowie"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C168",
+   "categoria": "Música",
+   "dificultad": 1,
+   "pregunta": "¿De qué ciudad inglesa eran los Beatles?",
+   "respuesta": "Liverpool",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Londres",
+    "Manchester",
+    "Birmingham"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C169",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿Cuántas cuerdas tiene una guitarra clásica?",
+   "respuesta": "6",
+   "tambien_vale": [
+    "seis"
+   ],
+   "incorrectas": [
+    "4",
+    "5",
+    "12"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C170",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿Qué compositor quedó sordo y aun así compuso su Novena Sinfonía?",
+   "respuesta": "Beethoven",
+   "tambien_vale": [
+    "ludwig van beethoven"
+   ],
+   "incorrectas": [
+    "Mozart",
+    "Bach",
+    "Chopin"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C171",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿Qué cantante colombiana canta \"Hips Don't Lie\"?",
+   "respuesta": "Shakira",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Karol G",
+    "Thalía",
+    "Jennifer Lopez"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C172",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿De qué país es el reguetonero Bad Bunny?",
+   "respuesta": "Puerto Rico",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Colombia",
+    "Panamá",
+    "República Dominicana"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C173",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿Qué instrumento tocaba Jimi Hendrix?",
+   "respuesta": "Guitarra",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Batería",
+    "Bajo",
+    "Piano"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C174",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿Cuántas teclas tiene un piano estándar?",
+   "respuesta": "88",
+   "tambien_vale": [
+    "ochenta y ocho"
+   ],
+   "incorrectas": [
+    "72",
+    "76",
+    "96"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C175",
+   "categoria": "Música",
+   "dificultad": 3,
+   "pregunta": "¿Qué banda argentina cantaba \"De música ligera\"?",
+   "respuesta": "Soda Stereo",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Los Fabulosos Cadillacs",
+    "Enanitos Verdes",
+    "Los Prisioneros"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C176",
+   "categoria": "Música",
+   "dificultad": 2,
+   "pregunta": "¿De qué ritmo es la canción \"La Bamba\"?",
+   "respuesta": "Son jarocho",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Cumbia",
+    "Tango",
+    "Salsa"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C177",
+   "categoria": "Tecnología",
+   "dificultad": 1,
+   "pregunta": "¿Quién fundó Microsoft junto a Paul Allen?",
+   "respuesta": "Bill Gates",
+   "tambien_vale": [
+    "gates"
+   ],
+   "incorrectas": [
+    "Steve Jobs",
+    "Mark Zuckerberg",
+    "Elon Musk"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C178",
+   "categoria": "Tecnología",
+   "dificultad": 1,
+   "pregunta": "¿Quién cofundó Apple junto a Steve Wozniak?",
+   "respuesta": "Steve Jobs",
+   "tambien_vale": [
+    "jobs"
+   ],
+   "incorrectas": [
+    "Bill Gates",
+    "Tim Cook",
+    "Jeff Bezos"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C179",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Qué significa la sigla \"www\"?",
+   "respuesta": "World Wide Web",
+   "tambien_vale": [],
+   "incorrectas": [
+    "World Web Wide",
+    "Wide World Web",
+    "Web World Wide"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C180",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos bits tiene un byte?",
+   "respuesta": "8",
+   "tambien_vale": [
+    "ocho"
+   ],
+   "incorrectas": [
+    "4",
+    "16",
+    "10"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C181",
+   "categoria": "Tecnología",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa creó el buscador más usado del mundo?",
+   "respuesta": "Google",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Microsoft",
+    "Yahoo",
+    "Apple"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C182",
+   "categoria": "Tecnología",
+   "dificultad": 1,
+   "pregunta": "¿Qué empresa japonesa creó la consola PlayStation?",
+   "respuesta": "Sony",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Nintendo",
+    "Sega",
+    "Panasonic"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C183",
+   "categoria": "Tecnología",
+   "dificultad": 1,
+   "pregunta": "¿Qué videojuego de bloques creó Markus \"Notch\" Persson?",
+   "respuesta": "Minecraft",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Roblox",
+    "Terraria",
+    "Fortnite"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C184",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el erizo azul de Sega?",
+   "respuesta": "Sonic",
+   "tambien_vale": [
+    "sonic the hedgehog"
+   ],
+   "incorrectas": [
+    "Knuckles",
+    "Tails",
+    "Shadow"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C185",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Qué juego tiene el lema \"Gotta catch 'em all\" (¡Hazte con todos!)?",
+   "respuesta": "Pokémon",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Digimon",
+    "Yu-Gi-Oh",
+    "Monster Hunter"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C186",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama el héroe de \"The Legend of Zelda\"?",
+   "respuesta": "Link",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Zelda",
+    "Ganon",
+    "Navi"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C187",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Qué videojuego de 1980 tiene un personaje amarillo que come puntos y huye de fantasmas?",
+   "respuesta": "Pac-Man",
+   "tambien_vale": [
+    "pacman"
+   ],
+   "incorrectas": [
+    "Space Invaders",
+    "Galaga",
+    "Donkey Kong"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C188",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Qué juego de bloques que caen fue creado en la Unión Soviética?",
+   "respuesta": "Tetris",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Columns",
+    "Puyo Puyo",
+    "Dr. Mario"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C189",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Qué plataforma de streaming tiene un logo morado y empezó como Justin.tv?",
+   "respuesta": "Twitch",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Kick",
+    "YouTube",
+    "Trovo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C190",
+   "categoria": "Tecnología",
+   "dificultad": 3,
+   "pregunta": "¿En qué año salió el primer iPhone?",
+   "respuesta": "2007",
+   "tambien_vale": [],
+   "incorrectas": [
+    "2005",
+    "2008",
+    "2010"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C191",
+   "categoria": "Tecnología",
+   "dificultad": 2,
+   "pregunta": "¿Qué significa \"CPU\" en una computadora?",
+   "respuesta": "Unidad central de procesamiento",
+   "tambien_vale": [
+    "central processing unit",
+    "unidad central de proceso",
+    "procesador"
+   ],
+   "incorrectas": [
+    "Unidad de poder central",
+    "Control de pantalla unificado",
+    "Centro de procesos útiles"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C192",
+   "categoria": "Naturaleza",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el animal terrestre más rápido?",
+   "respuesta": "Guepardo",
+   "tambien_vale": [
+    "chita",
+    "cheetah"
+   ],
+   "incorrectas": [
+    "León",
+    "Antílope",
+    "Caballo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C193",
+   "categoria": "Naturaleza",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el animal más grande del mundo?",
+   "respuesta": "Ballena azul",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Elefante africano",
+    "Tiburón ballena",
+    "Cachalote"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C194",
+   "categoria": "Naturaleza",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es el animal terrestre más grande?",
+   "respuesta": "Elefante africano",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Jirafa",
+    "Rinoceronte",
+    "Hipopótamo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C195",
+   "categoria": "Naturaleza",
+   "dificultad": 1,
+   "pregunta": "¿Cuántas patas tiene una araña?",
+   "respuesta": "8",
+   "tambien_vale": [
+    "ocho"
+   ],
+   "incorrectas": [
+    "6",
+    "10",
+    "12"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C196",
+   "categoria": "Naturaleza",
+   "dificultad": 1,
+   "pregunta": "¿Cuántas patas tiene un insecto?",
+   "respuesta": "6",
+   "tambien_vale": [
+    "seis"
+   ],
+   "incorrectas": [
+    "4",
+    "8",
+    "10"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C197",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Qué animal es el único mamífero que puede volar?",
+   "respuesta": "Murciélago",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ardilla voladora",
+    "Colibrí",
+    "Pingüino"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C198",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos corazones tiene un pulpo?",
+   "respuesta": "3",
+   "tambien_vale": [
+    "tres"
+   ],
+   "incorrectas": [
+    "1",
+    "2",
+    "8"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C199",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Qué ave es símbolo de los Andes y una de las más grandes que vuelan?",
+   "respuesta": "Cóndor",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Águila",
+    "Halcón",
+    "Albatros"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C200",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Qué animal hace la seda?",
+   "respuesta": "Gusano de seda",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Araña",
+    "Abeja",
+    "Mariposa"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C201",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Qué come principalmente el panda gigante?",
+   "respuesta": "Bambú",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Hojas de eucalipto",
+    "Pescado",
+    "Frutas"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C202",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Qué animal australiano come hojas de eucalipto?",
+   "respuesta": "Koala",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Canguro",
+    "Wombat",
+    "Ornitorrinco"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C203",
+   "categoria": "Naturaleza",
+   "dificultad": 3,
+   "pregunta": "¿Qué mamífero pone huevos y tiene pico de pato?",
+   "respuesta": "Ornitorrinco",
+   "tambien_vale": [
+    "platypus"
+   ],
+   "incorrectas": [
+    "Equidna",
+    "Castor",
+    "Nutria"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C204",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el árbol más alto del mundo (la especie)?",
+   "respuesta": "Secuoya roja",
+   "tambien_vale": [
+    "secoya",
+    "sequoia"
+   ],
+   "incorrectas": [
+    "Baobab",
+    "Eucalipto",
+    "Ceiba"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C205",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Cómo se llama una cría de vaca?",
+   "respuesta": "Ternero",
+   "tambien_vale": [
+    "ternera",
+    "becerro",
+    "becerra"
+   ],
+   "incorrectas": [
+    "Potro",
+    "Cordero",
+    "Lechón"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C206",
+   "categoria": "Naturaleza",
+   "dificultad": 2,
+   "pregunta": "¿Qué animal tiene la gestación más larga, casi 2 años?",
+   "respuesta": "Elefante",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Ballena",
+    "Jirafa",
+    "Rinoceronte"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C207",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos días tiene un año bisiesto?",
+   "respuesta": "366",
+   "tambien_vale": [],
+   "incorrectas": [
+    "364",
+    "365",
+    "367"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C208",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos minutos tiene una hora?",
+   "respuesta": "60",
+   "tambien_vale": [
+    "sesenta"
+   ],
+   "incorrectas": [
+    "30",
+    "100",
+    "120"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C209",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos lados tiene un hexágono?",
+   "respuesta": "6",
+   "tambien_vale": [
+    "seis"
+   ],
+   "incorrectas": [
+    "5",
+    "7",
+    "8"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C210",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿Cuántos colores tiene el arcoíris?",
+   "respuesta": "7",
+   "tambien_vale": [
+    "siete"
+   ],
+   "incorrectas": [
+    "5",
+    "6",
+    "8"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C211",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿Qué color se forma al mezclar azul y amarillo?",
+   "respuesta": "Verde",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Naranja",
+    "Morado",
+    "Café"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C212",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿Cuál es la raíz cuadrada de 81?",
+   "respuesta": "9",
+   "tambien_vale": [
+    "nueve"
+   ],
+   "incorrectas": [
+    "8",
+    "7",
+    "11"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C213",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos ceros tiene un millón?",
+   "respuesta": "6",
+   "tambien_vale": [
+    "seis"
+   ],
+   "incorrectas": [
+    "5",
+    "7",
+    "9"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C214",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Cuánto es 7 por 8?",
+   "respuesta": "56",
+   "tambien_vale": [
+    "cincuenta y seis"
+   ],
+   "incorrectas": [
+    "54",
+    "48",
+    "64"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C215",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Qué número romano es la letra \"L\"?",
+   "respuesta": "50",
+   "tambien_vale": [
+    "cincuenta"
+   ],
+   "incorrectas": [
+    "5",
+    "100",
+    "500"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C216",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Qué número romano es la letra \"M\"?",
+   "respuesta": "1000",
+   "tambien_vale": [
+    "mil",
+    "1.000"
+   ],
+   "incorrectas": [
+    "100",
+    "500",
+    "10000"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C217",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿De qué país es originaria la pizza?",
+   "respuesta": "Italia",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Grecia",
+    "Francia",
+    "Estados Unidos"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C218",
+   "categoria": "Variado",
+   "dificultad": 1,
+   "pregunta": "¿De qué país es originario el sushi?",
+   "respuesta": "Japón",
+   "tambien_vale": [],
+   "incorrectas": [
+    "China",
+    "Corea",
+    "Tailandia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C219",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿De qué fruto se hace el guacamole?",
+   "respuesta": "Palta",
+   "tambien_vale": [
+    "aguacate",
+    "avocado"
+   ],
+   "incorrectas": [
+    "Tomate",
+    "Lima",
+    "Pepino"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C220",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Qué país es famoso por los tacos y el mole?",
+   "respuesta": "México",
+   "tambien_vale": [],
+   "incorrectas": [
+    "España",
+    "Perú",
+    "Colombia"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C221",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Qué plato peruano se prepara con pescado crudo marinado en limón?",
+   "respuesta": "Ceviche",
+   "tambien_vale": [
+    "cebiche",
+    "seviche"
+   ],
+   "incorrectas": [
+    "Lomo saltado",
+    "Ají de gallina",
+    "Causa"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C222",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Cuál es el idioma más hablado del mundo como lengua materna?",
+   "respuesta": "Chino mandarín",
+   "tambien_vale": [
+    "mandarín"
+   ],
+   "incorrectas": [
+    "Inglés",
+    "Español",
+    "Hindi"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C223",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Cuántas letras tiene el abecedario español?",
+   "respuesta": "27",
+   "tambien_vale": [
+    "veintisiete"
+   ],
+   "incorrectas": [
+    "26",
+    "28",
+    "29"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C224",
+   "categoria": "Variado",
+   "dificultad": 3,
+   "pregunta": "¿Qué letra no aparece en el nombre de ningún estado de EE. UU.?",
+   "respuesta": "Q",
+   "tambien_vale": [],
+   "incorrectas": [
+    "Z",
+    "X",
+    "J"
+   ],
+   "modo": "opciones"
+  },
+  {
+   "id": "C225",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Qué figura geométrica tiene todos sus puntos a la misma distancia del centro?",
+   "respuesta": "Círculo",
+   "tambien_vale": [
+    "circunferencia"
+   ],
+   "incorrectas": [
+    "Cuadrado",
+    "Elipse",
+    "Triángulo"
+   ],
+   "modo": "ambos"
+  },
+  {
+   "id": "C226",
+   "categoria": "Variado",
+   "dificultad": 2,
+   "pregunta": "¿Cuántos grados suman los ángulos de un triángulo?",
+   "respuesta": "180",
+   "tambien_vale": [
+    "ciento ochenta"
+   ],
+   "incorrectas": [
+    "90",
+    "270",
+    "360"
+   ],
+   "modo": "ambos"
+  }
+ ]
+}

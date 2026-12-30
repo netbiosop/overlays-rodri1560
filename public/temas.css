@@ -1,5 +1,5 @@
-/* Temas de temporada (los carga latido.js junto con temas.js). Todo cuelga de html.navidad o html.anionuevo:
-   con el tema en "Ninguno" no cambia nada. */
+/* Temas de temporada (los carga latido.js junto con temas.js). Todo cuelga de la clase del tema en <html>
+   (html.navidad, html.anionuevo, html.halloween…) o de html.tema-acentos (los de cada fecha): con "Ninguno" no cambia nada. */
 #tema-capa { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; overflow: hidden; }
 #tema-capa canvas { position: absolute; left: 0; top: 0; }
 #tema-capa .tema-luces { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -35,3 +35,20 @@ html.anionuevo div#bar > i::after, html.anionuevo .barra > i#bar::after { conten
 html.liviano div#bar > i::after, html.liviano .barra > i#bar::after { animation: none; }
 html.anionuevo #rollo h2 { color: #ffd23f; }
 html.anionuevo #rollo .titulo { display: inline-block; color: #fff; text-shadow: 0 0 18px rgba(255,210,63,.7), 0 0 34px rgba(255,255,255,.35); }
+
+/* Temas de cada fecha (💘 🎭 🐰 ☘️ 🇦🇷 🎈 🌸 🎃 💀): mismos detalles para todos, con los tres colores de cada tema
+   (--tema-a/b/c y --tema-giro los pone temas.js) */
+html.tema-acentos .m-tag { background: linear-gradient(90deg, var(--tema-a), color-mix(in srgb, var(--tema-a) 55%, #000)); }
+html.tema-acentos .m-linea { background: linear-gradient(90deg, var(--tema-a) 0%, var(--tema-b) 45%, var(--tema-c) 70%, transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--tema-a) 55%, transparent); }
+html.tema-acentos .m-hex, html.tema-acentos .m-chapa { filter: hue-rotate(var(--tema-giro)) saturate(1.15); }
+html.tema-acentos .m-titulo em { color: var(--tema-a); text-shadow: 0 0 12px color-mix(in srgb, var(--tema-a) 60%, transparent); }
+html.tema-acentos div#bar > i, html.tema-acentos .barra > i#bar { position: relative; overflow: hidden; }
+html.tema-acentos div#bar > i::after, html.tema-acentos .barra > i#bar::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--tema-b) 70%, transparent) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
+  animation: tema-brillo 2.8s linear infinite; }
+html.tema-acentos #rollo h2 { color: var(--tema-a); }
+html.tema-acentos #rollo .titulo { display: inline-block; color: #fff; text-shadow: 0 0 18px color-mix(in srgb, var(--tema-a) 70%, transparent), 0 0 32px color-mix(in srgb, var(--tema-b) 40%, transparent); }
+/* 🎃 y 💀: títulos con un brillo más fuerte */
+html.halloween .m-titulo { text-shadow: 0 0 14px rgba(255,122,24,.55), 0 2px 0 #000; }
+html.muertos .m-titulo { text-shadow: 0 0 14px rgba(255,61,139,.45), 0 2px 0 #000; }
+html.liviano.tema-acentos div#bar > i::after, html.liviano.tema-acentos .barra > i#bar::after { animation: none; }

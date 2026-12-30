@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script src="/vivo.js"></script>
+<script src="/latido.js"></script>
+<meta charset="utf-8">
+<title>Trivia</title>
+<link rel="stylesheet" href="marca.css">
+<style>
+  /* Pantalla completa 1920 × 1080. ?fondo=0 → sin fondo (para poner tu propia imagen o la cámara detrás) */
+  #esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:top left;overflow:hidden}
+  #fondo{position:absolute;inset:0;background:
+      radial-gradient(1200px 700px at 15% 0%, color-mix(in srgb, var(--pal-principal, #e31b23) 22%, transparent), transparent 70%),
+      radial-gradient(900px 600px at 100% 100%, color-mix(in srgb, var(--pal-oscuro, #a60f15) 35%, transparent), transparent 70%),
+      linear-gradient(160deg,#1b1411,#0b0806)}
+  #fondo::after{content:"";position:absolute;inset:0;opacity:.07;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 97V64' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E")}
+  .sinfondo #fondo{display:none}
+
+  /* Arriba: marca + título del modo */
+  #cab{position:absolute;left:80px;right:80px;top:56px;display:flex;align-items:center;gap:22px}
+  #logo{font-family:var(--f-titulo);font-size:calc(76px * var(--pal-escala, 1));line-height:.9;letter-spacing:2px;text-shadow:var(--contorno)}
+  #logo em{font-style:normal;color:var(--crema);text-shadow:var(--contorno)}
+  #modo{font-family:var(--f-texto);font-weight:800;font-size:calc(30px * var(--pal-escala, 1));letter-spacing:3px;text-transform:uppercase;
+    background:linear-gradient(90deg,var(--rojo),var(--rojo-oscuro));padding:6px 22px 4px;transform:skewX(-14deg);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+  #modo span{display:inline-block;transform:skewX(14deg)}
+  #cuenta{margin-left:auto;font-family:var(--f-titulo);font-size:calc(64px * var(--pal-escala, 1));letter-spacing:2px;text-shadow:var(--contorno);white-space:nowrap}
+  #cuenta small{font-family:var(--f-texto);font-weight:800;font-size:calc(26px * var(--pal-escala, 1));letter-spacing:2px;color:var(--plata);margin-right:14px;vertical-align:middle}
+
+  /* Centro: tarjeta de la pregunta */
+  #tarjeta{position:absolute;left:80px;top:190px;width:1180px;height:690px;border-radius:26px;padding:56px 64px;
+    background:linear-gradient(180deg,rgba(27,20,17,.94),rgba(14,10,8,.94));
+    box-shadow:0 0 0 2px color-mix(in srgb, var(--pal-principal, #e31b23) 55%, transparent),0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
+    display:flex;flex-direction:column}
+  #tarjeta::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;border-radius:26px 26px 0 0;background:linear-gradient(90deg,var(--rojo),var(--rojo-claro),transparent)}
+  #chips{display:flex;gap:14px;align-items:center}
+  .chip{font-family:var(--f-texto);font-weight:800;font-size:calc(26px * var(--pal-escala, 1));letter-spacing:1.6px;text-transform:uppercase;padding:6px 18px 4px;border-radius:999px;
+    background:color-mix(in srgb, var(--pal-principal, #e31b23) 18%, transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--pal-principal, #e31b23) 60%, transparent)}
+  #estrellas{color:var(--oro);font-size:calc(28px * var(--pal-escala, 1));letter-spacing:4px;text-shadow:var(--contorno-duro)}
+  #numero{margin-left:auto;font-family:var(--f-titulo);font-size:calc(38px * var(--pal-escala, 1));letter-spacing:1.5px;color:var(--plata)}
+  #texto{flex:1;display:flex;align-items:center;font-family:var(--f-texto);font-weight:800;font-size:calc(66px * var(--pal-escala, 1));line-height:1.12;text-shadow:var(--contorno-duro);
+    overflow-wrap:anywhere}
+  #pista{min-height:96px;display:flex;align-items:center;gap:22px;font-family:var(--f-titulo);font-size:calc(70px * var(--pal-escala, 1));letter-spacing:12px;color:var(--rojo-claro);text-shadow:var(--contorno)}
+  #pista small{font-family:var(--f-texto);font-weight:800;font-size:calc(24px * var(--pal-escala, 1));letter-spacing:3px;color:var(--plata)}
+  #resultado{display:none;align-items:center;gap:22px;padding:22px 30px;border-radius:18px;min-height:96px}
+  #resultado.bien{display:flex;background:rgba(40,200,110,.16);box-shadow:inset 0 0 0 2px rgba(60,220,130,.75)}
+  #resultado.mal{display:flex;background:color-mix(in srgb, var(--pal-principal, #e31b23) 16%, transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--pal-principal, #e31b23) 70%, transparent)}
+  #resultado .ico{font-size:calc(54px * var(--pal-escala, 1))}
+  #resultado .que{font-family:var(--f-texto);font-weight:800;font-size:calc(26px * var(--pal-escala, 1));letter-spacing:1px;color:var(--plata)}
+  #resultado .resp{font-family:var(--f-titulo);font-size:calc(58px * var(--pal-escala, 1));letter-spacing:1.5px;line-height:1}
+  #resultado .quien{margin-left:auto;text-align:right;font-family:var(--f-texto);font-weight:800;font-size:calc(34px * var(--pal-escala, 1))}
+  #resultado .quien b{display:block;font-family:var(--f-titulo);font-weight:400;font-size:calc(52px * var(--pal-escala, 1));color:#5ef29a;letter-spacing:1px}
+  .grande{flex-direction:column;justify-content:center;text-align:center}
+  .sub{display:block;color:var(--plata);font-size:.6em;margin-top:10px}
+
+  /* Derecha: reloj y ranking */
+  #lado{position:absolute;left:1300px;top:190px;width:540px;height:690px;display:flex;flex-direction:column;gap:24px}
+  .caja{border-radius:22px;background:rgba(27,20,17,.92);box-shadow:0 0 0 2px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.5);padding:26px 30px}
+  #relojCaja{display:flex;align-items:center;gap:28px}
+  #anillo{width:170px;height:170px;flex:none}
+  #anillo circle{fill:none;stroke-width:14}
+  #anillo .base{stroke:rgba(255,255,255,.1)}
+  #anillo .arco{stroke:#3ddc84;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke .3s}
+  #anillo text{fill:var(--blanco);font-family:var(--f-titulo);font-size:72px;text-anchor:middle;dominant-baseline:central}
+  #relojTxt{font-family:var(--f-texto);font-weight:800;font-size:calc(30px * var(--pal-escala, 1));letter-spacing:1.5px;text-transform:uppercase;line-height:1.15}
+  #relojTxt small{display:block;color:var(--plata);font-size:calc(22px * var(--pal-escala, 1));letter-spacing:1px;text-transform:none;margin-top:6px}
+  #rankCaja{flex:1}
+  .tit{font-family:var(--f-titulo);font-size:calc(40px * var(--pal-escala, 1));letter-spacing:2px;margin-bottom:12px}
+  .tit em{font-style:normal;color:var(--rojo)}
+  #rank{list-style:none;margin:0;padding:0}
+  #rank li{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);font-weight:800;font-size:calc(32px * var(--pal-escala, 1))}
+  #rank li .pos{width:46px;text-align:center;font-family:var(--f-titulo);font-weight:400;font-size:calc(38px * var(--pal-escala, 1));color:var(--plata)}
+  #rank li:nth-child(1) .pos{color:var(--oro)}
+  #rank li .nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #rank li .pts{font-family:var(--f-titulo);font-weight:400;font-size:calc(40px * var(--pal-escala, 1));color:var(--rojo-claro)}
+  #rank .vacio{color:var(--plata);font-size:calc(26px * var(--pal-escala, 1));border:0}
+
+  /* Abajo: cómo se juega */
+  #pie{position:absolute;left:80px;right:80px;bottom:60px;display:flex;align-items:center;gap:18px;font-weight:800;font-size:calc(26px * var(--pal-escala, 1));letter-spacing:.6px;white-space:nowrap}
+  #pie .gris{color:var(--plata);font-size:.85em}
+  #pie .kbd{font-family:var(--f-titulo);font-weight:400;font-size:calc(34px * var(--pal-escala, 1));letter-spacing:1.5px;padding:2px 14px 0;border-radius:8px;background:rgba(255,255,255,.1);margin-left:6px}
+  #puntos{margin-left:auto;display:flex;gap:6px}
+  #puntos i{width:16px;height:10px;border-radius:5px;background:rgba(255,255,255,.15)}
+  #puntos i.hecha{background:var(--rojo)} #puntos i.ahora{background:var(--blanco);box-shadow:0 0 10px var(--blanco)}
+
+  .entra{animation:entra .5s cubic-bezier(.2,.9,.2,1.2)}
+  @keyframes entra{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+  .late{animation:late .6s ease-in-out infinite alternate}
+  @keyframes late{to{transform:scale(1.06)}}
+</style>
+</head>
+<body>
+<div id="esc">
+  <div id="fondo"></div>
+  <div id="cab">
+    <div id="logo">TRIVIA<em>.</em></div>
+    <div id="modo"><span id="modoTxt">Vuelvo enseguida</span></div>
+    <div id="cuenta"></div>
+  </div>
+  <div id="tarjeta">
+    <div id="chips"><span class="chip" id="categoria">Trivia</span><span id="estrellas"></span><span id="numero"></span></div>
+    <div id="texto">La trivia empieza en un momento…</div>
+    <div id="pista"></div>
+    <div id="resultado"></div>
+  </div>
+  <div id="lado">
+    <div class="caja" id="relojCaja">
+      <svg id="anillo" viewBox="0 0 170 170"><circle class="base" cx="85" cy="85" r="70"/><circle class="arco" id="arco" cx="85" cy="85" r="70"/><text x="85" y="88" id="seg">–</text></svg>
+      <div id="relojTxt">Para responder<small>El primero que acierta se lleva los puntos</small></div>
+    </div>
+    <div class="caja" id="rankCaja"><div class="tit">RANKING <em>PARTIDA</em></div><ul id="rank"></ul></div>
+  </div>
+  <div id="pie">
+    <span>✍️ Escribe la respuesta exacta en el chat <span class="gris">(da igual mayúsculas y tildes)</span></span>
+    <span><span class="kbd">!trivia</span> ranking</span>
+    <span><span class="kbd">!reportar</span> pregunta mala</span>
+    <span id="puntos"></span>
+  </div>
+</div>
+<script>
+// Trivia (pantalla completa). Opciones en la URL: ?modo=empezando | ?modo=brb (el título cuando todavía no empezó)
+//   ?fondo=0 sin fondo · Se prende y apaga sola con la escena de OBS (si está activado en el panel)
+const q = new URLSearchParams(location.search);
+const MODO = q.get('modo') === 'empezando' ? 'empezando' : 'brb';
+if (q.get('fondo') === '0') document.body.classList.add('sinfondo');
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LARGO = 2 * Math.PI * 70;
+$('arco').style.strokeDasharray = LARGO;
+
+// Escala la escena de 1920 × 1080 al tamaño de la fuente
+function encajar() { const k = Math.min(innerWidth / 1920, innerHeight / 1080) || 1; $('esc').style.transform = `scale(${k})`; }
+addEventListener('resize', encajar); encajar();
+
+// Cada momento del juego: qué dice la tarjeta (si no es una pregunta) y el reloj de la derecha
+const FASES = {
+  apagada:      { reloj: ['Trivia', 'Se prende en un momento'], texto: () => 'La trivia empieza en un momento…' },
+  final:        { reloj: ['Trivia', '¡Gracias por jugar!'], texto: (d) => d.final.tabla.length
+                    ? `🏁 ¡Fin de la trivia!<span class="sub">🥇 ${esc(d.final.tabla[0].nombre)} con ${d.final.tabla[0].puntos} puntos</span>` : '🏁 ¡Fin de la trivia!' },
+  intro:        { reloj: ['Arranca en', '¡Atento al chat!'], texto: () => '🧠 ¡Arranca la trivia!<span class="sub">Escribe la respuesta en el chat</span>' },
+  entreRondas:  { reloj: ['Nueva ronda en', 'Mira el ranking'], cat: (d) => `Ronda ${d.ronda - 1} terminada`,
+                  texto: (d) => d.partida?.[0] ? `🏆 Va ganando <span style="color:var(--rojo-claro)">${esc(d.partida[0].nombre)}</span><span class="sub">Siguiente ronda en un momento</span>` : '¡Siguiente ronda en un momento!' },
+  sinPreguntas: { reloj: ['Trivia', 'Revisa los filtros del panel'], texto: () => 'No hay preguntas con los filtros del panel' },
+  pregunta:     { reloj: ['Para responder', 'El primero que acierta se lleva los puntos'] },
+  respuesta:    { reloj: ['Siguiente pregunta', 'Prepárate…'] },
+};
+const faseDe = (d) => (d.activo ? d.fase : d.final ? 'final' : 'apagada');
+
+let st = { activo: false }, desfase = 0, firma = '';
+function aplicar(d) { desfase = (d.ahora || Date.now()) - Date.now(); st = d; pintar(); }
+const ahora = () => Date.now() + desfase;
+
+function pintar() {
+  const d = st, f = faseDe(d), vista = FASES[f] || FASES.apagada, p = d.pregunta;
+  $('modoTxt').textContent = (d.modos || {})[d.modo || d.final?.modo || MODO] || $('modoTxt').textContent;
+  const conPregunta = (f === 'pregunta' || f === 'respuesta') && p;
+  $('categoria').textContent = conPregunta ? p.categoria : vista.cat ? vista.cat(d) : 'Trivia';
+  $('estrellas').textContent = conPregunta ? '★'.repeat(p.dificultad) + '☆'.repeat(3 - p.dificultad) : '';
+  $('numero').textContent = conPregunta ? `PREGUNTA ${d.numero} / ${d.porRonda}` : '';
+  if (conPregunta) $('texto').textContent = p.texto; else $('texto').innerHTML = vista.texto(d);
+  $('texto').classList.toggle('grande', !conPregunta);
+  $('pista').innerHTML = f === 'pregunta' && p?.pista ? `<small>PISTA</small>${esc(p.pista)}` : '';
+  const res = $('resultado');
+  if (f === 'respuesta' && p) {
+    res.className = d.ganador ? 'bien' : 'mal';
+    res.innerHTML = d.ganador
+      ? `<span class="ico">✅</span><div><div class="que">RESPUESTA</div><div class="resp">${esc(p.respuesta)}</div></div>
+         <div class="quien">acertó<b>${esc(d.ganador.nombre)}</b>+${d.ganador.puntos} pts${d.ganador.segundos ? ` · +${d.ganador.segundos} s al reloj` : ''}</div>`
+      : `<span class="ico">⌛</span><div><div class="que">NADIE ACERTÓ · LA RESPUESTA ERA</div><div class="resp">${esc(p.respuesta)}</div></div>`;
+  } else { res.className = ''; res.innerHTML = ''; }
+  // animación de entrada solo cuando cambia lo que se muestra
+  const nueva = [f, p?.texto, d.ganador?.nombre].join('|');
+  if (nueva !== firma) { firma = nueva; const t = $('tarjeta'); t.classList.remove('entra'); void t.offsetWidth; t.classList.add('entra'); }
+  // ranking y progreso de la ronda
+  const r = d.activo ? d.partida || [] : d.final?.tabla || [];
+  $('rank').innerHTML = r.length ? r.map((x, i) => `<li><span class="pos">${i + 1}</span><span class="nom">${esc(x.nombre)}</span><span class="pts">${x.puntos}</span></li>`).join('')
+    : '<li class="vacio">Todavía nadie acertó. ¡Sé el primero!</li>';
+  const estado = (n) => (n < d.numero || (n === d.numero && f === 'respuesta') ? 'hecha' : n === d.numero ? 'ahora' : '');
+  $('puntos').innerHTML = d.activo ? Array.from({ length: d.porRonda || 0 }, (_, i) => `<i class="${estado(i + 1)}"></i>`).join('') : '';
+  ultimo = {}; tic();
+}
+
+// Reloj de la pregunta y cuenta regresiva de "Empezando": solo toca la página cuando algo cambió
+let ultimo = {};
+const poner = (clave, valor, fn) => { if (ultimo[clave] !== valor) { ultimo[clave] = valor; fn(valor); } };
+function tic() {
+  const d = st, t = ahora(), f = faseDe(d), [txt, sub] = (FASES[f] || FASES.apagada).reloj;
+  const resto = d.activo && d.fin ? Math.max(0, d.fin - t) : 0, frac = d.activo && d.fin ? resto / Math.max(1, d.fin - d.inicio) : 0;
+  const seg = Math.ceil(resto / 1000);
+  poner('seg', d.activo && d.fin ? seg : '–', (v) => { $('seg').textContent = v; });
+  poner('arco', Math.round(LARGO * (1 - frac)), (v) => { $('arco').style.strokeDashoffset = v; });
+  poner('color', f !== 'pregunta' ? 'var(--plata)' : frac > .5 ? '#3ddc84' : frac > .25 ? '#ffb02e' : 'var(--rojo)', (v) => { $('arco').style.stroke = v; });
+  poner('late', f === 'pregunta' && seg <= 5 && seg > 0, (v) => $('anillo').classList.toggle('late', v));
+  poner('reloj', txt + sub, () => { $('relojTxt').innerHTML = `${txt}<small>${sub}</small>`; });
+  const s = d.activo && d.hasta ? Math.max(0, Math.ceil((d.hasta - t) / 1000)) : null;
+  poner('cuenta', s, (v) => { $('cuenta').innerHTML = v === null ? '' : v > 0 ? `<small>EMPEZAMOS EN</small>${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : '¡YA EMPEZAMOS!'; });
+}
+setInterval(tic, 250);
+
+const traer = () => fetch('/api/trivia').then((r) => r.json()).then(aplicar).catch(() => {});
+traer();
+const vivo = new EventoVivo('/events?overlay=1');
+vivo.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.type === 'trivia') aplicar(m.payload); } catch {} };
+vivo.onopen = traer;
+
+// ---------- OBS: prender y apagar con la escena ----------
+// OBS avisa a la fuente cuando su escena sale al aire (obsSourceActiveChanged). Mientras está al aire se repite cada 15 s.
+// Si OBS recarga la fuente estando al aire (Debug, "Actualizar caché"), el evento no vuelve a llegar: si la trivia
+// sigue prendida por la escena, la página nueva vuelve a avisar enseguida (el servidor espera unos segundos antes de apagar).
+if (window.obsstudio) {
+  const id = Math.random().toString(36).slice(2, 12);
+  let latido = null;
+  const avisar = (activa) => fetch('/api/trivia/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, modo: MODO, activa }), keepalive: true }).catch(() => {});
+  const alAire = (si) => { clearInterval(latido); avisar(si); if (si) latido = setInterval(() => avisar(true), 15000); };
+  addEventListener('obsSourceActiveChanged', (e) => alAire(!!e.detail?.active));
+  addEventListener('pagehide', () => { clearInterval(latido); avisar(false); });
+  fetch('/api/trivia').then((r) => r.json()).then((d) => { if (d.activo && d.porEscena && d.modo === MODO && !latido) alAire(true); }).catch(() => {});
+}
+</script>
+</body>
+</html>

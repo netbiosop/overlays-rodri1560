@@ -708,6 +708,8 @@ modulosVivos.push(
   require('./src/sorteos').crearSorteos({ twitch, broadcast }),
   require('./src/creditos').crearCreditos({ broadcast, toUsd: (n, c) => podio.toUsd(n, c) }),
   require('./src/musica').crearMusica({ store, twitch, broadcast, puerto: PORT, censurar: moderacion.censurar, toUsd: (n, c) => podio.toUsd(n, c) }),
+  require('./src/paleta').crearPaleta({ broadcast }),
+  require('./src/trivia').crearTrivia({ twitch, broadcast, engine }),
 );
 for (const m of modulosVivos) m.rutas?.(app, ruta);
 
@@ -993,22 +995,30 @@ app.post('/api/codigo/mostrar', ruta((req) => codigo.mostrar(req.body.que, broad
 setInterval(() => { try { codigo.tick(broadcast, codigoCtx()); } catch (e) { console.error('[Código]', e.message); } }, 5000);
 
 // ---------- Estilo de los overlays: animaciones de fondo (apagadas = modo liviano) y tema de temporada ----------
-// tema: 'ninguno' | 'navidad' | 'anionuevo' (uno a la vez).
-const TEMAS = ['ninguno', 'navidad', 'anionuevo'];
+// tema: 'ninguno', uno de src/temas.js (uno a la vez) o 'auto' (el que toca según la fecha, calendario de Argentina)
+const temas = require('./src/temas');
 // la casilla de la 2.27 (temaNavidad) pasa una sola vez al tema nuevo, al arrancar
 if ('temaNavidad' in d.settings) { if (d.settings.temaNavidad) d.settings.tema = 'navidad'; delete d.settings.temaNavidad; store.save(); }
-const temaActual = () => (TEMAS.includes(d.settings.tema) ? d.settings.tema : 'ninguno');
-const estilo = () => ({ animado: !!d.settings.overlaysAnimados, tema: temaActual() });
-app.get('/api/estilo', (req, res) => res.json(estilo()));
+const temaElegido = () => (temas.ELEGIBLES.includes(d.settings.tema) ? d.settings.tema : 'ninguno');
+const temaActual = () => (temaElegido() === 'auto' ? temas.temaDeFecha() : temaElegido());
+// a los overlays solo lo que usan; el menú pide además la lista con descripciones y los próximos (?panel=1)
+const estilo = () => ({ animado: !!d.settings.overlaysAnimados, tema: temaActual(), ids: Object.keys(temas.TEMAS) });
+const estiloPanel = () => ({ ...estilo(), elegido: temaElegido(), temas: temas.TEMAS, proximos: temas.proximos() });
+let temaAvisado = null;
+function avisarEstilo() { temaAvisado = temaActual(); broadcast('estilo', estilo()); }
+// en automático, avisa a los overlays cuando cambia el día y toca otro tema
+temaAvisado = temaActual();
+setInterval(() => { if (temaActual() !== temaAvisado) { console.log(`[Estilo] 🗓️ Tema automático: ${temaActual()}`); avisarEstilo(); } }, 60000).unref?.();
+app.get('/api/estilo', (req, res) => res.json(req.query.panel ? estiloPanel() : estilo()));
 app.post('/api/estilo/config', (req, res) => {
   const b = req.body;
   if (!b || typeof b !== 'object') return res.json({ error: 'Faltan datos' }, 400);
-  if ('tema' in b && !TEMAS.includes(b.tema)) return res.json({ error: 'Tema desconocido' }, 400); // antes de cambiar nada
+  if ('tema' in b && !temas.ELEGIBLES.includes(b.tema)) return res.json({ error: 'Tema desconocido' }, 400); // antes de cambiar nada
   if ('animado' in b) d.settings.overlaysAnimados = !!b.animado;
   if ('tema' in b) d.settings.tema = b.tema;
   store.save();
-  broadcast('estilo', estilo());
-  ok(res, { result: estilo() });
+  avisarEstilo();
+  ok(res, { result: estiloPanel() });
 });
 
 // ---------- 🩺 Debug de overlays: revisa y arregla solo cuando tocas los botones del panel ----------

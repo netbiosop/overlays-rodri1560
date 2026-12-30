@@ -581,3 +581,262 @@ test('reloj: los raids suman por cada X personas y los follows una vez por perso
   assert.strictEqual(sumado, (120 + 30 * 3) * 1000);
   assert.deepStrictEqual(data.followsVistos, ['a', 'b', 'c', 'e']);
 });
+
+test('paleta: solo guarda lo válido, por overlay, y no toca nada si viene un overlay desconocido', () => {
+  limpiarDatos();
+  const { crearPaleta, limpiar } = require('../src/paleta');
+  assert.deepStrictEqual(limpiar({ principal: '#FF0000', claro: 'red', oro: '#12345', plata: ['#aabbcc'], letra_titulo: 'Oswald', letra_texto: 'Comic Sans', escala: '120' }), { principal: '#ff0000', letra_titulo: 'Oswald', escala: 120 });
+  assert.deepStrictEqual(limpiar({ escala: 100 }), {}, '100% es lo de fábrica: no se guarda');
+  assert.deepStrictEqual(limpiar({ escala: 300 }), {});
+  assert.deepStrictEqual(limpiar(null), {});
+  fs.writeFileSync(path.join(process.env.DATA_DIR, 'paleta.json'), JSON.stringify({ general: {}, overlays: null })); // archivo dañado
+  const avisos = [], rutas = {};
+  const p = crearPaleta({ broadcast: (t, d) => avisos.push([t, d]) });
+  p.rutas({ get: () => {}, post: (r, fn) => { rutas[r] = fn; } }, (fn) => fn);
+  const guardar = (body) => rutas['/api/paleta/guardar']({ body });
+  guardar({ general: { principal: '#2a7fff' }, overlays: { '/voz': { letra_texto: 'Poppins' } } });
+  assert.throws(() => guardar({ general: {}, overlays: { '/metas': { principal: '#000000' }, '/nada': {} } }), /desconocido/);
+  assert.throws(() => guardar({ overlays: { ['__proto__']: { principal: '#000000' } } }), /desconocido/);
+  let d = guardar({});
+  assert.deepStrictEqual(d.general, { principal: '#2a7fff' }, 'el error no borró el general');
+  assert.deepStrictEqual(d.overlays, { '/voz': { letra_texto: 'Poppins' } }, 'ni guardó /metas a medias');
+  d = guardar({ overlays: { '/voz': {} } });
+  assert.deepStrictEqual(d.overlays, {}, '{} = volver a lo de antes');
+  assert.strictEqual(avisos.at(-1)[0], 'paleta');
+});
+
+test('paleta: los colores de fábrica del panel son los que de verdad usa cada overlay', () => {
+  const { FABRICA, OVERLAYS } = require('../src/paleta');
+  const marca = fs.readFileSync(path.join(__dirname, '../public/marca.css'), 'utf8');
+  assert.deepStrictEqual(Object.keys(FABRICA).sort(), Object.keys(OVERLAYS).sort());
+  for (const [ruta, colores] of Object.entries(FABRICA)) {
+    const html = fs.readFileSync(path.join(__dirname, '../public', ruta.slice(1) + '.html'), 'utf8');
+    const css = html + (/href="\/?marca\.css"/.test(html) ? marca : '');
+    for (const [k, hex] of Object.entries(colores)) {
+      const corto = hex === '#ffffff' ? '(#ffffff|#fff)' : hex;
+      assert.match(css, new RegExp(`var\\(--pal-${k}, ${corto}\\)`, 'i'), `${ruta}: ${k} de fábrica ${hex} no está en su CSS`);
+    }
+    // al revés: todo color de la paleta que usa el overlay se puede cambiar desde su panel
+    for (const [, k] of css.matchAll(/var\(--pal-(principal|claro|oscuro|texto|oro|plata),/g)) assert.ok(k in colores, `${ruta} usa --pal-${k} pero no está en FABRICA`);
+  }
+});
+
+test('trivia: la respuesta tiene que ser la correcta (solo da igual mayúsculas y tildes)', () => {
+  const { coincide, pista } = require('../src/trivia-preguntas');
+  const p = { respuesta: 'Reina', tambien_vale: ['Queen'] };
+  for (const t of ['Reina', 'reina', 'REINA', ' reina ', 'réina', 'Queen', 'reina!']) assert.ok(coincide(t, p), t);
+  for (const t of ['la reina', 'reinas', 'rein', 'reina de corazones', '', 'una reina']) assert.ok(!coincide(t, p), t);
+  assert.ok(coincide('jupiter', { respuesta: 'Júpiter', tambien_vale: [] }));
+  assert.ok(!coincide('1.968', { respuesta: '1968', tambien_vale: [] }));
+  assert.strictEqual(pista('Buenos Aires', 0), '______ _____');
+  assert.strictEqual(pista('Buenos Aires', 1), 'B_____ A____');
+  assert.ok(/^B.*A/.test(pista('Buenos Aires', 2)) && pista('Buenos Aires', 2).includes('_'), 'nivel 2 destapa más pero no todo');
+  assert.strictEqual(pista('V-Bucks', 1), '_-B____', 'los signos se ven tal cual');
+  for (const r of ['3', 'Fe', 'Au', '12']) assert.ok(!/[\p{L}\p{N}]/u.test(pista(r, 2)), `la pista no regala "${r}"`);
+  assert.strictEqual(pista('1968', 2), '1___', 'nunca más de un tercio');
+});
+
+test('trivia: bancos sin respuestas con artículo ni formas que no valen', () => {
+  const { normal, BANCOS } = require('../src/trivia-preguntas');
+  for (const b of Object.keys(BANCOS)) {
+    const { preguntas } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'trivia', b + '.json'), 'utf8'));
+    assert.ok(preguntas.length > 100, b);
+    const ids = new Set();
+    for (const p of preguntas) {
+      assert.ok(!ids.has(p.id), 'id repetido ' + p.id); ids.add(p.id);
+      assert.ok(p.pregunta && p.respuesta && [1, 2, 3].includes(p.dificultad) && p.incorrectas.length === 3, p.id);
+      const formas = [p.respuesta, ...p.tambien_vale].map(normal);
+      assert.ok(formas.every(Boolean) && new Set(formas).size === formas.length, `${p.id}: forma vacía o repetida al comparar`);
+      assert.ok(p.tambien_vale.every((a) => normal(a).length >= 2 || normal(p.respuesta).length < 2), `${p.id}: una forma extra de 1 letra se adivina sola`);
+      // Con artículo solo si es parte del nombre propio ("El Cairo", "The Finals"), nunca "la reina"; las otras formas, nunca
+      assert.ok(!/^(el|la|los|las|the) \S/i.test(p.respuesta) || /^\S+ [\d\W]*[A-ZÁÉÍÓÚÑ]/.test(p.respuesta), `${p.id}: "${p.respuesta}" empieza con artículo`);
+      for (const a of p.tambien_vale) assert.ok(!/^(el|la|los|las|the|un|una) /i.test(a), `${p.id}: "${a}" empieza con artículo`);
+    }
+  }
+});
+
+test('trivia: el primero que acierta se lleva los puntos, premio en tiempo opcional y la escena de OBS la prende y apaga', async (t) => {
+  limpiarDatos();
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const { crearTrivia } = require('../src/trivia');
+  const chat = [], avisos = [], sumado = [];
+  const twitch = { chatOk: true, sendChat: (m) => chat.push(m) };
+  const engine = { manualAdjust: (s, texto) => { sumado.push([s, texto]); return { seconds: s }; } };
+  const tr = crearTrivia({ twitch, broadcast: (tipo, d) => avisos.push([tipo, d]), engine });
+  const rutas = {};
+  tr.rutas({ get: (r, fn) => { rutas['GET ' + r] = fn; }, post: (r, fn) => { rutas[r] = fn; } }, (fn) => fn);
+  const post = (r, body = {}) => rutas[r]({ body });
+  const panel = () => { let out; rutas['GET /api/trivia/panel']({}, { json: (x) => { out = x; } }); return out; };
+
+  post('/api/trivia/config', { bancos: ['cultura-general'], segPregunta: 20, porRonda: 3, premioTiempo: true, segPremio: 45 });
+  post('/api/trivia/iniciar', { modo: 'brb' });
+  assert.strictEqual(tr.publico().fase, 'intro');
+  t.mock.timers.tick(4000);
+  let pub = tr.publico();
+  assert.strictEqual(pub.fase, 'pregunta');
+  assert.strictEqual(pub.pregunta.respuesta, null, 'la respuesta no viaja al overlay mientras se puede responder');
+  // las respuestas de 1 o 2 caracteres no dan tiempo (se adivinan): salta hasta una que sí
+  for (let i = 0; i < 50 && panel().respuestaActual.split(' · ')[0].replace(/\W/g, '').length <= 2; i++) { post('/api/trivia/saltar'); post('/api/trivia/saltar'); }
+  const resp = panel().respuestaActual.split(' · ')[0];
+  tr.alChat(mensaje('ana', 'la ' + resp));          // con artículo: no vale
+  assert.strictEqual(tr.publico().fase, 'pregunta');
+  tr.alChat(mensaje('beto', resp.toUpperCase()));   // la correcta en mayúsculas: vale
+  tr.alChat(mensaje('ana', resp));                  // llega tarde
+  pub = tr.publico();
+  assert.strictEqual(pub.fase, 'respuesta');
+  assert.strictEqual(pub.ganador.nombre, 'beto');
+  assert.strictEqual(pub.pregunta.respuesta, resp);
+  assert.deepStrictEqual(sumado.map((x) => x[0]), [45], 'suma tiempo al reloj una sola vez');
+  assert.ok(chat.some((m) => m.includes('@beto acertó')));
+  assert.strictEqual(pub.partida[0].login, 'beto');
+
+  // pistas y tiempo agotado
+  t.mock.timers.tick(7000); // muestra la respuesta 7 s y pasa a la siguiente
+  assert.strictEqual(tr.publico().fase, 'pregunta');
+  t.mock.timers.tick(8000);
+  assert.ok(tr.publico().pregunta.pista.includes('_'), 'a los 8 de 20 s hay pista');
+  t.mock.timers.tick(12000);
+  assert.strictEqual(tr.publico().fase, 'respuesta');
+  assert.strictEqual(tr.publico().ganador, null);
+
+  // !reportar marca la pregunta; el panel la puede desactivar
+  tr.alChat(mensaje('ana', '!reportar'));
+  tr.alChat(mensaje('ana', '!reportar'));
+  const rep = panel().reportadas;
+  assert.strictEqual(rep.length, 1); assert.strictEqual(rep[0].veces, 1, 'una persona cuenta una vez');
+  post('/api/trivia/desactivar', { id: rep[0].id, si: true });
+  assert.ok(panel().desactivadas.some((d) => d.id === rep[0].id));
+
+  post('/api/trivia/detener');
+  assert.strictEqual(tr.publico().activo, false);
+  assert.ok(chat.at(-1).includes('Fin de la trivia') && chat.at(-1).includes('beto'));
+  assert.strictEqual(panel().ranking[0].login, 'beto', 'queda en el ranking histórico');
+
+  // OBS: al entrar a la escena se prende; al pasar a otra escena con trivia no se corta; al salir se apaga
+  post('/api/trivia/escena', { id: 'a', modo: 'brb', activa: true });
+  assert.strictEqual(tr.publico().activo, true);
+  post('/api/trivia/escena', { id: 'a', modo: 'brb', activa: false });
+  post('/api/trivia/escena', { id: 'b', modo: 'empezando', activa: true });
+  t.mock.timers.tick(4500);
+  assert.strictEqual(tr.publico().activo, true);
+  assert.strictEqual(tr.publico().modo, 'empezando');
+  post('/api/trivia/escena', { id: 'b', modo: 'empezando', activa: false });
+  t.mock.timers.tick(4500);
+  assert.strictEqual(tr.publico().activo, false);
+  // si la prendes a mano desde el panel, salir de la escena no la apaga
+  post('/api/trivia/iniciar', { modo: 'brb' });
+  post('/api/trivia/escena', { id: 'c', modo: 'brb', activa: true });
+  post('/api/trivia/escena', { id: 'c', modo: 'brb', activa: false });
+  t.mock.timers.tick(4500);
+  assert.strictEqual(tr.publico().activo, true);
+  assert.throws(() => post('/api/trivia/escena', { id: 'x', modo: 'otro', activa: true }), /inválidos/);
+  assert.throws(() => post('/api/trivia/escena', { id: 'x', modo: 'constructor', activa: true }), /inválidos/);
+  assert.throws(() => post('/api/trivia/iniciar', { modo: 'toString' }), /desconocido/);
+  tr.saveNow();
+});
+
+test('trivia: no se abusa (intentos, comandos, streamer, chat compartido) y el premio de tiempo tiene reglas', async (t) => {
+  limpiarDatos();
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const { crearTrivia } = require('../src/trivia');
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'bancos-'));
+  const P = (id, respuesta, tambien_vale = []) => ({ id, categoria: 'Prueba', dificultad: 2, pregunta: `¿${id}?`, respuesta, tambien_vale, incorrectas: ['a', 'b', 'c'], modo: 'ambos' });
+  fs.writeFileSync(path.join(carpeta, 'videojuegos.json'), JSON.stringify({ preguntas: [P('largo', 'Speranza'), P('corto', '7')] }));
+  fs.writeFileSync(path.join(carpeta, 'cultura-general.json'), JSON.stringify({ preguntas: [] }));
+  const chat = [], sumado = [];
+  let noSuma = '';
+  const engine = { manualAdjust: (s) => { sumado.push(s); return { seconds: s }; }, porQueNoSuma: () => noSuma };
+  const tr = crearTrivia({ twitch: { chatOk: true, sendChat: (m) => chat.push(m) }, broadcast: () => {}, engine, carpetaBancos: carpeta });
+  const rutas = {};
+  tr.rutas({ get: (r, fn) => { rutas['GET ' + r] = fn; }, post: (r, fn) => { rutas[r] = fn; } }, (fn) => fn);
+  const post = (r, body = {}) => rutas[r]({ body });
+  const respuesta = () => { let o; rutas['GET /api/trivia/panel']({}, { json: (x) => { o = x; } }); return o.respuestaActual; };
+  const lista = () => tr.publico().fase === 'pregunta';
+  const hastaQueSalga = (r) => { for (let i = 0; i < 40 && !(lista() && respuesta() === r); i++) post('/api/trivia/saltar'); assert.ok(lista() && respuesta() === r, 'salió ' + r); };
+
+  post('/api/trivia/config', { premioTiempo: true, segPremio: 50, topePremioMin: 1, porRonda: 50, minutosEmpezando: 0 });
+  post('/api/trivia/iniciar', { modo: 'empezando' });
+  assert.strictEqual(tr.publico().hasta, null, '0 minutos = sin cuenta regresiva');
+  t.mock.timers.tick(4000);
+
+  hastaQueSalga('Speranza');
+  tr.alChat(mensaje('dueno', 'Speranza', { chatter_user_id: 'dueno' }));
+  tr.alChat(mensaje('visita', 'Speranza', { source_broadcaster_user_id: 'otro_canal' }));
+  tr.alChat(mensaje('bot', '!Speranza'));
+  for (const intento of ['a', 'b', 'c', 'Speranza']) tr.alChat(mensaje('spam', intento)); // el 4.º intento no cuenta
+  assert.strictEqual(tr.publico().fase, 'pregunta', 'ni el streamer, ni otro canal, ni un comando, ni el 4.º intento ganan');
+  tr.alChat(mensaje('constructor', 'speranza')); // login con nombre de propiedad de Object
+  assert.strictEqual(tr.publico().ganador.nombre, 'constructor');
+  assert.strictEqual(tr.publico().partida[0].puntos, 2);
+  assert.deepStrictEqual(sumado, [50]);
+
+  hastaQueSalga('Speranza'); // el tope de la partida es 1 minuto: quedan 10 s
+  tr.alChat(mensaje('ana', 'Speranza'));
+  assert.deepStrictEqual(sumado, [50, 10]);
+  hastaQueSalga('Speranza');
+  tr.alChat(mensaje('ana', 'Speranza'));
+  assert.deepStrictEqual(sumado, [50, 10], 'tope alcanzado');
+
+  post('/api/trivia/config', { topePremioMin: 60 });
+  hastaQueSalga('7');
+  tr.alChat(mensaje('beto', '7'));
+  assert.deepStrictEqual(sumado, [50, 10], 'respuestas de 1-2 caracteres no dan tiempo');
+  noSuma = 'en descanso';
+  hastaQueSalga('Speranza');
+  tr.alChat(mensaje('beto', 'Speranza'));
+  assert.deepStrictEqual(sumado, [50, 10], 'en descanso no suma');
+
+  // con una sola pregunta disponible no se cuelga
+  post('/api/trivia/desactivar', { id: 'corto', si: true });
+  for (let i = 0; i < 6; i++) { post('/api/trivia/saltar'); t.mock.timers.tick(100); }
+  assert.strictEqual(tr.publico().fase === 'pregunta' || tr.publico().fase === 'respuesta', true);
+  // sin preguntas: espera y vuelve sola cuando hay
+  post('/api/trivia/desactivar', { id: 'largo', si: true });
+  post('/api/trivia/saltar'); post('/api/trivia/saltar');
+  assert.strictEqual(tr.publico().fase, 'sinPreguntas');
+  post('/api/trivia/desactivar', { id: 'largo', si: false });
+  t.mock.timers.tick(5000);
+  assert.strictEqual(tr.publico().fase, 'pregunta');
+
+  // la prendió el stream: salir de la escena de OBS también la apaga; al apagar queda el podio un rato
+  post('/api/trivia/detener');
+  assert.ok(tr.publico().final.tabla.length > 0);
+  t.mock.timers.tick(13000);
+  assert.strictEqual(tr.publico().final, null);
+  tr.alStream(true, false); // con "prender al iniciar el stream" apagado no hace nada
+  assert.strictEqual(tr.publico().activo, false);
+  post('/api/trivia/config', { alIniciarStream: true });
+  tr.alStream(true, false);
+  assert.strictEqual(tr.publico().activo, true);
+  post('/api/trivia/escena', { id: 'z', modo: 'empezando', activa: false });
+  t.mock.timers.tick(4500);
+  assert.strictEqual(tr.publico().activo, false);
+  tr.saveNow();
+});
+
+test('temas: calendario de Argentina (Pascua, Carnaval, Día del Niño) y qué tema toca cada día', () => {
+  const t = require('../src/temas');
+  const dia = (f) => `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`;
+  assert.deepStrictEqual([2024, 2025, 2026, 2027, 2028].map((y) => dia(t.pascua(y))), ['2024-3-31', '2025-4-20', '2026-4-5', '2027-3-28', '2028-4-16']);
+  assert.deepStrictEqual([2026, 2027].map((y) => dia(t.tercerDomingoDeAgosto(y))), ['2026-8-16', '2027-8-15']);
+  const casos = { '2027-1-1': 'anionuevo', '2027-2-6': 'carnaval', '2027-2-9': 'carnaval', '2027-2-10': 'sanvalentin', '2027-3-17': 'sanpatricio',
+    '2027-3-25': 'pascua', '2027-3-29': 'pascua', '2027-3-30': 'ninguno', '2027-5-25': 'patria', '2027-6-20': 'patria', '2027-7-9': 'patria',
+    '2027-8-15': 'nino', '2027-9-21': 'primavera', '2027-10-24': 'halloween', '2027-11-2': 'muertos', '2027-11-3': 'ninguno',
+    '2027-12-1': 'navidad', '2027-12-25': 'navidad', '2027-12-26': 'anionuevo' };
+  for (const [f, esperado] of Object.entries(casos)) { const [y, m, d] = f.split('-').map(Number); assert.strictEqual(t.temaDeFecha(new Date(y, m - 1, d, 21, 30)), esperado, f); }
+  const prox = t.proximos(new Date(2026, 11, 28)).map((p) => [p.tema, dia(new Date(p.desde))]);
+  assert.deepStrictEqual(prox, [['carnaval', '2027-2-6'], ['sanvalentin', '2027-2-10'], ['sanpatricio', '2027-3-14']], 'no repite el que ya está y respeta cuál gana');
+  // el 14 de febrero siempre es San Valentín, aunque caiga en Carnaval (2026: carnaval del 14 al 17)
+  assert.strictEqual(t.temaDeFecha(new Date(2026, 1, 14, 12)), 'sanvalentin');
+  assert.strictEqual(t.temaDeFecha(new Date(2026, 1, 15, 12)), 'carnaval');
+  // la lista del servidor y la de los overlays son la misma (Navidad y Año Nuevo tienen dibujo propio en temas.js)
+  const dibujos = require('../public/temas-dibujos.js');
+  assert.deepStrictEqual(Object.keys(t.TEMAS).sort(), ['navidad', 'anionuevo', ...Object.keys(dibujos.DE_CADA_FECHA)].sort());
+  assert.deepStrictEqual(Object.keys(dibujos.ACCESORIOS).sort(), Object.keys(dibujos.DE_CADA_FECHA).sort(), 'cada tema tiene su accesorio');
+  assert.ok(t.ELEGIBLES.includes('auto') && !t.ELEGIBLES.includes('constructor'));
+});
+
+test('rutas abiertas: lo que cargan los overlays para los temas se ve desde OBS en otra PC', () => {
+  const { OPEN_PATHS } = require('../src/auth');
+  for (const r of ['/temas-dibujos.js', '/temas.js', '/temas.css', '/latido.js', '/api/paleta', '/api/estilo']) assert.ok(OPEN_PATHS.has(r), r);
+});

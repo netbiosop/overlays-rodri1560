@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paleta de colores · Overlays Rodri1560</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/modulo.css">
+<style>
+  :root{--accent:#ff9f43}
+  main{grid-template-columns:300px 1fr}
+  .elige{display:flex;flex-direction:column;gap:4px}
+  .elige button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 12px;border-radius:10px;background:transparent;border:1px solid transparent;cursor:pointer}
+  .elige button:hover{background:var(--card2)}
+  .elige button.sel{background:var(--card2);border-color:var(--accent)}
+  .elige button .sp{flex:1}
+  .elige .punto{width:8px;height:8px;border-radius:50%;background:var(--accent);visibility:hidden}
+  .elige .punto.on{visibility:visible}
+  .elige .sep{margin:8px 0 2px;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+  .campos{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center}
+  .campos .nombre b{display:block} .campos .nombre small{color:var(--muted);font-size:12px}
+  .campos .valor{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  .campos input[type=color]{width:46px;height:34px;padding:2px;cursor:pointer}
+  .campos input[type=color]:disabled{opacity:.7;cursor:default}
+  .campos select{min-width:200px}
+  .muestra{width:22px;height:22px;border-radius:6px;border:1px solid var(--line)}
+  .usar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+  .vista{display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:240px;
+    background:repeating-conic-gradient(#1a1824 0 25%,#14121c 0 50%) 0 0/24px 24px}
+  .vista iframe{border:0;transform-origin:center center;background:transparent}
+  .sec{margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+  .sec:first-of-type{margin-top:0}
+  .sinmargen{margin:0} .elige small{color:var(--muted)} .vista-nombre{text-transform:none;font-weight:600}
+  @media(max-width:900px){ main{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 Paleta de colores</h1>
+  <span class="sp"></span>
+</header>
+<main>
+  <section class="card">
+    <h2>¿Qué quieres cambiar?</h2>
+    <div class="elige" id="elige"></div>
+    <div class="nota">El punto naranja marca lo que tiene cambios. Lo que no tocas queda de fábrica.</div>
+  </section>
+
+  <section class="card">
+    <h2 id="titulo">General</h2>
+    <p class="nota sinmargen" id="ayuda"></p>
+    <div class="sec">Colores</div>
+    <div class="campos" id="colores"></div>
+    <div class="sec">Letras y tamaño</div>
+    <div class="campos" id="letras"></div>
+    <div class="fila" style="margin-top:14px">
+      <button id="volver">↺ Volver a como estaba de fábrica</button>
+      <span class="sp"></span>
+      <span class="nota sinmargen" id="guardado"></span>
+    </div>
+    <div class="sec">Vista previa <span id="vistaNombre" class="vista-nombre"></span></div>
+    <div class="vista" id="vista"><iframe id="iframe" title="Vista previa del overlay"></iframe></div>
+    <div class="nota">Los cambios se guardan solos y se ven al instante en OBS. Con un tema de temporada prendido (Navidad o Año Nuevo), sus colores se ponen por encima.</div>
+  </section>
+</main>
+<script src="/vivo.js"></script>
+<script src="/modulo.js"></script>
+<script>
+const NOMBRES = { principal: ['Principal', 'el color de la marca de cada overlay'], claro: ['Principal claro', 'brillos y detalles'], oscuro: ['Principal oscuro', 'sombras y degradados'],
+  texto: ['Texto', 'el color de las letras'], oro: ['Dorado', 'coronas y metas cumplidas'], plata: ['Crema / plateado', 'la palabra destacada de los títulos, textos secundarios y el 2.º puesto'] };
+// vista previa: tamaño del recuadro de cada overlay y dirección con datos de prueba
+const VISTA = { '/overlay': [900, 150], '/metas': [306, 210], '/podio': [306, 215], '/top-general': [306, 215], '/reyes': [640, 110], '/codigo-tarjeta': [520, 230],
+  '/codigo-cinta': [1920, 60], '/hype': [1920, 1080], '/voz': [900, 200], '/musica': [700, 160], '/ruleta': [800, 800], '/creditos': [1920, 1080], '/cuenta-regresiva': [1920, 1080], '/trivia': [1920, 1080] };
+const URL_VISTA = { '/cuenta-regresiva': '/cuenta-regresiva?prueba=600', '/creditos': '/creditos?vista=1', '/trivia': '/trivia?modo=brb' };
+// overlays que solo aparecen cuando pasa algo: la vista previa queda vacía hasta entonces
+const SOLO_CON_EVENTO = { '/voz': 'cuando lee un mensaje', '/musica': 'cuando suena una canción', '/ruleta': 'cuando hay un sorteo',
+  '/hype': 'durante un Hype Train (pruébalo desde el panel del camión)', '/codigo-tarjeta': 'cuando sale el código de creador', '/codigo-cinta': 'cuando sale el código de creador' };
+
+let paleta = { general: {}, overlays: {} }, opciones = null, elegido = 'general';
+const esGeneral = () => elegido === 'general';
+const grupo = () => (esGeneral() ? paleta.general : paleta.overlays[elegido] || {}); // solo lee
+function escribir(campo, valor) { // crea el grupo del overlay si hace falta y anota que hay que guardarlo
+  const g = esGeneral() ? paleta.general : (paleta.overlays[elegido] ||= {});
+  if (valor === undefined) delete g[campo]; else g[campo] = valor;
+  pendientes.add(elegido); guardar();
+}
+// De dónde sale un valor que no se cambió acá (igual que latido.js): el general, el principal (claro/oscuro) o la fábrica
+function heredado(k) {
+  const g = grupo(), gen = esGeneral() ? {} : paleta.general, fab = esGeneral() ? null : opciones.fabrica[elegido];
+  if (gen[k]) return { valor: gen[k], origen: 'igual al general' };
+  const pr = g.principal || gen.principal;
+  if (pr && (k === 'claro' || k === 'oscuro')) return { valor: mezclar(pr, k === 'claro' ? 0.65 : 0.45, k === 'claro' ? 255 : 0), origen: 'sale del principal' };
+  return fab ? { valor: fab[k], origen: 'de fábrica' } : { valor: opciones.fabrica['/metas'][k] || '#ffffff', origen: 'cada overlay usa el suyo' };
+}
+const mezclar = (hex, m, con) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * m + con * (1 - m)).toString(16).padStart(2, '0')).join('');
+const camposDe = () => (esGeneral() ? opciones.colores : Object.keys(opciones.fabrica[elegido]));
+const escalaHeredada = () => (!esGeneral() && paleta.general.escala) || 100;
+
+const fila = (nombre, ayuda, cambiar, control) => `<div class="nombre"><b>${nombre}</b><small>${ayuda}</small></div>${cambiar || '<span></span>'}<div class="valor">${control}</div>`;
+const casilla = (attr, marcada) => `<label class="usar"><input type="checkbox" ${attr} ${marcada ? 'checked' : ''}> Cambiar</label>`;
+
+function pintarLista() {
+  const punto = (g) => `<span class="punto ${g && Object.keys(g).length ? 'on' : ''}"></span>`;
+  $('elige').innerHTML = `<button data-sel="general" class="${esGeneral() ? 'sel' : ''}">${punto(paleta.general)}<span class="sp"><b>General</b><br><small>Todos los overlays</small></span></button>
+    <div class="sep">Cada overlay</div>` + Object.entries(opciones.overlays).map(([k, n]) =>
+    `<button data-sel="${k}" class="${elegido === k ? 'sel' : ''}">${punto(paleta.overlays[k])}<span class="sp">${esc(n)}</span></button>`).join('');
+}
+function pintarColores() {
+  const g = grupo();
+  $('colores').innerHTML = camposDe().map((k) => {
+    const h = heredado(k);
+    return fila(NOMBRES[k][0], NOMBRES[k][1], casilla(`data-usar="${k}"`, g[k]),
+      `<span class="nota sinmargen">${g[k] ? '' : h.origen}</span><input type="color" data-color="${k}" value="${g[k] || h.valor}" ${g[k] ? '' : 'disabled'} aria-label="${NOMBRES[k][0]}">`);
+  }).join('');
+}
+function pintarLetras() {
+  const g = grupo(), sinCambio = esGeneral() ? 'de fábrica' : 'igual al general', reloj = elegido === '/overlay';
+  const elegir = (campo) => `<select data-letra="${campo}"><option value="">— ${sinCambio} —</option>${opciones.letras.map((l) => `<option ${l === g[campo] ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const escala = g.escala || escalaHeredada();
+  $('letras').innerHTML = fila('Letra de títulos y números', 'de fábrica: Bebas Neue', '', elegir('letra_titulo'))
+    + (reloj ? '' : fila('Letra de los textos', 'nombres, montos, etiquetas', '', elegir('letra_texto')))
+    // el reloj ya tiene su tamaño (se ajusta solo o con ?size=)
+    + (reloj ? '' : fila('Tamaño de letra', `${opciones.escala.min}% a ${opciones.escala.max}%; si se pasa del recuadro, agrándalo en OBS`, casilla('id="usarEscala"', g.escala),
+      `<span id="escalaTxt">${escala}%</span><input type="range" id="escala" min="${opciones.escala.min}" max="${opciones.escala.max}" step="5" value="${escala}" ${g.escala ? '' : 'disabled'}>`));
+}
+function pintar() {
+  pintarLista(); pintarColores(); pintarLetras();
+  $('titulo').textContent = esGeneral() ? 'General' : opciones.overlays[elegido];
+  $('ayuda').textContent = esGeneral()
+    ? 'Lo que cambies acá se aplica a todos los overlays (cada uno mantiene lo que le cambies por separado). Sin tocar nada, cada overlay usa sus colores de fábrica.'
+    : 'Solo para este overlay. Lo que dejes "igual al general" sigue a la pestaña General (o a como viene de fábrica).';
+  $('volver').disabled = !Object.keys(grupo()).length;
+  pintarVista();
+}
+let vistaActual = '';
+function pintarVista() {
+  const ruta = esGeneral() ? '/metas' : elegido, [w, h] = VISTA[ruta] || [800, 400];
+  $('vistaNombre').textContent = '· ' + (opciones.overlays[ruta] || '') + (SOLO_CON_EVENTO[ruta] ? ' (solo se ve ' + SOLO_CON_EVENTO[ruta] + ')' : '');
+  const url = URL_VISTA[ruta] || ruta;
+  if (vistaActual !== url) { vistaActual = url; $('iframe').src = url; }
+  const f = $('iframe'), caja = $('vista'), k = Math.min(1.4, (caja.clientWidth - 20) / w, 420 / h);
+  f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = `scale(${k})`;
+  caja.style.height = Math.max(160, Math.round(h * k + 20)) + 'px';
+}
+
+// Guardado: se anota qué grupos cambiaron (aunque cambies de selección) y se mandan juntos.
+// Mientras haya cambios sin mandar o un pedido en viaje, no se pisa lo que tienes en pantalla con lo que llega.
+const pendientes = new Set();
+let timer = null, enViaje = 0;
+const ocupado = () => pendientes.size > 0 || enViaje > 0;
+function guardar() {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const cuerpo = { overlays: {} };
+    for (const k of pendientes) { if (k === 'general') cuerpo.general = { ...paleta.general }; else cuerpo.overlays[k] = { ...(paleta.overlays[k] || {}) }; }
+    pendientes.clear(); enViaje++;
+    nota('guardado', 'Guardando…');
+    try {
+      const r = (await api('/api/paleta/guardar', 'POST', cuerpo)).result;
+      enViaje--;
+      if (!ocupado()) { paleta = { general: r.general, overlays: r.overlays }; pintarLista(); $('volver').disabled = !Object.keys(grupo()).length; }
+      nota('guardado', '✔ Guardado', 'ok');
+    } catch (e) { enViaje--; nota('guardado', 'No se pudo guardar: ' + e.message, 'mal'); }
+  }, 250);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-sel]'); if (b) { elegido = b.dataset.sel; pintar(); } });
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.usar) { const k = t.dataset.usar; escribir(k, t.checked ? heredado(k).valor : undefined); pintar(); }
+  else if (t.dataset.letra) escribir(t.dataset.letra, t.value || undefined);
+  else if (t.id === 'usarEscala') { escribir('escala', t.checked ? Number($('escala').value) : undefined); pintar(); }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.color) escribir(t.dataset.color, t.value);
+  else if (t.id === 'escala') { escribir('escala', Number(t.value)); $('escalaTxt').textContent = t.value + '%'; }
+});
+$('volver').onclick = () => { if (esGeneral()) paleta.general = {}; else paleta.overlays[elegido] = {}; pendientes.add(elegido); guardar(); pintar(); };
+addEventListener('resize', pintarVista);
+api('/api/paleta').then((r) => { opciones = r.opciones; paleta = { general: r.general, overlays: r.overlays }; pintar(); })
+  .catch((e) => { $('ayuda').textContent = 'No se pudo leer la paleta: ' + e.message; });
+// si otra pestaña la cambia, se actualiza (sin pisar lo que estás tocando)
+escucharVivo((tipo, datos) => { if (tipo === 'paleta' && opciones && !ocupado() && !document.activeElement?.closest('.campos')) { paleta = { general: datos.general, overlays: datos.overlays }; pintar(); } });
+</script>
+</body>
+</html>

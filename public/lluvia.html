@@ -157,12 +157,12 @@ const gorrito = () => window.Tema && window.Tema.gorro && window.Tema.gorro.comp
 window.addEventListener('tema', () => { dibujar(); window.Tema?.gorro?.decode?.().then(dibujar, () => {}); });
 function dibujar(){
   ctx.clearRect(0, 0, W, H);
-  const gorro = gorrito();
+  const gorro = gorrito(), centro = window.Tema?.tema === 'navidad' ? .36 : .5; // el ala del gorro de Santa va corrida a la izquierda
   for (const p of piezas){
     const forma = FORMAS[p.c], hoja = forma.hoja, k = (p.r * LADO) / hoja.width;
     ctx.save(); ctx.globalAlpha = Math.max(0, p.alfa); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(p.f * k, k);
     ctx.drawImage(hoja, -hoja.width / 2, -hoja.height / 2);
-    if (gorro) { const w = forma.gorro.ancho, h = w * .9; ctx.drawImage(gorro, -w * .36, forma.gorro.arriba - h * .8, w, h); }
+    if (gorro) { const w = forma.gorro.ancho, h = w * .9; ctx.drawImage(gorro, -w * centro, forma.gorro.arriba - h * .8, w, h); }
     ctx.restore();
   }
 }

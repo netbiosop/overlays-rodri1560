@@ -39,7 +39,23 @@ Medidas tomadas de tu stream: la columna izquierda pegada al borde (metas arriba
 | Meta de la lata | `http://127.0.0.1:3560/metacola` | 1920 × 1080 | 0, 0 |
 | Lluvia de latas y botellas | `http://127.0.0.1:3560/lluvia` | 1920 × 1080 | 0, 0 |
 
-**🎄🎆 Temas de temporada (desde la 1.5.0)** — en el inicio, *🎨 Estilo de los overlays*: elige **Ninguno**, **🎄 Navidad** o **🎆 Año Nuevo** (uno a la vez; cambia en vivo, sin tocar OBS). En una fuente se puede forzar con `?tema=navidad`, `?tema=anionuevo` o `?tema=ninguno`.
+**🎄🎆 Temas de temporada (Navidad y Año Nuevo desde la 1.5.0, los de cada fecha desde la 1.7.0)** — en el inicio, *🎨 Estilo de los overlays*: elige **Ninguno**, **🗓️ Automático** o un tema (uno a la vez; cambia en vivo, sin tocar OBS). En una fuente se puede forzar con `?tema=halloween` (o el nombre de cualquiera, o `?tema=ninguno`).
+  - **🗓️ Automático** pone solo el tema que toca según la fecha, con el calendario de Argentina y la hora de la PC. Abajo del selector dice cuál toca hoy y los próximos:
+
+    | Tema | Fechas |
+    |---|---|
+    | 🎭 Carnaval | de sábado a martes de carnaval (2027: 6 al 9 de febrero) |
+    | 💘 San Valentín | 7 al 14 de febrero (si se pisa con Carnaval, gana Carnaval, salvo el 14, que siempre es San Valentín) |
+    | ☘️ San Patricio | 14 al 17 de marzo |
+    | 🐰 Pascua | de Jueves Santo al lunes (2027: 25 al 29 de marzo) |
+    | 🇦🇷 Fiestas Patrias | 22 al 25 de mayo, 17 al 20 de junio y 6 al 9 de julio |
+    | 🎈 Día del Niño | viernes a domingo del tercer domingo de agosto (2027: 13 al 15) |
+    | 🌸 Primavera (Día del Estudiante) | 18 al 21 de septiembre |
+    | 🎃 Halloween | 24 al 31 de octubre |
+    | 💀 Día de Muertos | 1 y 2 de noviembre |
+    | 🎄 Navidad | 1 al 25 de diciembre |
+    | 🎆 Año Nuevo | 26 de diciembre al 1 de enero |
+  - Los temas de cada fecha traen su accesorio en los títulos (y en las latas y botellas de la lluvia), lo que cae, sube o vuela (corazones, papelitos, huevitos, tréboles, globos, pétalos, murciélagos…), su guirnalda (luces, banderines o papel picado) y sus colores en los detalles de la marca. El camión del hype con ellos es el de siempre (los vehículos en 3D son solo de Navidad y Año Nuevo). La 🧠 Trivia también se decora con el tema (cualquiera, Navidad y Año Nuevo incluidos).
   - 🎄 Navidad: nieve suave, guirnalda de luces de colores y gorrito de Santa en todos los overlays. El camión del hype pasa a ser el trineo de Papá Noel en 3D (con sus renos), que suma una bolsa de regalos por nivel en la barra.
   - 🎆 Año Nuevo: fuegos artificiales chiquitos, guirnalda dorada y plateada y gorrito de fiesta. El camión del hype pasa a ser una botella de champán en 3D: da la vuelta, descorcha en el centro y se estaciona en la barra, donde suma una copa por nivel.
   - Las latas y botellas de la lluvia llevan el gorrito del tema. Si la fuente de OBS no tiene aceleración por hardware (WebGL), el camión usa un dibujo en vez del 3D.
@@ -226,6 +242,43 @@ Cuando donan por **Mercado Pago** caen **latas de cola** y por **PayPal** **bote
 - Opciones en la URL: `desde=420&hasta=1500` (que caigan solo en esa franja) y `tam=24` (tamaño).
 - Si copiaste los datos del reloj-subaton, los patitos acumulados pasan a ser latas (los amarillos) y botellas (los verdes).
 - Las fuentes de OBS que todavía apuntan a `/patitos` siguen andando: se pasan solas a `/lluvia`.
+
+## 🎨 Paleta de colores (desde la 1.7.0)
+
+Desde la tarjeta **🎨 Paleta de colores** del panel cambias los **colores**, el **tipo de letra** y el **tamaño de letra** de los overlays, sin tocar OBS:
+
+- **General**: se aplica a todos los overlays. **Cada overlay** (reloj, metas, podio, top, reyes, tarjeta y cinta del código, camión del hype, voz, música, ruleta, créditos y cuenta regresiva) puede tener sus propios cambios, que mandan sobre el general.
+- Cada color tiene su casilla **Cambiar**: si no la marcas, queda **igual al general** (o como viene de fábrica). Si cambias solo el **principal**, los tonos claro y oscuro salen de él.
+- Letras: una lista de letras de Google Fonts. El **tamaño** va de 70 % a 140 %; si el texto se pasa del recuadro, agranda la fuente en OBS. El reloj no tiene tamaño acá (ya se ajusta solo o con `?size=`).
+- Se guarda sola y se ve **al instante en OBS**, con vista previa en el mismo panel (la vista previa no suena ni aparece en 🩺 Debug). **Volver a como estaba de fábrica** borra los cambios de lo elegido.
+- Lo que **no cambia**: los colores de cada nivel del camión del hype, las insignias de Spotify y YouTube, los fondos y bordes de las tarjetas, la meta de la lata y la lluvia de latas y botellas. Con un tema de temporada prendido, sus colores se ponen por encima de la paleta. El `?accent=` en la URL del reloj sigue mandando sobre la paleta.
+
+## 🧠 Trivia (inicio del stream y "vuelvo enseguida", desde la 1.7.0)
+
+Una trivia que el chat juega escribiendo la respuesta. Trae dos bancos:
+- **Videojuegos**: ARC Raiders, Fortnite, Call of Duty, League of Legends y los más vistos en Twitch (Counter-Strike, GTA, VALORANT, World of Warcraft, Minecraft, Dota 2, Escape from Tarkov…).
+- **Cultura general**: geografía, historia, ciencia, deportes, cine, música y más.
+
+Cada juego o tema es una categoría: el panel muestra cuántas preguntas tiene cada una y desmarcas las que no quieras.
+
+**Cómo se activa**
+1. En OBS agrega una **fuente de navegador** de 1920 × 1080:
+   - en tu escena de inicio: `http://127.0.0.1:3560/trivia?modo=empezando` (muestra "EMPEZAMOS EN 4:59")
+   - en tu escena de "vuelvo enseguida": `http://127.0.0.1:3560/trivia?modo=brb`
+2. Con **"Seguir la escena de OBS"** prendido (viene prendido), la trivia arranca sola cuando pasas a esa escena y se apaga cuando vuelves al juego. En las propiedades de esas fuentes deja **desmarcado** "Apagar la fuente cuando no es visible" y "Actualizar el navegador cuando la escena se activa" (con eso OBS no avisa bien). Si abres OBS directamente en esa escena, cambia de escena una vez o usa el botón del panel.
+3. También puedes prenderla desde la tarjeta **🧠 Trivia** del panel (▶ Empezando / ▶ Vuelvo enseguida / ⏹ Apagar), o marcar **"Prender sola cuando empieza el stream"** (en ese caso salir de la escena sí la apaga). Si la prendes con un botón, salir de la escena no la apaga.
+
+**Cómo se juega**
+- La respuesta tiene que ser **la correcta**: solo da igual si usas mayúsculas o tildes. Si la respuesta es "Reina", vale `reina` pero no `la reina`. Cada persona tiene **3 intentos por pregunta**, y los comandos (`!algo`) y los mensajes del streamer no cuentan.
+- A los 40 % del tiempo sale una pista con las letras ocultas y la primera de cada palabra (`T___ W__`); a los 70 % destapa algunas más, nunca más de un tercio.
+- El primero que acierta se lleva los puntos (1, 2 o 3 según la dificultad). Rondas de 10 preguntas, con el ranking entre rondas.
+- En el chat: `!trivia` muestra el podio de la partida y `!reportar` marca la pregunta en pantalla como mala (en el panel la puedes desactivar).
+
+**Premios (casillas en el panel)**: los puntos del ranking siempre se suman. Además puedes marcar **"Sumar tiempo al reloj por cada acierto"** (30 s por defecto, con un **tope por partida** de 10 minutos). Las respuestas de 1 o 2 caracteres (como "3") dan puntos pero no tiempo, porque se adivinan probando; y en descanso o con el subatón terminado tampoco suma. Las respuestas de los bancos están en GitHub (el repositorio es público): si prendes el premio, ponle un tope chico. Los puntos del canal de Twitch no se pueden regalar desde otra aplicación, por eso no están.
+
+En el panel eliges los bancos, las categorías y las dificultades que salen, los segundos por pregunta y el largo de las rondas. Agrega `&fondo=0` a la dirección para poner tu propia imagen o la cámara detrás. Los colores y letras salen de 🎨 Paleta.
+
+**Agregar o corregir preguntas**: no edites `trivia/*.json` a mano, porque se regenera. Las preguntas están en `trivia/fuente/videojuegos.py` y `trivia/fuente/cultura.py` (el formato está explicado al principio de `trivia/fuente/exportar.py`). Después corre `python3 trivia/fuente/exportar.py`: revisa todo y, si no hay errores, escribe los JSON. Nunca cambies el número (id) de una pregunta que ya existe, porque las desactivadas y reportadas se guardan por número.
 
 ## ⚡ Rendimiento (que el juego no pierda FPS)
 
